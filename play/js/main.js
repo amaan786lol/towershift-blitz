@@ -1,0 +1,92 @@
+// Starts the game and moves between the menus and matches.
+import {loadModels} from './engine.js';
+import {Stage} from './stage.js';
+import {HERO_IDS} from './models.js';
+import {portrait,skinOf} from './view.js';
+import {PIC,ico} from './icons.js';
+import {Lobby} from './lobby.js';
+import {Input} from './input.js';
+import {Hud,esc} from './hud.js';
+import {S as SC,PRICE} from './ui.js';
+import {Match,blitzTeams,rallyField,mapInfo} from './match.js';
+import {MAPS,ARENAS} from './maps.js';
+import {MUTES} from './blitz.js';
+import {round} from './tour.js';
+import {CHALS} from './tour.js';
+import {Online,invited} from './net.js';
+import * as SV from './save.js';
+import * as AU from './audio.js';
+const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const NAMES=['Rocket','Pixel','Turbo','Comet','Waffles','Nugget','Pickle','Biscuit','Marble','Rumble','Noodle','Mango'];
+class App{
+  constructor(){this.ui=$('#ui');this.scr='';this.arg=undefined;this.over=[];this.match=null;this.lobby=null}
+  async boot(hot){const say=(p,m)=>{$('#bootbar').style.width=p+'%';if(m)$('#bootmsg').textContent=m};SV.load();const P=SV.P;if(!P.name)P.name=NAMES[Math.random()*NAMES.length|0]+(10+Math.random()*89|0);if(!P.seen.dev){P.seen.dev=1;P.set.q=matchMedia('(pointer:coarse)').matches?1:2}SV.save(true);
+    try{this.stage=new Stage($('#gl'),$('#ov'))}catch(e){console.error(e);say(100,'This game needs 3D graphics (WebGL). Please turn it on, or try another browser.');return}
+    this.input=new Input($('#hud'));this.hud=new Hud(this.input);this.input.onPause=()=>this.pause();document.body.classList.toggle('touch',this.input.touch);
+    try{await Promise.all([loadModels('models.json',f=>say(10+f*80)),Promise.race([document.fonts?.load('900 20px Archivo'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{})])}catch(e){console.error(e);say(100,'The models did not load. Check your connection and refresh the page.');return}
+    say(100);this.apply();this.wire();const link=SV.linkCloud();link.then(b=>{if(b){this.apply();if(!this.match&&this.lobby&&SC[this.scr])this.redraw()}});await Promise.race([link,new Promise(r=>setTimeout(r,1500))]);
+    for(const h of HERO_IDS)for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(hot&&!hot.room?'hub':'title',this.invite);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
+  apply(){const s=SV.P.set;this.stage.setQ(s.q);this.stage.motion=!!s.shake&&!matchMedia('(prefers-reduced-motion:reduce)').matches;AU.volume(s.sfx,s.mus);document.body.classList.toggle('lefty',!!s.left)}
+  loop(t){requestAnimationFrame(q=>this.loop(q));const dt=cl((t-this.t)/1000,0,.06);this.t=t;if(!dt)return;this.stage.resize();if(this.match)this.match.frame(dt);else if(this.lobby){this.lobby.update(dt);this.stage.render(dt)}this.tickers?.forEach(f=>f(dt))}
+  /* ---------- screens ---------- */
+  invite_(){const h=this.ui.querySelector('[data-share]');if(!h)return;let e=this.sh;if(!e){e=this.sh=document.createElement('claude-share');e.hidden=true;const b=document.createElement('button');b.className='btn y';b.innerHTML=ico('share')+'Invite';e.append(b)}h.replaceWith(e)}
+  html(h,still){const a=document.activeElement,k=a?.dataset?.a?[a.dataset.a,a.dataset.v]:null,pn=this.ui.querySelector('.panel'),sc=pn?.scrollTop||0;this.ui.innerHTML=h;this.invite_();if(still){this.ui.firstElementChild?.style.setProperty('animation','none');const p=this.ui.querySelector('.panel');if(p)p.scrollTop=sc;if(k)for(const b of this.ui.querySelectorAll('[data-a]'))if(b.dataset.a===k[0]&&b.dataset.v===k[1]){b.focus({preventScroll:true});break}}}
+  go(s,v){const still=this.scr===s;this.scr=s;this.arg=v;this.top=null;this.html(SC[s](v),still);this.scene();if(!this.match)AU.music('menu')}
+  redraw(){this.html(this.top?SC[this.top](null,!!this.match):SC[this.scr]?SC[this.scr](this.arg):'',true);this.scene()}
+  dialog(s,v){this.top=s;const d=document.createElement('div');d.innerHTML=SC[s](v,!!this.match);this.ui.querySelector('.dlg')?.remove();this.ui.append(d.firstElementChild)}
+  close(){this.top=null;this.ui.querySelector('.dlg')?.remove();if(this.match?.paused)this.dialog('pause')}
+  scene(){if(!this.lobby||this.match)return;const P=SV.P,s=this.scr,h=s==='heroes'?this.arg||P.hero:P.hero,hid=h==='ali'&&!P.own.includes('ali'),mates=['rook','zip','patch','nova'].filter(x=>x!==P.hero).slice(0,s==='title'?4:3);
+    this.lobby.set({mode:s==='title'?'title':s==='heroes'?(hid?'away':'heroes'):s==='fort'?'fort':s==='reveal'?'reveal':s==='hub'?'hub':'away',hero:hid?P.hero:s==='reveal'?'ali':h,skin:SV.hero(h).skin,squad:mates.map(x=>[x,P.heroes[x].skin]),hull:P.hull,colour:P.fc})}
+  roomList(o){const e=$('#rooms');if(!e)return;const h=SC.rooms(o);if(e._h!==h){e._h=h;e.innerHTML=h}}
+  toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').append(d);setTimeout(()=>d.remove(),2600)}
+  /* ---------- starting matches ---------- */
+  meB(){const P=SV.P,h=P.heroes[P.hero];return{hero:P.hero,name:P.name,mod:h.mod,skin:h.skin}}
+  meR(){return{...this.meB(),hull:P_hull(),c:SV.P.fc}}
+  pick(L,k){if(L.length<2)return L[0];const w=this['l'+k];let m;do m=L[Math.random()*L.length|0];while(m===w);return this['l'+k]=m}
+  async start(cfg){this.last=cfg;this.top=null;this.scr='match';AU.sfx('ok');const b=$('#boot'),inf=mapInfo(cfg.kind,cfg.map);b.innerHTML=`<div class="stripes"></div><div class="mapn"><div class="tag"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 1 4.2 13.7h6L8 23 20 9.4h-6.4L17.4 1z"/></svg><b>${esc(cfg.mode||(cfg.kind==='rally'?'FORT RALLY':'TOWER BLITZ'))}</b></div><h1>${inf.name.toUpperCase()}</h1><p>${inf.blurb||''}</p></div>`;b.classList.remove('off');this.ui.innerHTML='';AU.music('off');
+    await new Promise(r=>setTimeout(r,380));this.leave();const go=cfg.make?{...cfg,...cfg.make()}:cfg;this.match=new Match(this,go);this.stage.labels(true);this.match.V.update(.016,this.match.S,1);this.stage.render(.016);this.t=performance.now();await new Promise(r=>setTimeout(r,520));this.t=performance.now();b.classList.add('off')}
+  leave(){this.match?.dispose();this.match=null;this.lobby?.dispose();this.lobby=null}
+  home(s='hub',v){this.leave();this.lobby=new Lobby(this.stage);this.go(s,v)}
+  quick(k=SV.P.mode){const P=SV.P;if(k==='rally')return this.start({kind:'rally',tag:'quick',map:P.arena||this.pick(Object.keys(ARENAS),'a'),time:150,make:()=>({players:rallyField(this.meR()),skill:cl(SV.rivalSkill()+.05,.15,.97)})});
+    const first=P.stats.play===0;return this.start({kind:'blitz',tag:'quick',map:first?'sky':P.map||this.pick(SV.mapsOpen(),'m'),time:180,make:()=>({players:blitzTeams(this.meB(),first),skill:[0,first?.62:.55,SV.rivalSkill()]})})}
+  tour(){const r=round(),[k,m,mu]=r.m;this.start({kind:k,tag:'tour',map:m,mode:r.title,mut:mu?{[mu]:1}:{},time:k==='rally'?150:180,make:()=>k==='rally'?{players:rallyField(this.meR()),skill:r.sk}:{players:blitzTeams(this.meB()),skill:[0,.55,r.sk]}})}
+  chal(id){const c=CHALS.find(q=>q[0]===id);this.start({kind:'blitz',tag:'chal',ch:id,map:c[1],mode:MUTES[id].name.toUpperCase(),mut:{[id]:id==='mirror'?SV.P.hero:1},time:150,make:()=>({players:blitzTeams(this.meB()),skill:[0,.55,cl(SV.rivalSkill(),.3,.9)]})})}
+  pause(){const m=this.match;if(!m||m.over||this.top)return;if(!m.net)m.paused=true;this.input.on=!!m.net;this.dialog('pause',m.net?1:0);return true}
+  // a phone's Back button: one step back, or false when there is nothing left to step back from
+  back(){if(this.top){const p=this.top==='pause';this.act[p?'resume':'close'].call(this);return true}if(this.match)return this.match.over?false:!!this.pause();if(this.scr==='results'){this.act.home.call(this);return true}const b=this.ui.querySelector('.bar button[aria-label=Back]');b?.click();return!!b}
+  finished(m){this.res=m.settle();m.net?.over();this.res.online=!!m.net;this.input.on=false;this.hud.hide();this.scr='results';this.top=null;this.html(SC.results(this.res));AU.music('menu');if(this.res.up)AU.sfx('level')}
+  /* ---------- taps ---------- */
+  wire(){const wake=()=>AU.start();for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,wake,{capture:true});// iPhones allow sound only once the finger lifts
+    
+    this.ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=this.act[b.dataset.a];if(f)f.call(this,b.dataset.v,b)});
+    this.ui.addEventListener('input',e=>{const r=e.target.dataset.r;if(r){SV.P.set[r]=+e.target.value;AU.volume(SV.P.set.sfx,SV.P.set.mus);if(r==='sfx')AU.sfx('ui');SV.save()}else if(e.target.id==='rc'){const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(v!==e.target.value)e.target.value=v}else if(e.target.id==='nm'){const v=e.target.value.replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,12);if(v!==e.target.value)e.target.value=v;if(v.trim()){SV.P.name=v.trim();SV.save()}}});
+    $('#b-pause').addEventListener('click',()=>this.pause());addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rc')this.act.joincode.call(this);if(e.key==='Escape'&&this.top||e.key.toLowerCase()==='p'&&this.top==='pause'){this.top==='pause'?this.act.resume.call(this):this.act.close.call(this)}});
+    document.addEventListener('visibilitychange',()=>{const h=document.hidden;AU.pause(h);if(h&&this.match&&!this.match.net&&this.match.S.phase!=='over')this.pause();this.t=performance.now()});
+    // tap the hero to say hi, drag to spin
+    let d=null;const gl=$('#gl');gl.addEventListener('pointerdown',e=>{if(!this.match&&this.lobby){d={x:e.clientX,m:0};try{gl.setPointerCapture(e.pointerId)}catch{}}});gl.addEventListener('pointermove',e=>{if(d&&this.lobby){const x=e.clientX-d.x;d.x=e.clientX;d.m+=Math.abs(x);this.lobby.drag(x)}});gl.addEventListener('pointerup',()=>{if(d&&d.m<8&&this.lobby){this.lobby.tap();AU.sfx('pop')}d=null})}
+  act={
+    start(){if(this.invite)return this.act.mode.call(this,'online');if(SV.P.stats.play===0)return this.quick('blitz');AU.sfx('ok');this.go('hub')},
+    hub(){AU.sfx('back');this.go('hub')},
+    mode(v){AU.sfx('ui');const P=SV.P;if(v==='tour'||v==='chal'||v==='online'){if(v==='online')return this.online?.open();return this.go(v)}P.mode=v;SV.save();this.go('hub')},
+    play(){this.quick()},again(){const c=this.last;if(c.tag==='tour')return this.home('tour');if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
+    heroes(v){AU.sfx('ui');const P=SV.P,id=v||P.hero;if(v&&P.own.includes(v)){P.hero=v;SV.save()}this.go('heroes',id)},
+    fort(){AU.sfx('ui');this.go('fort')},hull(v){AU.sfx('build');SV.P.hull=v;SV.save();this.redraw()},fc(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.redraw()},
+    mod(v){AU.sfx('ui');SV.hero(this.arg||SV.P.hero).mod=+v;SV.save();this.redraw()},
+    skin(v){const P=SV.P,i=+v,h=SV.hero(this.arg||P.hero);if(!h.skins.includes(i)){if(i===4){AU.sfx('no');return this.toast('Reach level 8 with this hero to get the golden look.')}if(P.coins<PRICE[i]){AU.sfx('no');return this.toast(`You need ${PRICE[i]-P.coins} more coins.`)}P.coins-=PRICE[i];h.skins.push(i);AU.sfx('level')}else AU.sfx('ui');h.skin=i;SV.save();this.redraw()},
+    locked(v){AU.sfx('no');this.toast(v+'.')},tourgo(){this.tour()},chalgo(v){this.chal(v)},
+    map(){AU.sfx('ui');this.dialog('maps')},pickmap(v){AU.sfx('ok');const P=SV.P;if(P.mode==='rally')P.arena=v;else P.map=v;SV.save();this.top=null;this.redraw()},
+    settings(){AU.sfx('ui');this.dialog('settings')},quests(){AU.sfx('ui');this.dialog('quests')},close(){AU.sfx('back');if(this.online)this.online.key='';if(this.scr==='room')this.online.mine();this.close();if(!this.match&&SC[this.scr])this.redraw()},
+    set(v,b){const [k,x]=v.split(':');SV.P.set[k]=+x;SV.save();this.apply();AU.sfx('ui');for(const q of b.parentElement.children)q.classList.toggle('on',q===b)},
+    qp(){AU.sfx('ok');this.online.quick()},mkroom(){this.online.make()},joinroom(v){this.online.enter(v)},joincode(){this.online.enter($('#rc')?.value)},exitroom(){AU.sfx('back');this.online.leave();this.go('online',this.online)},toroom(){AU.sfx('ok');this.res=null;this.online.toRoom()},
+    rstart(){this.online.start()},rseat(v){this.online.move(+v)},rsay(v){this.online.say(+v)},ropt(v){AU.sfx('ui');const i=v.indexOf(':');this.online.opt(v.slice(0,i),v.slice(i+1));if(this.top)this.close();this.online.key=''},rmaps(){AU.sfx('ui');this.dialog('roommaps',this.online)},rlook(){AU.sfx('ui');this.dialog('look',this.online)},
+    rhero(v){AU.sfx('ok');SV.P.hero=v;SV.save();this.online.mine();this.dialog('look',this.online)},rhull(v){AU.sfx('ok');SV.P.hull=v;SV.save();this.online.mine();this.dialog('look',this.online)},rcol(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.online.mine();this.dialog('look',this.online)},
+    copycode(v,b){const A=globalThis.TOWERSHIFT_APP;if(v==='share')return A.share('Join my Towershift Blitz room. The code is '+this.online.code+'.');const t=v==='link'?location.href.split('#')[0]+'#room-'+this.online.code.toLowerCase():this.online.code;const ok=()=>this.toast(v==='link'?'Link copied. Send it to a friend.':'Code copied.'),no=()=>this.toast('Copying is blocked here. The code is '+this.online.code+'.');if(A?.copy)return A.copy(t),ok();try{navigator.clipboard.writeText(t).then(ok,no)}catch{no()}},
+    async pin(){AU.sfx('ok');this.pinned=await globalThis.TOWERSHIFT_APP.pin();this.toast(this.pinned?'Shortcut added to your desktop.':'The shortcut could not be added.');if(this.pinned)this.redraw()},
+    quitapp(){globalThis.TOWERSHIFT_APP.quit()},
+    full(){AU.sfx('ui');if(globalThis.TOWERSHIFT_APP?.full)return globalThis.TOWERSHIFT_APP.full();const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen({navigationUI:'hide'})).catch(()=>this.toast('Full screen is blocked here.'))},
+    resume(){AU.sfx('ok');const m=this.match;this.top=null;this.ui.querySelector('.dlg')?.remove();if(m){m.paused=false;this.input.reset();this.input.on=true;this.t=performance.now()}},
+    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home(t==='tour'?'tour':t==='chal'?'chal':'hub')}
+  }
+}
+const P_hull=()=>SV.P.hull;
+const app=window.app=new App(),hot=globalThis.claude?.hot;if(hot?.ready)hot.ready(d=>app.boot(d&&'room' in d?d:null));else app.boot(null);

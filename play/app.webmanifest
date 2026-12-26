@@ -1,0 +1,23 @@
+{
+  "name": "Towershift Blitz",
+  "short_name": "Towershift",
+  "description": "Capture glowing towers four against four, or drive a growing castle.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#2a2090",
+  "theme_color": "#2a2090",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "art/cover.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "Towershift Blitz"},
+    {"src": "art/poster.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Towershift Blitz"}
+  ]
+}

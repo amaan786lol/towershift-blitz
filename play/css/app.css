@@ -1,0 +1,7 @@
+/* The game's font as a local file, and the cover art on the loading screen. */
+@font-face{font-family:Archivo;src:url(../fonts/archivo.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:block}
+#boot:has(.lg){background:#2a2090 url(../art/cover.jpg) center 14%/cover no-repeat;place-items:end center}
+#boot:has(.lg) .stripes,#boot .lg svg,#boot .lg h1{display:none}
+#boot .lg{margin-bottom:max(5vh,env(safe-area-inset-bottom));padding:0 14px 10px;background:rgba(11,20,48,.72);width:min(440px,80vw)}
+#boot .lg .bar{margin:14px 0 8px}#boot .lg p{color:#fff}
+@media(orientation:portrait){#boot:has(.lg){background-image:url(../art/poster.jpg)}}

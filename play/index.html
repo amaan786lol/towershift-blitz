@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Towershift Blitz</title>
+<meta name="description" content="Towershift Blitz is a 3D team game for phones and computers. Capture glowing towers in 4v4 Tower Blitz, or drive a growing castle in Fort Rally. Play solo with bots or online with friends.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#2a2090">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="icon" href="icons/favicon.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="manifest" href="app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Towershift"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Towershift Blitz"><meta property="og:image" content="art/cover.jpg">
+<script src="js/offline.js" defer></script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="ov" aria-hidden="true"></canvas>
+<div id="hud" hidden>
+  <div id="zone"></div>
+  <div class="tl"><div class="row"><button id="b-pause" class="sq" aria-label="Pause"></button><div><div class="tag"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 1 4.2 13.7h6L8 23 20 9.4h-6.4L17.4 1z"/></svg><b id="h-mode">TOWER BLITZ</b></div><div class="sub" id="h-map">SKY GARDENS</div></div></div><div id="feed" aria-live="off"></div></div>
+  <div class="tr"><div class="score" id="score"><i class="b" id="s1">1</i><span id="clock">3:00</span><i class="r" id="s2">1</i></div><div class="rscore" id="rscore"><i id="r-place">1ST</i><span id="r-cr">0</span><em id="r-clock">2:30</em></div><canvas id="mini" width="300" height="190"></canvas><ol id="board"></ol></div>
+  <div id="banner" role="status"></div>
+  <div id="hint"></div>
+  <div id="dead"></div>
+  <div id="offer"></div>
+  <div id="net"></div>
+  <div id="grow"><span></span><b></b></div>
+  <button id="b-talk" aria-label="Call out to your team"></button>
+  <div id="calls"></div>
+  <div id="stick"><div id="nub"></div></div>
+  <div id="pads"><button id="b-ul" class="pad"><i></i><span></span></button><button id="b-ab" class="pad"><i></i><span></span></button><button id="b-atk" class="pad big"><i></i><span></span></button><button id="b-bo" class="pad big"><i></i><span></span></button></div>
+</div>
+<main id="ui"></main>
+<div id="toast" role="status"></div>
+<div id="boot"><div class="stripes"></div><div class="lg"><svg viewBox="0 0 24 24" fill="#ffc94a"><path d="M14.6 1 4.2 13.7h6L8 23 20 9.4h-6.4L17.4 1z"/></svg><h1>TOWER<em>SHIFT</em></h1><div class="bar"><i id="bootbar"></i></div><p id="bootmsg">Loading the towers…</p></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
