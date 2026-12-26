@@ -1,11 +1,11 @@
 {
-  "version": "2.1",
-  "name": "Frostfall • Four Reinforcements",
-  "cache": "towershift-2.1-four",
+  "version": "2.1.1",
+  "name": "Frostfall \u2022 Robot Workshop",
+  "cache": "towershift-2.1.1-robots",
   "platform": "web",
   "highlights": [
-    "Ember, Moss, Echo and Flint join the roster for free.",
-    "12 heroes in total, including secret and campaign unlocks.",
-    "Four new ultimates, eight upgrades and new bot tactics."
+    "Ember rides turbine skates. Moss carries a healing canister.",
+    "Echo hovers with twin speakers. Flint has armored siege cannons.",
+    "Same powers, unlocks and progress."
   ]
 }
