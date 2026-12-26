@@ -75,6 +75,7 @@ class App{
     skin(v){const P=SV.P,i=+v,h=SV.hero(this.arg||P.hero);if(!h.skins.includes(i)){if(i===4){AU.sfx('no');return this.toast('Reach level 8 with this hero to get the golden look.')}if(P.coins<PRICE[i]){AU.sfx('no');return this.toast(`You need ${PRICE[i]-P.coins} more coins.`)}P.coins-=PRICE[i];h.skins.push(i);AU.sfx('level')}else AU.sfx('ui');h.skin=i;SV.save();this.redraw()},
     locked(v){AU.sfx('no');this.toast(v+'.')},tourgo(){this.tour()},chalgo(v){this.chal(v)},
     map(){AU.sfx('ui');this.dialog('maps')},pickmap(v){AU.sfx('ok');const P=SV.P;if(P.mode==='rally')P.arena=v;else P.map=v;SV.save();this.top=null;this.redraw()},
+    account(){AU.sfx('ui');import('./account.js').then(A=>A.open(Object.fromEntries(A.HEROES.map(h=>[h,PIC[h+'0']])),t=>{if(t)location.reload()})).catch(()=>{})},
     settings(){AU.sfx('ui');this.dialog('settings')},quests(){AU.sfx('ui');this.dialog('quests')},close(){AU.sfx('back');if(this.online)this.online.key='';if(this.scr==='room')this.online.mine();this.close();if(!this.match&&SC[this.scr])this.redraw()},
     set(v,b){const [k,x]=v.split(':');SV.P.set[k]=+x;SV.save();this.apply();AU.sfx('ui');for(const q of b.parentElement.children)q.classList.toggle('on',q===b)},
     qp(){AU.sfx('ok');this.online.quick()},mkroom(){this.online.make()},joinroom(v){this.online.enter(v)},joincode(){this.online.enter($('#rc')?.value)},exitroom(){AU.sfx('back');this.online.leave();this.go('online',this.online)},toroom(){AU.sfx('ok');this.res=null;this.online.toRoom()},

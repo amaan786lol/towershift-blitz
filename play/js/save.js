@@ -20,9 +20,13 @@ export function save(quiet){if(!quiet)P.t=Date.now();try{localStorage.setItem(KE
 let busy=false,again=false;
 async function push(){if(busy){again=true;return}if(!cloud)return;busy=true;try{await cloud.set(JSON.parse(JSON.stringify(P)))}catch(e){if(!['upstream_error','rate_limited','unavailable'].includes(e?.code))cloud=null}busy=false;if(again){again=false;push()}}
 // Progress only ever grows, so the copy with more matches played is the real one. A fresh device never overwrites it.
-const further=(a,b)=>{const x=a.stats?.play||0,y=b.stats?.play||0;return x!==y?x>y:(a.t||0)>(b.t||0)};
+export const further=(a,b)=>{const x=a.stats?.play||0,y=b.stats?.play||0;return x!==y?x>y:(a.t||0)>(b.t||0)};
+// Used by accounts (account.js): where to save online, and swapping in another save.
+export const attach=c=>{cloud=c;clearTimeout(timer)};
+export function adopt(o){P=clean(JSON.parse(JSON.stringify(o)));save(true);return P}
+export const loggedIn=()=>{try{return!!localStorage.getItem('towershift.acct')}catch{return false}};
 // If the page has its own store, link it once the server (not a cache) has answered. Says true when a better copy was loaded.
-export async function linkCloud(){try{const c=globalThis.claude;if(!c?.use)return false;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=user&&await user.id();if(!db||!id)return false;const d=db.doc('data/users/'+id+'/profile');
+export async function linkCloud(){try{const c=globalThis.claude;if(!c?.use)return loggedIn()?(await import('./account.js')).link():false;const [db,user]=await Promise.all([c.use('db'),c.use('user')]);const id=user&&await user.id();if(!db||!id)return false;const d=db.doc('data/users/'+id+'/profile');
   return await new Promise(res=>{const off=d.onSnapshot(s=>{if(s.metadata?.fromCache||cloud)return;const r=s.exists?s.data():null,better=!!r&&further(r,P);if(better)P=clean(JSON.parse(JSON.stringify(r)));cloud=d;if(better)save(true);else if(!r&&P.stats.play||r&&further(P,r))push();res(better);setTimeout(()=>off?.(),0)},()=>res(false))})}catch{return false}}
 export const hero=h=>P.heroes[h];
 export function reset(){P=clean({});save()}
