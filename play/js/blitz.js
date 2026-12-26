@@ -10,6 +10,10 @@ export const KIT={
   duck:{hp:1100,spd:7.3,cd:.6,range:9.5,atk:'Bubble Blast',atkInfo:'Three bubbles that slow rivals.',ab:'Tub Charge',abCd:8.5,abInfo:'Jump in the tub and ram through. Floats over gaps.',ult:'Duck Storm',ultInfo:'It rains rubber ducks around you.',stats:[3,4,4],mods:[['Extra Soap','Fires four bubbles.'],['Turbo Tub','Tub Charge lasts longer.']]},
   ali:{hp:1050,spd:7.5,cd:.58,range:7.2,atk:'Sound Wave',atkInfo:'A wide wave that hits everyone in front.',ab:'Bass Drop',abCd:8,abInfo:'Blast rivals away and speed up your team.',ult:'Encore',ultInfo:'Heal and power up your whole squad, anywhere.',stats:[3,4,4],mods:[['Surround Sound','Waves are wider.'],['Rewind','Bass Drop also heals teammates.']]}};
 Object.assign(KIT,{
+ flint:{"hp": 1620, "spd": 6.4, "cd": 0.94, "range": 12, "atk": "Rail Slug", "atkInfo": "Fire a fast heavy slug.", "ab": "Breach", "abCd": 9, "abInfo": "Shatter enemy shields within eight units.", "ult": "Iron Curtain", "ultInfo": "Shield your entire team.", "stats": [4, 5, 1], "mods": [["Wider breach", "Wider breach when equipped."], ["Thicker shields", "Thicker shields when equipped."]]},
+ echo:{"hp": 1120, "spd": 7.4, "cd": 0.65, "range": 10, "atk": "Sonic Ring", "atkInfo": "Pierce and push back enemies.", "ab": "Silence", "abCd": 7, "abInfo": "Slow nearby rivals for two seconds.", "ult": "Shock Dome", "ultInfo": "Stun and repel nearby enemies.", "stats": [3, 3, 4], "mods": [["Longer slow", "Longer slow when equipped."], ["Wider dome", "Wider dome when equipped."]]},
+ moss:{"hp": 1170, "spd": 7, "cd": 0.6, "range": 11, "atk": "Seed", "atkInfo": "Launch a piercing seed.", "ab": "Regrow", "abCd": 8, "abInfo": "Heal nearby allies and yourself.", "ult": "Spring Rain", "ultInfo": "Restore health and clear slows for the whole team.", "stats": [2, 3, 5], "mods": [["Extra healing", "Extra healing when equipped."], ["Stronger rain", "Stronger rain when equipped."]]},
+ ember:{"hp": 1040, "spd": 7.7, "cd": 0.62, "range": 8, "atk": "Cinder Fan", "atkInfo": "Fire three bolts in a spread.", "ab": "Ignite", "abCd": 8, "abInfo": "Boost damage for three seconds.", "ult": "Firewheel", "ultInfo": "Launch a ring of 16 bolts.", "stats": [4, 2, 4], "mods": [["Hotter shots", "Hotter shots when equipped."], ["Longer boost", "Longer boost when equipped."]]},
  rift:{hp:1240,spd:7.2,cd:.56,range:10.5,atk:'Rift Lance',atkInfo:'A focused energy bolt pierces rivals in a line.',ab:'Beacon Field',abCd:8,abInfo:'Shield and speed up nearby teammates.',ult:'Rift Surge',ultInfo:'Release a pulse that pushes rivals back and charges allies.',stats:[3,3,4],mods:[['Long Signal','The field reaches farther.'],['Deep Charge','Transfer extra ultimate energy to allies.']]},
  frost:{hp:1510,spd:6.7,cd:.72,range:9.7,atk:'Ice Shards',atkInfo:'Two sharp ice shards slow targets.',ab:'Glacier Armor',abCd:9,abInfo:'Gain a shield and temporarily slow nearby rivals.',ult:'Royal Blizzard',ultInfo:'Freeze nearby rivals with a damaging shockwave.',stats:[4,2,4],mods:[['Permafrost','Ice shards slow for longer.'],['Royal Guard','Glacier Armor is stronger.']]}
 });
@@ -120,7 +124,7 @@ export class Blitz{
   target(p,range,wall=true){let b=null,bd=range;for(const e of this.P){if(e.team===p.team||e.st!=='alive'||e.inv>0||e.y>3)continue;const d=hyp(e.x-p.x,e.z-p.z);if(d<bd){bd=d;b=e}}
     if(!b&&wall)for(const w of this.W)if(w.team!==p.team&&w.hp>0&&w.k!=='well'){const d=hyp(w.x-p.x,w.z-p.z);if(d<bd*.8){bd=d;b=w}}
     if(!b){const h=this.T[this.home[3-p.team]],d=hyp(h.x-p.x,h.z-p.z);if(d<Math.max(range,4.6)&&this.t>45)b=h}return b}
-  aim(p){const I=p.in;if(I.ax||I.az)return Math.atan2(I.ax,I.az);const k=KIT[p.hero],e=this.target(p,k.range+1.6);if(e){const d=hyp(e.x-p.x,e.z-p.z),sp={zip:31,patch:18,nova:17,duck:15,rift:25,frost:22}[p.hero],l=sp?Math.min(.7,d/sp)*.75:0;return Math.atan2(e.x+(e.vx||0)*l-p.x,e.z+(e.vz||0)*l-p.z)}return p.h}
+  aim(p){const I=p.in;if(I.ax||I.az)return Math.atan2(I.ax,I.az);const k=KIT[p.hero],e=this.target(p,k.range+1.6);if(e){const d=hyp(e.x-p.x,e.z-p.z),sp={zip:31,flint:32,echo:20,moss:21,ember:23,patch:18,nova:17,duck:15,rift:25,frost:22}[p.hero],l=sp?Math.min(.7,d/sp)*.75:0;return Math.atan2(e.x+(e.vx||0)*l-p.x,e.z+(e.vz||0)*l-p.z)}return p.h}
   shoot(p,k,h,sp,r,dmg,life,o){this.S.push({id:this.uid++,k,x:p.x+Math.sin(h)*(o?.off??.8),z:p.z+Math.cos(h)*(o?.off??.8),vx:Math.sin(h)*sp,vz:Math.cos(h)*sp,r,dmg,team:p.team,by:p.id,life,h,hit:null,...o})}
   attack(p){const h=this.aim(p),K=KIT[p.hero];p.cd=K.cd;p.aimT=.32;p.aimH=h;p.alt^=1;p.shots++;p.inv=0;this.ev('atk',p.id,p.alt);
     if(p.hero==='rook'){const reach=(p.mod===1?4.4:3.6)*this.big,arc=p.mod===1?1.25:1.05;let n=0;for(const e of this.P)if(e.team!==p.team&&e.st==='alive'&&e.y<2){const dx=e.x-p.x,dz=e.z-p.z,d=hyp(dx,dz);if(d<reach&&(d<1.1||Math.abs(angDiff(h,Math.atan2(dx,dz)))<arc)){n+=this.hurt(e,238,p,Math.sin(h)*8.5,Math.cos(h)*8.5,'punch')>0}}
@@ -130,6 +134,10 @@ export class Blitz{
     else if(p.hero==='nova')this.shoot(p,'orb',h,17.5,p.mod===1?.85:.58,186,.74);
     else if(p.hero==='duck'){const n=p.mod===1?4:3;for(let i=0;i<n;i++)this.shoot(p,'bub',h+(i-(n-1)/2)*.13,14.5-Math.abs(i-(n-1)/2)*.8,.5,n===4?78:92,.7,{slow:.7})}
     else if(p.hero==='ali')this.shoot(p,'wave',h,19,.8,96,.36,{pen:1,grow:p.mod===1?6.4:4.2,kb:5,off:.4});
+    else if(p.hero==='ember'){for(const a of [-.18,0,.18])this.shoot(p,'bolt',h+a,23,.34,p.mod===1?80:71,.35)}
+    else if(p.hero==='moss')this.shoot(p,'bolt',h,21,.47,132,.53,{pen:1});
+    else if(p.hero==='echo')this.shoot(p,'wave',h,20,.52,144,.5,{pen:1,grow:1.6,kb:7});
+    else if(p.hero==='flint')this.shoot(p,'bolt',h,32,.43,246,.38);
     else if(p.hero==='rift')this.shoot(p,'bolt',h,25,.48,155,.46,{pen:1});
     else if(p.hero==='frost')for(const a of[-.10,.10])this.shoot(p,'bub',h+a,22,.46,105,.47,{slow:p.mod===1?1.3:.85});}
   ability(p){const h=this.in_aim(p);p.inv=0;p.ab=KIT[p.hero].abCd;const s=Math.sin(h),c=Math.cos(h);
@@ -139,6 +147,10 @@ export class Blitz{
     else if(p.hero==='patch'){const mine=this.W.filter(w=>w.k==='wall'&&w.by===p.id&&w.hp>0);if(mine.length>=2)mine[0].hp=0;const hp=p.mod===1?1500:900;this.W.push({id:this.uid++,k:'wall',x:p.x+s*2.5,z:p.z+c*2.5,h,hp,max:hp,team:p.team,by:p.id,life:14});this.ev('wall',p.id)}
     else if(p.hero==='nova'){const am=p.mod===2?520:400,T=p.mod===2?6:4.2;let b=null,bd=11;for(const e of this.P)if(e!==p&&e.team===p.team&&e.st==='alive'){const d=hyp(e.x-p.x,e.z-p.z)+e.hp/e.max*4;if(d<bd){bd=d;b=e}}for(const e of[p,b])if(e){e.sh=Math.max(e.sh,am);e.shT=T}p.heal+=am*.3;this.ev('shield',p.id,b?b.id:-1)}
     else if(p.hero==='duck'){p.tub=p.mod===2?2.5:1.8;p.h=h;p.vx=s*12;p.vz=c*12;p.th={};this.ev('tub',p.id)}
+    else if(p.hero==='ember'){p.amp=p.mod===2?5:3;this.ev('bass',p.id)}
+    else if(p.hero==='moss'){for(const a of this.P)if(a.team===p.team&&a.st==='alive'&&hyp(a.x-p.x,a.z-p.z)<7)this.mend(a,p.mod===1?310:225,p)}
+    else if(p.hero==='echo'){for(const a of this.P)if(a.team!==p.team&&a.st==='alive'&&hyp(a.x-p.x,a.z-p.z)<7)a.slow=Math.max(a.slow,p.mod===1?3:2);this.ev('bass',p.id)}
+    else if(p.hero==='flint'){for(const a of this.P)if(a.team!==p.team&&a.st==='alive'&&a.sh>0&&hyp(a.x-p.x,a.z-p.z)<(p.mod===1?11:8)){a.sh=a.shT=0;this.ev('pop',a.id)}this.ev('bass',p.id)}
     else if(p.hero==='rift'){for(const e of this.P)if(e.team===p.team&&e.st==='alive'&&hyp(e.x-p.x,e.z-p.z)<(p.mod===1?11:7.5)){e.sh=Math.max(e.sh,245);e.shT=3.6;e.haste=Math.max(e.haste,2.5)}this.ev('shield',p.id,-1)}
     else if(p.hero==='frost'){p.sh=Math.max(p.sh,p.mod===2?580:440);p.shT=4.5;for(const e of this.P)if(e.team!==p.team&&e.st==='alive'&&hyp(e.x-p.x,e.z-p.z)<5)e.slow=Math.max(e.slow,2.2);this.ev('shield',p.id,-1)}
     else if(p.hero==='ali'){for(const e of this.P){if(e.st!=='alive')continue;const dx=e.x-p.x,dz=e.z-p.z,d=hyp(dx,dz)||1;if(e.team!==p.team&&d<5.4){this.hurt(e,120,p,dx/d*15,dz/d*15,'bass');e.slow=1.3}else if(e.team===p.team&&d<9){e.haste=Math.max(e.haste,2.6);if(p.mod===2)this.mend(e,190,p)}}this.ev('bass',p.id)}}
@@ -151,6 +163,10 @@ export class Blitz{
     else if(p.hero==='patch'){this.W=this.W.filter(w=>!(w.k==='turret'&&w.by===p.id));this.W.push({id:this.uid++,k:'turret',x:p.x+Math.sin(h)*1.8,z:p.z+Math.cos(h)*1.8,h,hp:1300,max:1300,team:p.team,by:p.id,life:18,cd:.4});const w=this.W.at(-1),g=ground(this.m,this.st,w.x,w.z,.8);w.x=g.x;w.z=g.z}
     else if(p.hero==='nova'){const d=e?Math.min(11,hyp(e.x-p.x,e.z-p.z)):7;this.W.push({id:this.uid++,k:'well',x:p.x+Math.sin(h)*d,z:p.z+Math.cos(h)*d,h:0,hp:1,max:1,team:p.team,by:p.id,life:3.4})}
     else if(p.hero==='duck'){p.storm=4.6;p.sd=0}
+    else if(p.hero==='ember'){for(let i=0;i<16;i++)this.shoot(p,'bolt',h+i*TAU/16,21,.55,265,.59,{pen:1})}
+    else if(p.hero==='moss'){for(const a of this.P)if(a.team===p.team&&a.st==='alive'){this.mend(a,p.mod===2?470:360,p);a.slow=0}}
+    else if(p.hero==='echo')this.boom(p,p.mod===2?9:7,260,1.45,'bass');
+    else if(p.hero==='flint'){for(const a of this.P)if(a.team===p.team&&a.st==='alive'){a.sh=Math.max(a.sh,p.mod===2?490:375);a.shT=Math.max(a.shT,5)}this.ev('shield',p.id,-1)}
     else if(p.hero==='rift'){this.boom(p,6.6,240,.4,'bass');for(const a of this.P)if(a!==p&&a.team===p.team&&a.st==='alive'&&hyp(a.x-p.x,a.z-p.z)<10){a.ult=Math.min(100,a.ult+(p.mod===2?28:17));a.haste=3}}
     else if(p.hero==='frost')this.boom(p,7.2,330,1.2,'frostpulse');
     else if(p.hero==='ali')for(const a of this.P)if(a.team===p.team&&a.st==='alive'){this.mend(a,420,p);a.haste=6;a.amp=6;a.ab=0}}

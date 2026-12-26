@@ -1,12 +1,11 @@
 {
-  "version": "2.0",
-  "name": "Frostfall — The Frozen Crown",
-  "cache": "towershift-2.0-frostfall-02",
+  "version": "2.1",
+  "name": "Frostfall • Four Reinforcements",
+  "cache": "towershift-2.1-four",
   "platform": "web",
   "highlights": [
-    "Frostfall realm: three new maps and five quests",
-    "Two-phase Frost King guardian battle and playable reward",
-    "Rift Beacon joins the five starter heroes",
-    "Persistent campaign progression with replayable quests"
+    "Ember, Moss, Echo and Flint join the roster for free.",
+    "12 heroes in total, including secret and campaign unlocks.",
+    "Four new ultimates, eight upgrades and new bot tactics."
   ]
 }

@@ -2,7 +2,7 @@
 import {clamp,hyp,lerp,angDiff,platPos,gatePos,ground} from './maps.js';
 import {KIT} from './blitz.js';
 import {PART,HULL} from './rally.js';
-export const HID=['rook','zip','patch','nova','duck','ali'],HUL=['duck','cart','siege'],PID=Object.keys(PART);
+export const HID=['rook','zip','patch','nova','duck','ali','rift','frost','ember','moss','echo','flint'],HUL=['duck','cart','siege'],PID=Object.keys(PART);
 const SK=['bolt','wrench','orb','bub','wave','twr','tur','rain','spark'],SR=[.32,.62,.58,.5,.8,.45,.34,1.9,1.1],SP=[31,19,17.5,14.5,19,22,27,0,0],MINE={bolt:1,wrench:1,orb:1,bub:1,wave:1},WK=['wall','turret','well'],PH=['ready','play','sudden','over'],WHY=['','time','sudden','kos','home','draw'];
 const EV=['go','final','ten','sudden','end','bron','brwarn','broff','spawn','call','ack','pad','land','gem','chest','ko','atk','guard','dash','wall','shield','tub','bass','gslam','slam','ult','heal','pop','hit','break','alarm','stand','open','cap','neu','contest','twr','tfire','splat','fizz','double','rush','drone','offer','part','jump','bonk','gate','scat','ram','block','wreck','fire','get'],EI=Object.fromEntries(EV.map((k,i)=>[k,i]));
 const SMALL=new Set(['fizz','tfire','heal','splat','get','fire','land']); // dropped first when space is short

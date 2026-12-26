@@ -16,7 +16,7 @@ export const SKINS={
   nova:[null,{n:'Sunrise',c:'#ff7f50',glow:'#ffe17a'},{n:'Aurora',c:'#17a589',glow:'#a8ffdf'},{n:'Cosmic',c:'#2b2f6e',glow:'#7fe0ff'},{n:'Golden',c:'#e8a91c',glow:'#fff3b8',gold:1}],
   duck:[null,{n:'Bubblegum',c:'#ff8fc4'},{n:'Frost',c:'#bfe6ff'},{n:'Pirate',c:'#5a4a66'},{n:'Golden',c:'#ffd021',gold:1}],
   ali:[null,{n:'Night Mode',c:'#39415e'},{n:'Lime',c:'#b8e05a'},{n:'Sunset',c:'#ff8a5c'},{n:'Golden',c:'#e8b52c',gold:1}]};
-for(const h of ['rift','frost'])SKINS[h]=[null,{n:'Midnight',c:'#364472',glow:'#b7e5ff'},{n:'Ember',c:'#d65c42',glow:'#ffe8a0'},{n:'Jade',c:'#31a68b',glow:'#bcffdc'},{n:'Golden',c:'#e8a91c',glow:'#fff3b8',gold:1}];
+for(const h of ['rift','frost','ember','moss','echo','flint'])SKINS[h]=[null,{n:'Midnight',c:'#364472',glow:'#b7e5ff'},{n:'Ember',c:'#d65c42',glow:'#ffe8a0'},{n:'Jade',c:'#31a68b',glow:'#bcffdc'},{n:'Golden',c:'#e8a91c',glow:'#fff3b8',gold:1}];
 export const skinOf=(h,i)=>SKINS[h]?.[i]||null;
 const BLUE='#4d9bff',REDC='#ff4d58';
 // flat rings and discs are made fresh for every match, so free them afterwards

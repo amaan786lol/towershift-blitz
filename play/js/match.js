@@ -12,7 +12,7 @@ import {played} from './tour.js';
 import {mission,record} from './realms.js';
 
 export const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const POOL=()=>['rook','zip','patch','nova','rift',...['duck','ali','frost'].filter(h=>SV.P.own.includes(h))];
+const POOL=()=>['rook','zip','patch','nova','rift','ember','moss','echo','flint',...['duck','ali','frost'].filter(h=>SV.P.own.includes(h))];
 const bskin=h=>Math.random()<.35?1+(Math.random()*3|0):0;
 export const botLook=(h,name)=>({hero:h,name,mod:Math.random()*3|0,skin:bskin(h)});
 export function blitzTeams(me,first){const n=shuffle(BOT_NAMES.filter(x=>x!==me.name)),L=POOL(),mates=first?['zip','patch','nova','rook'].filter(h=>h!==me.hero).slice(0,3):shuffle(L.filter(h=>h!==me.hero)).slice(0,3),foes=first?['rook','zip','patch','nova']:shuffle(L).slice(0,4);return[{team:1,peer:'me',...me},...mates.map((h,i)=>({team:1,...botLook(h,n[i])})),...foes.map((h,i)=>({team:2,...botLook(h,n[i+3])}))]}

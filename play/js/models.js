@@ -14,12 +14,27 @@ Object.assign(HEROES,{
  rift:{name:'Rift Beacon',role:'Vanguard',c:'#8d64ff',bg:'#e0b9ff',h:2.25,piv:{legL:[-.25,.55,0],legR:[.25,.55,0],armL:[-.46,1.05,0],armR:[.46,1.05,0],head:[0,1.36,0],body:[0,.55,0]},gait:1.05},
  frost:{name:'Frost King',role:'Guardian',c:'#69d3ff',bg:'#a7e9ff',h:2.6,piv:{legL:[-.25,.55,0],legR:[.25,.55,0],armL:[-.5,1.05,0],armR:[.5,1.05,0],head:[0,1.36,0],body:[0,.55,0]},gait:.85,heavy:1}
 });
-export const HERO_IDS=['rook','zip','patch','nova','rift','frost','ali','duck'];
+HEROES.ember={...HEROES.rift,name:'Ember',role:'Skirmisher',c:'#eb532b',bg:'#ffe086',h:2.5};
+HEROES.moss={...HEROES.rift,name:'Moss',role:'Medic',c:'#39a268',bg:'#caff8e',h:2.5};
+HEROES.echo={...HEROES.rift,name:'Echo',role:'Controller',c:'#4160d8',bg:'#94ffff',h:2.5};
+HEROES.flint={...HEROES.rift,name:'Flint',role:'Siege',c:'#cc8624',bg:'#fff4ab',h:2.5};
+export const HERO_IDS=['rook','zip','patch','nova','rift','frost','ember','moss','echo','flint','ali','duck'];
 // Art generated from the game's own clay material and articulated Kit geometry.
-function realmGeo(id){const k=new Kit(),f=id==='frost',c=f?'#68c0ef':'#9865ed',dark=f?'#243e67':'#33254e',gl=f?'#d2ffff':'#e7bdff',plate={c,k:1,gl:.55},metal={c:dark,gl:.45},light={c:gl,g:.92,gl:.8}; 
+function realmGeo(id){const k=new Kit(),f=id==='frost',c=HEROES[id].c,dark=f?'#243e67':'#33254e',gl=HEROES[id].bg,plate={c,k:1,gl:.55},metal={c:dark,gl:.45},light={c:gl,g:.92,gl:.8}; 
  k.bone=0;k.at(0,.92,0,q=>q.box(.86,.78,.62,.09,plate));k.at(0,.96,.33,q=>q.box(.42,.42,.08,.05,light));k.at(0,.56,0,q=>q.box(.72,.2,.56,.05,metal));k.at(0,1.27,0,q=>q.cyl(.36,.13,10,metal));
  k.bone=1;k.at(0,1.67,0,q=>{q.box(.9,.7,.69,.14,plate);q.at(0,-.02,.35,z=>z.box(.69,.29,.1,.04,metal));for(const x of[-.17,.17])q.at(x,-.02,.41,z=>z.box(.13,.12,.04,.015,light));});
- if(f){for(const x of[-.34,0,.34])k.at(x,2.02,0,q=>q.lathe([[.13,0],[.11,.16],[0,x===0?.58:.4]],5,light));k.bone=0;k.at(0,.95,-.36,q=>q.box(.95,1.1,.12,.04,metal));}
+ if(id==='ember'){
+  for(const x of [-.28,0,.28])k.at(x,1.96,0,{rz:-x},q=>q.lathe([[.15,0],[.1,.2],[0,x?.38:.57]],6,light));
+ }else if(id==='moss'){
+  k.at(0,2,0,q=>q.lathe([[.67,0],[.59,.12],[.32,.29],[0,.31]],12,plate));
+  k.at(0,2.31,0,q=>q.cyl(.1,.22,6,light));
+ }else if(id==='echo'){
+  for(const x of [-.49,.49])k.at(x,1.68,0,{rz:1.57},q=>{q.cyl(.34,.22,12,metal);q.cyl(.23,.27,12,light)});
+  k.at(0,2,0,q=>q.box(.8,.12,.25,.04,metal));
+ }else if(id==='flint'){
+  k.at(0,2,0,q=>q.box(1.12,.2,.83,.06,metal));
+  for(const x of [-.33,.33])k.at(x,2.14,0,q=>q.box(.2,.2,.58,.03,plate));
+ }else if(f){for(const x of[-.34,0,.34])k.at(x,2.02,0,q=>q.lathe([[.13,0],[.11,.16],[0,x===0?.58:.4]],5,light));k.bone=0;k.at(0,.95,-.36,q=>q.box(.95,1.1,.12,.04,metal));}
  else{k.at(0,1.66,-.06,{ry:.3},q=>q.torus(.63,.065,light));k.at(0,2.03,0,q=>q.lathe([[.13,0],[.17,.2],[0,.42]],6,light));}
  for(const side of[-1,1]){k.bone=side<0?2:3;k.at(side*.58,1.02,0,q=>q.box(.36,.57,.4,.075,plate));k.at(side*.61,.7,.05,q=>q.box(.38,.27,.43,.04,metal));if(f)k.at(side*.61,1.35,0,q=>q.lathe([[.21,0],[.16,.14],[0,.37]],5,light));else k.at(side*.61,.83,.28,q=>q.box(.22,.22,.08,.03,light));k.bone=side<0?4:5;k.at(side*.25,.31,0,q=>q.box(.35,.48,.35,.05,metal));k.at(side*.25,.12,.1,q=>q.box(.42,.24,.57,.05,plate));}
  return {geo:k.build(),lum:.6,lum2:1};
@@ -29,7 +44,7 @@ const heroGeo={};
 const liftShade=(k,f)=>{for(let i=0;i<k.X.length;i+=4)k.X[i]=k.X[i]*(1-f)+255*f};
 function geoFor(id){
   if(heroGeo[id])return heroGeo[id];
-  if(id==='rift'||id==='frost')return heroGeo[id]=realmGeo(id);
+  if(['rift','frost','ember','moss','echo','flint'].includes(id))return heroGeo[id]=realmGeo(id);
   if(id!=='duck')return heroGeo[id]={geo:models[id].geo,lum:models[id].lum,lum2:models[id].lum2};
   const k=new Kit(); k.bone=0; k.at(0,-1.36,-.12,{s:1.22},()=>{}); k.at(0,.24-1.36*1.2,-.16,{s:1.2},q=>q.model('duck'));liftShade(k,.5);
   for(const s of[-1,1]){k.bone=s<0?4:5;k.at(s*.25,0,.1,q=>{q.slab([[-.17,-.12],[-.06,-.16],[.06,-.16],[.17,-.12],[.22,.22],[.09,.16],[0,.27],[-.09,.16],[-.22,.22]].map(p=>[p[0],p[1]]),.07,{c:J.orange,gl:.5},.02)});

@@ -13,7 +13,7 @@ import {HID,HUL} from './netcode.js';
 import {CC} from './hud.js';
 import {REALMS,FROST,available,completed} from './realms.js';
 export const PRICE=[0,150,250,400,0];
-export const HC={rook:'#ff9a5c',zip:'#5fe0de',patch:'#6fe0ac',nova:'#b99aff',duck:'#ffc94a',ali:'#bfe3f5',rift:'#c398ff',frost:'#8deaff'};
+export const HC={flint:'#fff4ab',echo:'#94ffff',moss:'#caff8e',ember:'#ffe086',rook:'#ff9a5c',zip:'#5fe0de',patch:'#6fe0ac',nova:'#b99aff',duck:'#ffc94a',ali:'#bfe3f5',rift:'#c398ff',frost:'#8deaff'};
 const xp=(v,n,c)=>`<div class="xp" style="--c:${c||'#4d9bff'}"><i style="width:${Math.min(100,v/n*100).toFixed(0)}%"></i></div>`;
 const short=n=>n<1e4?String(n):n<1e6?(n/1e3).toFixed(n<1e5?1:0).replace('.0','')+'K':(n/1e6).toFixed(1)+'M';
 const bar=(t,s,back)=>`<header class="bar${back&&t!=='HEROES'?' nc':''}">${back?`<button class="sq" data-a="${back}" aria-label="Back">${ico('back')}</button>`:''}<div><div class="tag">${ico('bolt')}<b>${t}</b></div>${s?`<div class="sub">${s}</div>`:''}</div><span class="sp"></span>${back?'':`<button class="chip qk" data-a="quests" aria-label="Quests">${ico('quest')}${P.quests.filter(q=>q.p>=q.n).length||P.quests.length}</button>`}<span class="chip tp" title="Trophies">${ico('trophy')}${short(P.tr)}</span><span class="chip co" title="Coins">${ico('coin')}${short(P.coins)}</span><button class="sq" data-a="settings" aria-label="Settings">${ico('gear')}</button></header>`;
