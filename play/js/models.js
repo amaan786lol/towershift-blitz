@@ -14,27 +14,144 @@ Object.assign(HEROES,{
  rift:{name:'Rift Beacon',role:'Vanguard',c:'#8d64ff',bg:'#e0b9ff',h:2.25,piv:{legL:[-.25,.55,0],legR:[.25,.55,0],armL:[-.46,1.05,0],armR:[.46,1.05,0],head:[0,1.36,0],body:[0,.55,0]},gait:1.05},
  frost:{name:'Frost King',role:'Guardian',c:'#69d3ff',bg:'#a7e9ff',h:2.6,piv:{legL:[-.25,.55,0],legR:[.25,.55,0],armL:[-.5,1.05,0],armR:[.5,1.05,0],head:[0,1.36,0],body:[0,.55,0]},gait:.85,heavy:1}
 });
-HEROES.ember={...HEROES.rift,name:'Ember',role:'Skirmisher',c:'#eb532b',bg:'#ffe086',h:2.5};
-HEROES.moss={...HEROES.rift,name:'Moss',role:'Medic',c:'#39a268',bg:'#caff8e',h:2.5};
-HEROES.echo={...HEROES.rift,name:'Echo',role:'Controller',c:'#4160d8',bg:'#94ffff',h:2.5};
-HEROES.flint={...HEROES.rift,name:'Flint',role:'Siege',c:'#cc8624',bg:'#fff4ab',h:2.5};
+// Each chassis has its own pivot locations and locomotion.
+function chassis(name,role,c,bg,h,hip,leg,shoulder,arm,neck,opts){
+ return {name,role,c,bg,h,gait:1,piv:{legL:[-leg,hip,0],legR:[leg,hip,0],armL:[-arm,shoulder,0],armR:[arm,shoulder,0],head:[0,neck,0],body:[0,hip,0]},...opts};
+}
+Object.assign(HEROES,{
+ ember:chassis('Ember','Skirmisher','#f33c24','#ffae58',2.36,.79,.23,1.12,.37,1.26,{skate:1,gait:.78}),
+ moss:chassis('Moss','Medic','#20b78a','#abffca',2.12,.43,.24,.83,.44,1.04,{gait:1.18}),
+ echo:chassis('Echo','Controller','#3758e8','#8decff',2.08,.35,0,.86,.65,1.06,{hover:1}),
+ flint:chassis('Flint','Siege','#f3a31b','#ffd380',2.12,.55,.35,1.02,.59,1.26,{heavy:1,gait:.84})
+});
+function workshop(id){
+ const k=new Kit(),d=HEROES[id],E=id==='ember',M=id==='moss',A=id==='echo',F=id==='flint';
+ const paint={c:d.c,k:1,gl:.78},ink={c:'#19213b',gl:.45},glass={c:'#080f25',gl:.95},joint={c:'#435375',gl:.73},
+ ivory={c:'#edf6ff',gl:.68},trim={c:E?'#ffb11c':M?'#beef42':A?'#f95fbc':'#ffe470',gl:.7},
+ led={c:E?'#ffec62':A?'#ff91f3':'#51ffff',g:1,gl:.92};
+ const box=(x,y,z,w,h,l,r,m,o={})=>k.at(x,y,z,o,q=>q.box(w,h,l,r,m,r>.1?4:2)),
+ oval=(x,y,z,w,h,l,m,o={})=>k.at(x,y,z,{...o,s:[w,h,l]},q=>q.ball(1,m,20)),
+ ring=(x,y,z,r,t,m,o={})=>k.at(x,y,z,o,q=>q.torus(r,t,m)),
+ disc=(x,y,z,r,t,m,o={rx:Math.PI/2})=>k.at(x,y,z,o,q=>q.cyl(r,t,20,m,Math.min(.025,t/3))),
+ sides=[-1,1];
+ // Core, collar, power cell and rear equipment
+ const y=E?1.04:M?.76:A?.8:.94,w=E?.63:M?.8:A?.67:1.23;
+ if(A){
+  k.at(0,.32,0,q=>q.lathe([[0,0],[.14,.04],[.35,.44],[.34,.56],[.25,.66],[0,.68]],24,paint));
+  for(const [r,h,m] of [[.17,.21,led],[.25,.37,trim],[.32,.51,ink],[.36,.92,ivory]])ring(0,h,0,r,.038,m,{rx:1.57});
+  for(let j=-2;j<=2;j++)box(j*.078,.79,.349,.05,.26-Math.abs(j)*.08,.04,.02,led);
+ }else{
+  box(0,y,0,w,F?.71:.54,F?.73:.58,.19,M?ivory:paint);
+  box(0,y-.24,0,w*.92,.19,F?.69:.54,.083,ink);
+  box(0,y-.24,F?.355:.275,.31,.135,.07,.03,joint);
+  for(let i=-1;i<=1;i++)box(.075*i,y-.24,F?.398:.32,.038,.071,.02,.009,led);
+  if(M){
+   box(0,y,.3,.39,.32,.092,.07,paint);
+   for(const a of [0,1.57])box(0,y,.358,.083,.235,.032,.015,ivory,{rz:a});
+   box(0,.86,-.34,.79,.73,.31,.12,paint);
+   for(const s of sides){disc(s*.43,.58,-.34,.14,.61,ivory,{});disc(s*.43,.67,-.34,.144,.31,trim,{})}
+  }else{
+   const z=F?.39:.32;disc(0,y,z-.04,.205,.09,ink);ring(0,y,z+.046,.149,.026,joint);
+   if(E)k.at(0,y,z+.06,q=>q.octa(.085,1.45,led));
+   else for(const s of sides)box(s*.055,y,z+.058,.066,.18,.025,.01,trim,{rz:-.38});
+   for(const s of sides){
+    box(s*w*.32,y+.075,z-.067,w*.21,.073,.09,.025,ivory,{rz:s*.22});
+    disc(s*w*.37,y-.23,-.36,.14,.65,joint,{});
+    disc(s*w*.37,y+.32,-.36,.15,.15,ink,{});
+    disc(s*w*.37,y+.46,-.36,.092,.023,trim,{});
+   }
+  }
+ }
+ disc(0,d.piv.head[1]-.15,0,.26,.21,ink,{});
+ k.bone=1;
+ const cy=E?1.63:M?1.39:A?1.48:1.58,hw=E?1.05:M?1.13:A?1.12:1.18;
+ if(M)oval(0,cy,0,.635,.492,.49,paint);
+ else box(0,cy,0,hw,A?.91:E?.8:.73,.91,F?.21:.36,paint);
+ // Reinforced gasket behind the face shield
+ const fw=hw-.076;
+ box(0,cy,.314,fw,.592,.395,.19,M?ivory:ink);
+ box(0,cy,.408,fw-.058,.506,.265,.131,glass);
+ for(const s of sides){
+  oval(s*(F?.223:.183),cy,.549,.049,F?.089:.11,.026,led,{rz:E?s*-.29:0});
+  oval(s*.353,cy+.155,.521,.037,.013,.014,joint,{rz:-s*.33});
+  const ear={rz:-s*1.57};
+  disc(s*(hw*.5-.095),cy,0,A?.346:.218,A?.23:.17,ink,ear);
+  disc(s*(hw*.5+.05),cy,0,A?.285:.167,.119,A?trim:ivory,ear);
+  disc(s*(hw*.5+.16),cy,0,A?.228:.105,.044,A?paint:joint,ear);
+  disc(s*(hw*.5+.201),cy,0,A?.122:.057,.023,led,ear);
+ }
+ if(E){
+  // Swept turbine fins and split racing stripe
+  for(const s of sides){
+   k.at(s*.42,cy+.19,-.04,{ry:-s*1.57,rz:.12},q=>q.slab([[-.46,.43],[.27,.094],[.18,-.07],[-.31,.05]],.1,paint,.025));
+   box(s*.108,cy+.398,-.02,.095,.042,.39,.02,trim);
+   box(s*.335,cy-.199,.502,.15,.039,.043,.018,trim,{rz:s*.34});
+  }
+  k.at(0,cy+.36,-.09,{rx:-.42},q=>q.lathe([[.14,0],[.134,.11],[.082,.244],[0,.39]],10,trim));
+  ring(0,1.282,0,.314,.07,trim,{rx:1.57});
+ }else if(M){
+  // Sprout antenna and a ceramic medical cap
+  oval(0,cy+.364,-.024,.542,.202,.442,ivory);
+  disc(0,cy+.509,-.06,.092,.21,joint,{});
+  for(const s of sides)oval(s*.13,cy+.713,-.06,.199,.071,.093,s<0?paint:trim,{rz:s*.54});
+  for(const s of sides)for(let j=0;j<2;j++)oval(s*(.27+.055*j),cy-.1,.538,.018,.027,.011,trim);
+ }else if(A){
+  k.tube([[-.617,cy+.08,0],[-.48,cy+.47,0],[0,cy+.53,0],[.48,cy+.47,0],[.617,cy+.08,0]],.052,ink);
+  for(let j=-2;j<=2;j++)box(j*.075,cy-.118,.55,.043,.107-.031*Math.abs(j),.022,.011,trim);
+ }else{
+  box(0,cy+.304,.018,1.25,.21,1.03,.098,paint);
+  box(0,cy+.236,.495,1.12,.1,.172,.047,trim);
+  box(0,cy+.335,.493,.29,.174,.165,.055,joint);
+  disc(0,cy+.335,.566,.066,.038,led);
+  for(const s of sides)for(let j=0;j<2;j++)disc(s*.41,cy+.137-j*.28,.477,.022,.023,joint);
+ }
+ for(const s of sides){
+  k.bone=s<0?2:3;
+  const x=d.piv.armR[0]*s,h=d.piv.armR[1];
+  if(A){
+   const ax=s*.782;
+   oval(ax,.79,.07,.278,.304,.255,paint);
+   disc(ax,.79,.195,.265,.12,ink);ring(ax,.79,.321,.212,.025,trim);
+   disc(ax,.79,.303,.155,.03,joint);oval(ax,.79,.344,.094,.094,.045,led);
+   for(let i=-1;i<2;i++)box(ax+.115*i,.553,.14,.098,.17,.137,.045,ink);
+   continue;
+  }
+  oval(x,h,0,.18,.18,.18,joint);
+  box(x*1.18,h-.146,0,.212,.359,.243,.088,ink,{rz:s*.29});
+  const ax=x*1.27;
+  if(F){
+   box(ax,h+.062,0,.51,.454,.716,.14,paint);
+   for(let j=-1;j<=1;j++)box(ax+j*.099,h+.072,.358,.048,.192,.032,.012,ink,{rz:-.32});
+   box(ax,h-.302,.119,.53,.536,.74,.126,joint);
+   for(const [z,r,l,m] of [[.28,.284,.21,paint],[.47,.258,.104,ink],[.544,.19,.046,joint],[.58,.138,.028,glass],[.605,.078,.021,trim]])disc(ax,h-.273,z,r,l,m);
+  }else if(E){
+   box(ax,h+.015,0,.31,.275,.393,.117,ivory);
+   disc(ax,h-.46,.072,.198,.355,paint,{});disc(ax,h-.434,.072,.206,.069,trim,{});
+   oval(ax,h-.489,.073,.15,.13,.151,ink);
+   for(let i=-1;i<=1;i++)disc(ax+i*.093,h-.302,.218,.044,.079,ink);
+  }else{
+   oval(ax,h-.184,.055,.184,.22,.201,paint);
+   oval(ax,h-.31,.114,.156,.148,.169,ink);
+   if(s===1){disc(ax,.448,.266,.109,.455,joint,{});disc(ax,.565,.266,.118,.266,trim,{});oval(ax,.891,.266,.128,.086,.128,ivory)}
+   else ring(ax,h-.193,.063,.184,.031,ivory,{rx:1.57});
+  }
+  k.bone=s<0?4:5;
+  const lx=d.piv.legR[0]*s,H=d.piv.legR[1],W=F?.54:M?.415:.352;
+  disc(lx,.144,0,W*.32,H-.074,ink,{});
+  box(lx,H*.63,.026,W*.77,H*.51,.321,.077,ivory);
+  box(lx,.104,.078,W+.042,.186,F?.738:.581,.082,ink);
+  box(lx,.212,.111,W,.178,F?.675:.553,.085,paint);
+  for(const j of [-1,0,1])box(lx+j*.07,.213,F?.451:.39,.037,.078,.02,.01,ivory,{rz:-.26});
+  if(E)for(const z of [-.121,.247])disc(lx+s*.15,.111,z,.11,.069,joint,{rz:-s*1.57});
+ }
+ return {geo:k.build(),lum:.59,lum2:1};
+}
 export const HERO_IDS=['rook','zip','patch','nova','rift','frost','ember','moss','echo','flint','ali','duck'];
 // Art generated from the game's own clay material and articulated Kit geometry.
 function realmGeo(id){const k=new Kit(),f=id==='frost',c=HEROES[id].c,dark=f?'#243e67':'#33254e',gl=HEROES[id].bg,plate={c,k:1,gl:.55},metal={c:dark,gl:.45},light={c:gl,g:.92,gl:.8}; 
  k.bone=0;k.at(0,.92,0,q=>q.box(.86,.78,.62,.09,plate));k.at(0,.96,.33,q=>q.box(.42,.42,.08,.05,light));k.at(0,.56,0,q=>q.box(.72,.2,.56,.05,metal));k.at(0,1.27,0,q=>q.cyl(.36,.13,10,metal));
  k.bone=1;k.at(0,1.67,0,q=>{q.box(.9,.7,.69,.14,plate);q.at(0,-.02,.35,z=>z.box(.69,.29,.1,.04,metal));for(const x of[-.17,.17])q.at(x,-.02,.41,z=>z.box(.13,.12,.04,.015,light));});
- if(id==='ember'){
-  for(const x of [-.28,0,.28])k.at(x,1.96,0,{rz:-x},q=>q.lathe([[.15,0],[.1,.2],[0,x?.38:.57]],6,light));
- }else if(id==='moss'){
-  k.at(0,2,0,q=>q.lathe([[.67,0],[.59,.12],[.32,.29],[0,.31]],12,plate));
-  k.at(0,2.31,0,q=>q.cyl(.1,.22,6,light));
- }else if(id==='echo'){
-  for(const x of [-.49,.49])k.at(x,1.68,0,{rz:1.57},q=>{q.cyl(.34,.22,12,metal);q.cyl(.23,.27,12,light)});
-  k.at(0,2,0,q=>q.box(.8,.12,.25,.04,metal));
- }else if(id==='flint'){
-  k.at(0,2,0,q=>q.box(1.12,.2,.83,.06,metal));
-  for(const x of [-.33,.33])k.at(x,2.14,0,q=>q.box(.2,.2,.58,.03,plate));
- }else if(f){for(const x of[-.34,0,.34])k.at(x,2.02,0,q=>q.lathe([[.13,0],[.11,.16],[0,x===0?.58:.4]],5,light));k.bone=0;k.at(0,.95,-.36,q=>q.box(.95,1.1,.12,.04,metal));}
+ if(f){for(const x of[-.34,0,.34])k.at(x,2.02,0,q=>q.lathe([[.13,0],[.11,.16],[0,x===0?.58:.4]],5,light));k.bone=0;k.at(0,.95,-.36,q=>q.box(.95,1.1,.12,.04,metal));}
  else{k.at(0,1.66,-.06,{ry:.3},q=>q.torus(.63,.065,light));k.at(0,2.03,0,q=>q.lathe([[.13,0],[.17,.2],[0,.42]],6,light));}
  for(const side of[-1,1]){k.bone=side<0?2:3;k.at(side*.58,1.02,0,q=>q.box(.36,.57,.4,.075,plate));k.at(side*.61,.7,.05,q=>q.box(.38,.27,.43,.04,metal));if(f)k.at(side*.61,1.35,0,q=>q.lathe([[.21,0],[.16,.14],[0,.37]],5,light));else k.at(side*.61,.83,.28,q=>q.box(.22,.22,.08,.03,light));k.bone=side<0?4:5;k.at(side*.25,.31,0,q=>q.box(.35,.48,.35,.05,metal));k.at(side*.25,.12,.1,q=>q.box(.42,.24,.57,.05,plate));}
  return {geo:k.build(),lum:.6,lum2:1};
@@ -44,7 +161,8 @@ const heroGeo={};
 const liftShade=(k,f)=>{for(let i=0;i<k.X.length;i+=4)k.X[i]=k.X[i]*(1-f)+255*f};
 function geoFor(id){
   if(heroGeo[id])return heroGeo[id];
-  if(['rift','frost','ember','moss','echo','flint'].includes(id))return heroGeo[id]=realmGeo(id);
+  if(['ember','moss','echo','flint'].includes(id))return heroGeo[id]=workshop(id);
+  if(['rift','frost'].includes(id))return heroGeo[id]=realmGeo(id);
   if(id!=='duck')return heroGeo[id]={geo:models[id].geo,lum:models[id].lum,lum2:models[id].lum2};
   const k=new Kit(); k.bone=0; k.at(0,-1.36,-.12,{s:1.22},()=>{}); k.at(0,.24-1.36*1.2,-.16,{s:1.2},q=>q.model('duck'));liftShade(k,.5);
   for(const s of[-1,1]){k.bone=s<0?4:5;k.at(s*.25,0,.1,q=>{q.slab([[-.17,-.12],[-.06,-.16],[.06,-.16],[.17,-.12],[.22,.22],[.09,.16],[0,.27],[-.09,.16],[-.22,.22]].map(p=>[p[0],p[1]]),.07,{c:J.orange,gl:.5},.02)});
