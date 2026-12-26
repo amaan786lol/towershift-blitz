@@ -11,6 +11,8 @@ export const THEMES={
   stadium:{sky:['#0c1235','#1d2a68','#3d4fa8'],fog:'#26336f',top:'#8f95bd',rim:'#c6cbea',lip:'#2b3466',side:['#2a3468','#161d42'],plaza:'#dfe3f5',tree:['#2c9a56','#46b963','#86d970'],tree2:['#d9582b','#f0802f','#ffb547'],rock:'#6f78a6',spire:'#4a55a0',flower:['#6fd0ff','#ffffff','#ff9a8f'],arena:1},
   rallypark:{sky:['#3a9bf0','#8fd2ff','#e4f6ff'],fog:'#bfe2fb',floor:'#b9b7d6',floor2:'#a9a7cb',grass:'#7ccb55',cloud:'#ffffff',arena:1},
   rallysnow:{sky:['#4457c4','#8db0f2','#eaf2ff'],fog:'#cbdcfb',floor:'#b7cdea',floor2:'#a3bfe2',grass:'#eef5ff',cloud:'#ffffff',arena:1}};
+THEMES.frostvillage={...THEMES.snow,sky:['#345eaa','#a9d8ed','#f3f9ff'],top:'#dae5ed',rim:'#f5faff',tree:['#346b7d','#5c9ca0','#f6ffff'],spire:'#43aabd'};
+THEMES.frostthrone={...THEMES.snow,sky:['#151846','#3b539b','#a1b9e1'],fog:'#8dabe0',top:'#b5c8e8',rim:'#d7edff',side:['#455388','#22284d'],plaza:'#adc1e8',spire:'#b3edff',flower:['#58e5ff','#eafdff','#8c9cff']};
 const J=PAL;
 export function skyTex(cols){const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);cols.forEach((k,i)=>g.addColorStop(i/(cols.length-1),k));x.fillStyle=g;x.fillRect(0,0,4,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.NoColorSpace;return t}
 const bolt=(k,s,d,st)=>k.at(0,0,0,{s:[s,s,1]},q=>q.slab(BOLT,d,st,.02));

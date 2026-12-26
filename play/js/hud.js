@@ -5,7 +5,7 @@ import {KIT,CALLS} from './blitz.js';
 import {PARTS} from './models.js';
 import {FCOL} from './rally.js';
 const $=s=>document.querySelector(s);
-const SHORT={rook:['Guard','Slam'],zip:['Dash','Overdrive'],patch:['Wall','Turret'],nova:['Shield','Gravity'],duck:['Tub','Storm'],ali:['Bass','Encore']};
+const SHORT={flint:['Breach', 'Iron Curtain'],echo:['Silence', 'Shock Dome'],moss:['Regrow', 'Spring Rain'],ember:['Ignite', 'Firewheel'],rook:['Guard','Slam'],zip:['Dash','Overdrive'],patch:['Wall','Turret'],nova:['Shield','Gravity'],duck:['Tub','Storm'],ali:['Bass','Encore'],rift:['Beacon','Surge'],frost:['Armor','Blizzard']};
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const ord=n=>['','1ST','2ND','3RD'][n]||n+'TH';
 export const mmss=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};

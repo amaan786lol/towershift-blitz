@@ -17,7 +17,7 @@ const nick=s=>String(s||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12)
 // a seat is 0 (empty) or [name, hero, mod, skin, fort, colour, player id or 0]
 const seat=q=>Array.isArray(q)?[nick(q[0]),int(q[1],0,5),int(q[2],0,2),int(q[3],0,4),int(q[4],0,2),int(q[5],0,7),typeof q[6]==='string'?q[6].slice(0,64):0]:0;
 const fresh=()=>({g:0,ph:0,m:SV.P.mode==='rally'?1:0,map:'',mp:'sky',sd:1,k:.5,o:0,s:[0,0,0,0,0,0,0,0]});
-function readLobby(o){if(!o||!Array.isArray(o.s))return null;const m=int(o.m,0,1),M=m?ARENAS:MAPS,ok=k=>typeof k==='string'&&Object.hasOwn(M,k);return{g:int(o.g,0,1e6),ph:int(o.ph,0,1),m,map:ok(o.map)?o.map:'',mp:ok(o.mp)?o.mp:Object.keys(M)[0],sd:int(o.sd,1,1e9),k:Math.min(1,Math.max(0,+o.k||.5)),o:int(o.o,0,1),s:Array.from({length:8},(_,i)=>seat(o.s[i]))}}
+function readLobby(o){if(!o||!Array.isArray(o.s))return null;const m=int(o.m,0,1),M=m?ARENAS:MAPS,ok=k=>typeof k==='string'&&Object.hasOwn(M,k)&&!M[k].realm;return{g:int(o.g,0,1e6),ph:int(o.ph,0,1),m,map:ok(o.map)?o.map:'',mp:ok(o.mp)?o.mp:Object.keys(M)[0],sd:int(o.sd,1,1e9),k:Math.min(1,Math.max(0,+o.k||.5)),o:int(o.o,0,1),s:Array.from({length:8},(_,i)=>seat(o.s[i]))}}
 
 /* ---------- the live room that a Claude page provides ---------- */
 // Everyone who has the page open shares one live room. A game room is simply the people in it who carry the same code,
@@ -48,7 +48,7 @@ export class Online{
     try{location.hash='room-'+code.toLowerCase()}catch{}sfx('ok');a.redraw()}
   leave(quiet){const r=this.r;this.tk=(this.tk||0)+1;this.r=null;this.L=null;this.host=false;this.code='';this.hs=this.mi=null;if(r){r.set({e:0,hid:1,L:null,X:null,i:null});r.leave();this.tr?.lobby.set({r:null});this.ann='';if(!quiet)try{location.hash=''}catch{}}}
   // what everyone sees about me
-  mine(more){const P=SV.P,h=SV.hero(P.hero);this.r?.set({n:nick(P.name),h:HID.indexOf(P.hero),m:h.mod,k:h.skin,u:HUL.indexOf(P.hull),c:P.fc,...more})}
+  mine(more){const P=SV.P,h=SV.hero(P.hero);this.r?.set({n:nick(P.name),h:Math.max(0,HID.indexOf(P.hero)),m:HID.includes(P.hero)?h.mod:0,k:HID.includes(P.hero)?h.skin:0,u:HUL.indexOf(P.hull),c:P.fc,...more})}
   say(i){if(!this.r||now()-(this.sT||-9)<.6)return;this.sT=now();this.r.set({s:[i,++this.sn+Math.floor(Math.random()*1e4)*100]})}
   hide(h){const r=this.r;if(!r)return;const others=this.P.some(p=>!p.me&&!p.p.hid);if(h&&this.host&&others){this.host=false;r.set({hid:1,e:0,X:null});this.lost=now();if(this.m)this.follow()}else r.set({hid:h?1:0})}
   seatOf(id){return this.L?this.L.s.findIndex(q=>q&&q[6]===id):-1}
