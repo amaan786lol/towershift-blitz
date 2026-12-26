@@ -1,4 +1,4 @@
-TOWERSHIFT BLITZ   /   WINDOWS EDITION   /   2.0 FROSTFALL
+TOWERSHIFT BLITZ   /   WINDOWS EDITION   /   2.1 FROSTFALL
 
 Extract the entire ZIP into a permanent folder. Start Towershift.cmd opens the game in Microsoft Edge. You can also open launcher.html directly in current Edge or Chrome. No server or first-launch download is required. This portable edition requires WebGL 2.
 

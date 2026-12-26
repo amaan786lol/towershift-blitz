@@ -6,7 +6,7 @@ Four against four. Take the towers. Guard your home.
 
 | Device | How to play |
 |---|---|
-| Windows 10 or 11 | Extract [Windows 2.0](windows/Towershift-Blitz-Windows-2.0.zip) and open launcher.html in Microsoft Edge |
+| Windows 10 or 11 | Extract [Windows 2.1](windows/Towershift-Blitz-Windows-2.1.zip) and open launcher.html in Microsoft Edge |
 | Android 8 or newer | [Download the app](Towershift-Blitz-Android-2.1.apk) and open it |
 | iPhone and iPad | [Open the game](https://amaan786lol.github.io/towershift-blitz/play/) in Safari, press Share, then Add to Home Screen |
 | Mac and Chromebook | [Play in the browser](https://amaan786lol.github.io/towershift-blitz/play/) |
@@ -29,7 +29,7 @@ Open [the browser game](https://amaan786lol.github.io/towershift-blitz/play/) an
 
 Rift Beacon joins the five starter heroes. Previously unlocked Captain Quack remains available to existing saves, along with Ali and all earned skins and progress. New heroes and campaign maps are currently solo-only, so existing online room clients remain compatible. The four remaining realms are shown as future content, not unlocked or playable yet.
 
-Blitz Frostfall 2.1 for Android installs alongside the old app. Keep your old app for its local saves. Ember, Moss, Echo and Flint are available immediately. Both launchers use the same content feed. Windows 2.0 bundles Frostfall and checks windows/latest.json for content updates. Keep the same folder and Edge profile. Local saves from the legacy app are separate. Its service worker caches the game for offline play after a successful load.
+Blitz Frostfall 2.1 for Android installs alongside the old app. Keep your old app for its local saves. Ember, Moss, Echo and Flint are available immediately. Both launchers use the same content feed. Windows 2.1 bundles Frostfall and checks windows/latest.json for content updates. Keep the same folder and Edge profile. Local saves from the legacy app are separate. Its service worker caches the game for offline play after a successful load.
 
 ### Developer verification
 

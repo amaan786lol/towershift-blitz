@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://amaan786lol.github.io/towershift-blitz/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
-<title>Towershift Blitz</title>
+<title>Towershift Blitz 2.1 · Installation Guide</title>
 <link rel="icon" href="https://amaan786lol.github.io/towershift-blitz/play/icons/favicon.png">
 <link rel="apple-touch-icon" href="https://amaan786lol.github.io/towershift-blitz/play/icons/apple-touch-icon.png">
 <script>
@@ -225,10 +225,10 @@ h1 em svg{width:.95em;height:1.05em}
 }
 @media(max-height:600px) and (min-width:761px){.rail>img{display:none}.rail{padding-block:8px;gap:2px;overflow:auto}.rail a{padding:7px 4px}.dock{padding-block:10px}.play{min-height:56px}#h-moves li{padding-block:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-/* Version 2.0 release tab */
+/* Version 2.1 release tab */
 .update-pad{max-width:1040px}.update-hero{display:grid;grid-template-columns:1fr .8fr;align-items:end;gap:24px;padding:clamp(22px,4vw,44px);border-radius:28px;background:linear-gradient(135deg,#122c61 0%,#1d5596 52%,#397aa3 100%);color:#e9fbff;overflow:hidden;box-shadow:var(--shadow)}.update-tag{font-size:12px;font-weight:800;letter-spacing:.12em;color:#c0f7ff;margin-bottom:12px}.update-hero h2{text-transform:uppercase;font-size:clamp(42px,7vw,86px);line-height:.88;text-shadow:0 3px 0 #10274c}.update-title p{margin-top:12px;font-weight:750;color:#b9edff}.update-summary{padding:18px;border-left:2px solid #a8e9ff}.update-summary h3{font-size:21px}.update-summary p{margin-top:8px;color:#dcf2ff;line-height:1.4}.update-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.update-card{background:var(--card);border-radius:24px;padding:24px;box-shadow:var(--shadow)}.update-card h3{font-size:23px;margin-bottom:9px}.update-card p,.update-card small,.update-notes span{color:var(--soft);line-height:1.45}.update-action{width:100%;margin-top:20px}.update-action svg{width:21px;height:21px}.update-meter{height:9px;margin-top:12px;background:var(--chip);border-radius:10px;overflow:hidden}.update-meter i{height:100%;width:0;display:block;background:#4f8eed;transition:width .25s}.update-card #update-status{margin:12px 0;font-size:14px;font-weight:750;color:var(--ink)}.update-card small{display:block;font-size:13px;border-top:1px solid var(--chip);padding-top:12px}.update-notes{display:grid;gap:14px;margin-top:16px}.update-notes li{display:grid;gap:2px;padding-left:12px;border-left:3px solid #5e9be9}.update-notes b{font-size:17px}.update-notes span{font-size:14px}.update-foot{margin-top:16px;font-size:14px;color:var(--soft)}.update-dock{gap:.35em}
 @media(max-width:760px){.update-pad{padding-top:68px}.update-hero{grid-template-columns:1fr;gap:16px;border-radius:22px}.update-summary{padding:0 0 0 14px}.update-layout{grid-template-columns:1fr}.update-card{padding:18px}.update-dock{min-height:48px}.rail a{font-size:clamp(10px,2.7vw,13px)}} 
-</style>
+ .update-card a.primary{display:flex;margin-top:12px;width:100%;font-size:16px}.device a.primary + button{margin-top:10px}</style>
 </head>
 <body data-view="play">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -305,28 +305,27 @@ h1 em svg{width:.95em;height:1.05em}
 
     <section class="view" id="view-update" aria-label="Update" hidden><div class="pad update-pad">
       <div class="update-hero">
-        <div class="update-title"><div class="update-tag">VERSION <span data-release-version>2.1</span> · HERO RUSH</div><h2>Frostfall</h2><p>The Frozen Crown</p></div>
-        <div class="update-summary"><h3>Ready for a new expedition?</h3><p>Ember, Moss, Echo and Flint are ready to play. The roster now has 12 heroes. Your existing browser save carries over.</p></div>
+        <div class="update-title"><div class="update-tag">VERSION <span data-release-version>2.1</span> · HERO RUSH</div><h2>Frostfall</h2><p>Four Reinforcements</p></div>
+        <div class="update-summary"><h3>Four new heroes</h3><p>Ember, Moss, Echo and Flint are ready to play. The roster now has 12 heroes. Your existing browser save carries over.</p></div>
       </div>
       <div class="update-layout">
         <article class="update-card">
-          <h3>Update your game</h3><p>Install the latest web version in this browser. The game files update; your earned progress, coins and heroes stay in place.</p>
+          <h3>Update the web game</h3><p>Install the latest web version in this browser. The game files update; your earned progress, coins and heroes stay in place.</p>
           <button class="primary update-action" id="apply-update" type="button"><svg><use href="#update-icon"/></svg>Update to 2.1</button>
           <div class="update-meter" id="update-progress" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div>
           <p id="update-status" role="status" aria-live="polite">Internet connection required to install the update.</p>
-          <small>For installed browser apps, close and reopen the game after the update. This button updates the web edition. Get Windows 2.0 once, then update in its launcher. Android 2.1 installs separately. Keep your old app and its saves.</small><a class="primary" href="Towershift-Blitz-Android-2.1.apk" download>Android 2.1 APK · 2.8 MB</a><a class="primary" href="windows/Towershift-Blitz-Windows-2.0.zip" download>Windows 2.0 ZIP · 2.2 MB</a>
+          <small>For installed browser apps, close and reopen the game after the update. This button updates the web edition. Already have Windows 2.0? Open its launcher and select Update to 2.1. Android 2.1 installs separately. Keep your old app and its saves.</small><a class="primary" href="Towershift-Blitz-Android-2.1.apk" download>Android 2.1 APK · 2.8 MB</a><a class="primary" href="windows/Towershift-Blitz-Windows-2.1.zip" download>Windows 2.1 ZIP · 2.2 MB</a>
         </article>
-        <article class="update-card"><h3>What's new</h3><ol class="update-notes">
-          <li><b>3 new maps</b><span>Frozen Village, Glacier Crossing and Frozen Throne.</span></li>
-          <li><b>5 campaign quests</b><span>Rescue the village, reignite the furnaces, cross the glacier, recover the crest and defeat the guardian.</span></li>
-          <li><b>Frost King boss</b><span>Two phases, chilling blizzard attacks, and a playable hero reward.</span></li>
-          <li><b>Rift Beacon</b><span>New starter hero. Previous owners keep their Captain Quack.</span></li>
-        </ol></article>
+        <article class="update-card"><h3>What's new</h3><figure style="margin:12px 0"><img src="heroes-2.1.webp" width="1440" height="524" style="display:block;width:100%;height:auto;border-radius:14px" alt="Ember, Moss, Echo and Flint rendered from the game models"><figcaption style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-weight:800;margin-top:6px;font-size:14px"><span>Ember</span><span>Moss</span><span>Echo</span><span>Flint</span></figcaption></figure><ol class="update-notes">
+<li><b>Four free heroes</b><span>Fire a spread with Ember, heal allies with Moss, push rivals back with Echo or break shields with Flint.</span></li>
+<li><b>Eight upgrades</b><span>Each new hero has two upgrades and a unique ultimate. Bots can use all four heroes.</span></li>
+<li><b>Frostfall campaign</b><span>Complete five quests across three maps and defeat both forms of the Frost King to unlock him.</span></li>
+</ol></article>
       </div>
-      <p class="update-foot">The first of five realms. The remaining realms and native 2.0 builds are planned for future releases.</p>
+      <p class="update-foot">Need help getting started? <a href="#install" style="text-decoration:underline">Open the installation guide</a></p>
     </div></section>
     <section class="view" id="view-install" aria-label="Install" hidden><div class="pad">
-      <h2>Put it on your device</h2>
+      <h2>Installation guide · 2.1</h2>
       <div class="tabs" role="tablist" aria-label="Choose your device">
         <button id="tab-android" aria-controls="android" role="tab" aria-selected="true">Android</button>
         <button id="tab-ios" aria-controls="ios" role="tab" aria-selected="false" tabindex="-1">iPhone &amp; iPad</button>
@@ -338,26 +337,26 @@ h1 em svg{width:.95em;height:1.05em}
         <div class="instructions"><ol>
           <li><b>Download the file</b><p>Open this page in Chrome and tap Download APK.</p></li>
           <li><b>Open your downloads</b><p>Choose Towershift-Blitz-Android-2.1.apk and follow Android’s installation prompts.</p></li>
-          <li><b>Launch the game</b><p>Tap Play for a solo match. Online rooms need an internet connection.</p></li>
+          <li><b>Launch the game</b><p>Open Blitz Frostfall and tap Play. For future updates, open it online and tap Update when offered.</p></li>
         </ol></div>
       </article>
       <article id="ios" role="tabpanel" aria-labelledby="tab-ios" tabindex="0" hidden>
         <div class="device"><h3>Add to Home Screen</h3><p>Install the web game from Safari. It gets its own icon on your Home Screen.</p><small>iPhone and iPad, using Safari</small>
           <a href="https://amaan786lol.github.io/towershift-blitz/play/" class="primary">Open the game</a></div>
         <div class="instructions"><ol>
-          <li><b>Start in Safari</b><p>Open the game and wait for the title screen to load.</p></li>
+          <li><b>Start in Safari</b><p>Open the web game in Safari. For an existing install, use the web update button and reopen the game.</p></li>
           <li><b>Tap Share</b><p>In the Share menu, scroll down to Add to Home Screen.</p></li>
           <li><b>Save the icon</b><p>Turn on Open as Web App if shown, then tap Add.</p></li>
         </ol></div>
       </article>
       <article id="pc" role="tabpanel" aria-labelledby="tab-pc" tabindex="0" hidden>
-        <div class="device"><h3>Play on PC</h3><p>Download the desktop edition, or open the web game on Windows, Mac or Chromebook.</p><small>Windows 10 and 11</small>
-          <a class="primary" href="windows/Towershift-Blitz-Windows-2.0.zip" download>Windows 2.0 ZIP · 2.2 MB</a><button type="button" id="windows" class="second">Legacy version · 145 MB</button>
+        <div class="device"><h3>Play on PC</h3><p>Already using Windows 2.0? Open your existing launcher and choose Update to 2.1.</p><small>Windows 10 and 11</small>
+          <a class="primary" href="windows/Towershift-Blitz-Windows-2.1.zip" download>Windows 2.1 ZIP · 2.2 MB</a><button type="button" id="windows" class="second">Legacy version · 145 MB</button>
           <div class="bar" id="bar" hidden><i></i></div>
           <div id="progress" role="status" aria-live="polite"></div>
           <a class="also" href="https://amaan786lol.github.io/towershift-blitz/play/">Play in browser</a></div>
         <div class="instructions"><ol>
-          <li><b>Save the Windows ZIP</b><p>Choose Windows 2.0 for offline play and in-game updates. Keep your old copy. Local saves do not transfer automatically.</p></li>
+          <li><b>Save the Windows ZIP</b><p>Choose Windows 2.1 for offline play and in-game updates. Keep your old copy. Local saves do not transfer automatically.</p></li>
           <li><b>Extract the folder</b><p>Right-click the ZIP and choose Extract All. Keep the folder in the same place.</p></li>
           <li><b>Start the game</b><p>Open launcher.html in Microsoft Edge. Choose Update when offered, or Play to start.</p></li>
         </ol></div>
