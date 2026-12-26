@@ -13,6 +13,8 @@ import {MAPS,ARENAS} from './maps.js';
 import {MUTES} from './blitz.js';
 import {round} from './tour.js';
 import {CHALS} from './tour.js';
+import {mission,available} from './realms.js';
+import {HID} from './netcode.js';
 import {Online,invited} from './net.js';
 import * as SV from './save.js';
 import * as AU from './audio.js';
@@ -49,6 +51,7 @@ class App{
   home(s='hub',v){this.leave();this.lobby=new Lobby(this.stage);this.go(s,v)}
   quick(k=SV.P.mode){const P=SV.P;if(k==='rally')return this.start({kind:'rally',tag:'quick',map:P.arena||this.pick(Object.keys(ARENAS),'a'),time:150,make:()=>({players:rallyField(this.meR()),skill:cl(SV.rivalSkill()+.05,.15,.97)})});
     const first=P.stats.play===0;return this.start({kind:'blitz',tag:'quick',map:first?'sky':P.map||this.pick(SV.mapsOpen(),'m'),time:180,make:()=>({players:blitzTeams(this.meB(),first),skill:[0,first?.62:.55,SV.rivalSkill()]})})}
+  realm(id){const q=mission(id);if(!q||!available(SV.P.campaign,id))return this.toast('Complete the previous quest first.');this.start({kind:'blitz',tag:'realm',realm:id,map:q.map,mode:'FROSTFALL · '+q.title.toUpperCase(),time:q.time,make:()=>{const players=blitzTeams(this.meB());if(id==='guardian'){players[7]={team:2,hero:'frost',name:'Frost King',mod:1,skin:0}}return {players,skill:[0,.67,q.skill]}}})}
   tour(){const r=round(),[k,m,mu]=r.m;this.start({kind:k,tag:'tour',map:m,mode:r.title,mut:mu?{[mu]:1}:{},time:k==='rally'?150:180,make:()=>k==='rally'?{players:rallyField(this.meR()),skill:r.sk}:{players:blitzTeams(this.meB()),skill:[0,.55,r.sk]}})}
   chal(id){const c=CHALS.find(q=>q[0]===id);this.start({kind:'blitz',tag:'chal',ch:id,map:c[1],mode:MUTES[id].name.toUpperCase(),mut:{[id]:id==='mirror'?SV.P.hero:1},time:150,make:()=>({players:blitzTeams(this.meB()),skill:[0,.55,cl(SV.rivalSkill(),.3,.9)]})})}
   pause(){const m=this.match;if(!m||m.over||this.top)return;if(!m.net)m.paused=true;this.input.on=!!m.net;this.dialog('pause',m.net?1:0);return true}
@@ -67,8 +70,8 @@ class App{
   act={
     start(){if(this.invite)return this.act.mode.call(this,'online');if(SV.P.stats.play===0)return this.quick('blitz');AU.sfx('ok');this.go('hub')},
     hub(){AU.sfx('back');this.go('hub')},
-    mode(v){AU.sfx('ui');const P=SV.P;if(v==='tour'||v==='chal'||v==='online'){if(v==='online')return this.online?.open();return this.go(v)}P.mode=v;SV.save();this.go('hub')},
-    play(){this.quick()},again(){const c=this.last;if(c.tag==='tour')return this.home('tour');if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
+    mode(v){AU.sfx('ui');const P=SV.P;if(v==='tour'||v==='chal'||v==='campaign'||v==='online'){if(v==='online'){if(!HID.includes(P.hero)){this.toast('Select a classic hero for online rooms. New heroes are solo for now.');return this.go('heroes',P.hero)}return this.online?.open();}return this.go(v)}P.mode=v;SV.save();this.go('hub')},
+    play(){this.quick()},realmgo(v){this.realm(v)},again(){const c=this.last;if(c.tag==='realm')return this.res?.realm?.pass?this.home('campaign'):this.realm(c.realm);if(c.tag==='tour')return this.home('tour');if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':this.last?.tag==='realm'?'campaign':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
     heroes(v){AU.sfx('ui');const P=SV.P,id=v||P.hero;if(v&&P.own.includes(v)){P.hero=v;SV.save()}this.go('heroes',id)},
     fort(){AU.sfx('ui');this.go('fort')},hull(v){AU.sfx('build');SV.P.hull=v;SV.save();this.redraw()},fc(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.redraw()},
     mod(v){AU.sfx('ui');SV.hero(this.arg||SV.P.hero).mod=+v;SV.save();this.redraw()},
@@ -80,13 +83,13 @@ class App{
     set(v,b){const [k,x]=v.split(':');SV.P.set[k]=+x;SV.save();this.apply();AU.sfx('ui');for(const q of b.parentElement.children)q.classList.toggle('on',q===b)},
     qp(){AU.sfx('ok');this.online.quick()},mkroom(){this.online.make()},joinroom(v){this.online.enter(v)},joincode(){this.online.enter($('#rc')?.value)},exitroom(){AU.sfx('back');this.online.leave();this.go('online',this.online)},toroom(){AU.sfx('ok');this.res=null;this.online.toRoom()},
     rstart(){this.online.start()},rseat(v){this.online.move(+v)},rsay(v){this.online.say(+v)},ropt(v){AU.sfx('ui');const i=v.indexOf(':');this.online.opt(v.slice(0,i),v.slice(i+1));if(this.top)this.close();this.online.key=''},rmaps(){AU.sfx('ui');this.dialog('roommaps',this.online)},rlook(){AU.sfx('ui');this.dialog('look',this.online)},
-    rhero(v){AU.sfx('ok');SV.P.hero=v;SV.save();this.online.mine();this.dialog('look',this.online)},rhull(v){AU.sfx('ok');SV.P.hull=v;SV.save();this.online.mine();this.dialog('look',this.online)},rcol(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.online.mine();this.dialog('look',this.online)},
+    rhero(v){if(!HID.includes(v)||!SV.P.own.includes(v))return;AU.sfx('ok');SV.P.hero=v;SV.save();this.online.mine();this.dialog('look',this.online)},rhull(v){AU.sfx('ok');SV.P.hull=v;SV.save();this.online.mine();this.dialog('look',this.online)},rcol(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.online.mine();this.dialog('look',this.online)},
     copycode(v,b){const A=globalThis.TOWERSHIFT_APP;if(v==='share')return A.share('Join my Towershift Blitz room. The code is '+this.online.code+'.');const t=v==='link'?location.href.split('#')[0]+'#room-'+this.online.code.toLowerCase():this.online.code;const ok=()=>this.toast(v==='link'?'Link copied. Send it to a friend.':'Code copied.'),no=()=>this.toast('Copying is blocked here. The code is '+this.online.code+'.');if(A?.copy)return A.copy(t),ok();try{navigator.clipboard.writeText(t).then(ok,no)}catch{no()}},
     async pin(){AU.sfx('ok');this.pinned=await globalThis.TOWERSHIFT_APP.pin();this.toast(this.pinned?'Shortcut added to your desktop.':'The shortcut could not be added.');if(this.pinned)this.redraw()},
     quitapp(){globalThis.TOWERSHIFT_APP.quit()},
     full(){AU.sfx('ui');if(globalThis.TOWERSHIFT_APP?.full)return globalThis.TOWERSHIFT_APP.full();const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen({navigationUI:'hide'})).catch(()=>this.toast('Full screen is blocked here.'))},
     resume(){AU.sfx('ok');const m=this.match;this.top=null;this.ui.querySelector('.dlg')?.remove();if(m){m.paused=false;this.input.reset();this.input.on=true;this.t=performance.now()}},
-    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home(t==='tour'?'tour':t==='chal'?'chal':'hub')}
+    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home(t==='tour'?'tour':t==='chal'?'chal':t==='realm'?'campaign':'hub')}
   }
 }
 const P_hull=()=>SV.P.hull;

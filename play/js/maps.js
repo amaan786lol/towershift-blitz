@@ -89,7 +89,25 @@ export const MAPS={
     plats:[{a:[-12.4,-23.5],b:[12.4,-23.5],r:2.8,T:7,m:0}],
     towers:[{x:-53,z:0,home:1},{x:-26,z:-19,type:'orbit'},{x:-26,z:19,type:'bastion'},{x:0,z:0,type:'slip',m:0}],
     pads:[{x:-18.6,z:24,tx:19.5,tz:25}],gems:[{x:-26,z:-26},{x:-26,z:26},{x:0,z:-10,m:0},{x:0,z:10,m:0}],chest:{x:-34,z:26}})};
-export const MAP_IDS=Object.keys(MAPS);
+// Campaign maps are deliberately outside quick-play and the legacy room map rotation.
+Object.assign(MAPS,{
+ frost_village:make({id:'frost_village',name:'Frozen Village',theme:'frostvillage',seed:123,realm:'frostfall',blurb:'Capture the two furnace towers and shelter from the cold.',
+  isles:[{...HOME,x:-43},{id:'A',x:-22,z:5,r:12},{id:'C',x:0,z:-8,r:12,m:0},{id:'S',x:-18,z:24,r:6}],
+  links:[{a:'H',b:'A',w:6},{a:'A',b:'C',w:6},{a:'A',b:'S',w:4},{a:'S',b:['S',-1],w:4,one:1}],
+  towers:[{x:-43,z:0,home:1},{x:-22,z:5,type:'work'},{x:0,z:-8,type:'bastion',m:0}],
+  gems:[{x:-22,z:-3},{x:-18,z:24},{x:0,z:-16,m:0}],solids:[{x:-15,z:8,r:.9,k:'pillar'}]}),
+ frost_crossing:make({id:'frost_crossing',name:'Glacier Crossing',theme:'snow',seed:137,realm:'frostfall',blurb:'Cross the floating ice, activate shortcuts and collect charge crystals.',
+  isles:[{...HOME,x:-48},{id:'A',x:-26,z:-13,r:10.6},{id:'D',x:-25,z:16,r:8.6},{id:'C',x:0,z:3,r:11.8,m:0},{id:'N',x:0,z:-25,r:7,m:0}],
+  links:[{a:'H',b:'A',w:5},{a:'H',b:'D',w:4.8},{a:'A',b:'C',w:4.6},{a:'D',b:'C',w:4.6,sw:1,id:'ice',kind:'chevron'},{a:'A',b:'N',w:4.5,kind:'wood'}],
+  plates:[{x:-25,z:16,link:'ice'},{x:-7,z:9,link:'ice'}],towers:[{x:-48,z:0,home:1},{x:-26,z:-13,type:'work'},{x:-25,z:16,type:'slip'},{x:0,z:3,type:'orbit',m:0}],
+  pads:[{x:-22,z:21,tx:22,tz:21}],gems:[{x:-26,z:-20},{x:-25,z:22},{x:0,z:11,m:0},{x:0,z:-25,m:0}]}),
+ frost_throne:make({id:'frost_throne',name:'Frozen Throne',theme:'frostthrone',seed:155,realm:'frostfall',blurb:'Reclaim the palace courtyard and challenge its guardian.',
+  isles:[{...HOME,x:-49},{id:'A',x:-26,z:-16,r:11},{id:'D',x:-26,z:16,r:11},{id:'C',x:0,z:0,w:14,d:15,c:5,m:0,bare:1}],
+  links:[{a:'H',b:'A',w:5.5},{a:'H',b:'D',w:5.5},{a:'A',b:'C',w:6},{a:'D',b:'C',w:6},{a:'H',b:'C',w:4.6,sw:1,id:'court',kind:'chevron'}],
+  plates:[{x:-42,z:0,link:'court'},{x:-11,z:2,link:'court'}],towers:[{x:-49,z:0,home:1},{x:-26,z:-16,type:'work'},{x:-26,z:16,type:'bastion'},{x:0,z:0,type:'orbit',m:0}],
+  gems:[{x:-26,z:-23},{x:-26,z:23},{x:0,z:11,m:0}],chest:{x:31,z:20},solids:[{x:-8,z:-9,r:1.1,k:'pillar'},{x:-8,z:9,r:1.1,k:'pillar'}]})
+});
+export const MAP_IDS=Object.keys(MAPS).filter(id=>!MAPS[id].realm);
 
 /* ---------- live ground queries (bridges open and close, platforms move) ---------- */
 export function platPos(p,t,out){const k=(t/p.T)%1,tri=k<.5?k*2:2-k*2,e=clamp((tri-.12)/.76,0,1),s=e*e*(3-2*e);out.x=lerp(p.a[0],p.b[0],s);out.z=lerp(p.a[1],p.b[1],s);return out}

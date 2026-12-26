@@ -3,7 +3,8 @@ import {hyp,clamp,angDiff,ground,TAU} from './maps.js';
 import {KIT,ringOf} from './blitz.js';
 
 const ROLE={rook:{def:16,run:-4,brave:.16},zip:{def:-10,run:16,brave:.34},patch:{def:10,run:0,brave:.26},nova:{def:0,run:-2,brave:.3,buddy:13},duck:{def:-2,run:6,brave:.24},ali:{def:0,run:4,brave:.26,buddy:7}};
-const POKE={rook:2.5,zip:7.2,patch:6.4,nova:8.4,duck:6.2,ali:4.6};
+Object.assign(ROLE,{rift:{def:4,run:3,brave:.27,buddy:9},frost:{def:9,run:0,brave:.25}});
+const POKE={rook:2.5,zip:7.2,patch:6.4,nova:8.4,duck:6.2,ali:4.6,rift:7.4,frost:6.5};
 export class Brains{
   constructor(S){this.S=S;this.b=new Map()}
   step(dt){for(const p of this.S.P)if(p.bot)this.think(p,dt)}
@@ -40,23 +41,26 @@ export class Brains{
     if(!tgt&&b.stuck>.4)for(const w of S.W)if(w.team!==p.team&&hyp(w.x-p.x,w.z-p.z)<rng)tgt=w;
     if(!tgt)for(const w of S.W)if(w.team!==p.team&&w.k==='turret'&&hyp(w.x-p.x,w.z-p.z)<rng)tgt=w;
     const H=S.T[S.home[3-p.team]];if(!tgt&&S.t>45&&hyp(H.x-p.x,H.z-p.z)<rng*.9&&G.i===H.i)tgt=H;
-    if(tgt){if(b.eT<=0){b.eT=.35;b.err=(R()-.5)*(1-sk)*.62}const d=hyp(tgt.x-p.x,tgt.z-p.z),sp={zip:31,patch:18,nova:17,duck:15,ali:19}[p.hero]||60,l=d/sp*clamp(sk*1.15,.2,1),a=Math.atan2(tgt.x+(tgt.vx||0)*l-p.x,tgt.z+(tgt.vz||0)*l-p.z)+b.err;I.ax=Math.sin(a);I.az=Math.cos(a);I.fire=R()<.55+sk*.45?1:0}
+    if(tgt){if(b.eT<=0){b.eT=.35;b.err=(R()-.5)*(1-sk)*.62}const d=hyp(tgt.x-p.x,tgt.z-p.z),sp={zip:31,patch:18,nova:17,duck:15,ali:19,rift:25,frost:22}[p.hero]||60,l=d/sp*clamp(sk*1.15,.2,1),a=Math.atan2(tgt.x+(tgt.vx||0)*l-p.x,tgt.z+(tgt.vz||0)*l-p.z)+b.err;I.ax=Math.sin(a);I.az=Math.cos(a);I.fire=R()<.55+sk*.45?1:0}
     if(b.cT<=0){b.cT=.22+(1-sk)*.5;this.skills(p,b,foe,fd,at,sk)}
   }
   safe(p,h,d){const S=this.S,x=p.x+Math.sin(h)*d,z=p.z+Math.cos(h)*d;return ground(S.m,S.st,x,z,.2).d<-.6}
   skills(p,b,foe,fd,at,sk){const S=this.S,I=p.in,hp=p.hp/p.max,R=S.R;if(R()>.45+sk*.55)return;
     let near=0;for(const e of S.P)if(e.team!==p.team&&e.st==='alive'&&e.inv<=0&&hyp(e.x-p.x,e.z-p.z)<6.5)near++;let pals=0;for(const e of S.P)if(e.team===p.team&&e!==p&&e.st==='alive'&&hyp(e.x-p.x,e.z-p.z)<9)pals++;
     if(p.ult>=100&&S.live()){const big=near>=2||near===1&&foe&&(foe.hp/foe.max>.4||at||R()<.12);
-      if(p.hero==='rook'&&foe&&fd<9&&big||p.hero==='zip'&&(foe&&fd<9||b.path&&R()<.1)||p.hero==='patch'&&at||p.hero==='nova'&&foe&&fd<11&&(near>=2||at||R()<.15)||p.hero==='duck'&&near>=1||p.hero==='ali'&&(S.P.some(a=>a.team===p.team&&a.st==='alive'&&a.hp/a.max<.5)&&near>=1||R()<.03)){I.ul=1;return}}
+      if(p.hero==='rook'&&foe&&fd<9&&big||p.hero==='zip'&&(foe&&fd<9||b.path&&R()<.1)||p.hero==='patch'&&at||p.hero==='nova'&&foe&&fd<11&&(near>=2||at||R()<.15)||(p.hero==='rift'||p.hero==='frost')&&near>=1||p.hero==='duck'&&near>=1||p.hero==='ali'&&(S.P.some(a=>a.team===p.team&&a.st==='alive'&&a.hp/a.max<.5)&&near>=1||R()<.03)){I.ul=1;return}}
     if(p.ab>0||S.mut.noab)return;const mvH=Math.atan2(I.mx,I.mz);
     if(p.hero==='rook'){if(foe&&(fd<8.5&&fd>3.2||hp<.6&&fd<9))I.ab=1}
     else if(p.hero==='zip'){if(b.goal.k==='flee'||hp<.35&&foe&&fd<6){if(this.safe(p,mvH,8.4))I.ab=1}else if(!at&&b.path&&this.safe(p,mvH,8.4)&&hyp(b.goal.x-p.x,b.goal.z-p.z)>10&&b.path[b.pi]&&hyp(b.path[b.pi][0]-p.x,b.path[b.pi][1]-p.z)>5)I.ab=1;else if(foe&&fd<7&&R()<.25*sk&&this.safe(p,Math.atan2(foe.x-p.x,foe.z-p.z),8.4)){const h=Math.atan2(foe.x-p.x,foe.z-p.z);I.mx=Math.sin(h);I.mz=Math.cos(h);I.ab=1}}
     else if(p.hero==='patch'){if(foe&&fd>3.4&&fd<11&&(at||hp<.5)){I.ax=foe.x-p.x;I.az=foe.z-p.z;I.ab=1}}
     else if(p.hero==='nova'){if(foe&&fd<11&&(hp<.8||S.P.some(a=>a.team===p.team&&a.st==='alive'&&a.hp/a.max<.75&&hyp(a.x-p.x,a.z-p.z)<9)))I.ab=1}
     else if(p.hero==='duck'){if(foe&&fd>1.5&&fd<9){const h=Math.atan2(foe.x-p.x,foe.z-p.z);if(this.safe(p,h,fd+4)&&this.safe(p,h,13)){I.ax=Math.sin(h);I.az=Math.cos(h);I.ab=1}}}
-    else if(p.hero==='ali'){if(near>=1&&fd<4.8)I.ab=1}}
+    else if(p.hero==='ali'){if(near>=1&&fd<4.8)I.ab=1}else if(p.hero==='rift'||p.hero==='frost'){if(foe&&fd<9)I.ab=1}}
   choose(p,b,sk){const S=this.S,R=S.R,role=ROLE[p.hero],hp=p.hp/p.max,noise=()=>(R()-.5)*(26-sk*14);
     const go=(k,i,x,z,r,min)=>({k,i,x,z,r,min}),tw=t=>go('tower',t.i,t.x,t.z,ringOf(t)-.5,t.home?4.4:3.7);
+    if(p.boss){const court=S.T.find(t=>!t.home&&Math.abs(t.x)<1);if(court)return tw(court)}
+    if(S.guardian&&p.team===1&&S.guardian.st==='alive'&&S.t>18&&hp>.45){const king=S.guardian;return go('guardian',king.id,king.x,king.z,6,3)}
+    if(S.realm==='heat'&&p.team===1){const heaters=S.T.filter(t=>t.type==='work'&&t.own!==1);if(heaters.length)return tw(heaters.sort((a,b)=>hyp(a.x-p.x,a.z-p.z)-hyp(b.x-p.x,b.z-p.z))[0]);}
     let foes=0;for(const e of S.P)if(e.team!==p.team&&e.st==='alive'&&hyp(e.x-p.x,e.z-p.z)<8)foes++;
     if(hp<role.brave&&foes&&S.left>12){let best=null,bd=1e9;for(const t of S.T)if(t.own===p.team&&t.n[3-p.team]===0){const d=hyp(t.x-p.x,t.z-p.z)-(t.type==='work'?14:0);if(d<bd){bd=d;best=t}}if(best)return go('flee',best.i,best.x,best.z,ringOf(best)-.5,3.7)}
     // squad call from a human team-mate
