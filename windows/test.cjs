@@ -18,6 +18,6 @@ vm.runInContext(fs.readFileSync('windows/launcher.js','utf8').replace(/init\(\);
  for(const m of Object.values(modules))if(m.status==='unlinked')await m.link(link);
  const nodes={};ctx.document={getElementById:id=>nodes[id]??={replaceChildren(){},style:{}},querySelectorAll:()=>[],createElement:()=>({})};
  vm.runInContext('db={};previous=bundled;active={meta:{...bundled.meta,version:"test"}};state=async next=>{window.saved=next}',ctx);
- await ctx.switchTo(true);assert.equal(ctx.window.saved.active.meta.version,'2.0');assert.equal(ctx.window.saved.previous.meta.version,'test');
+ await ctx.switchTo(true);assert.equal(ctx.window.saved.active.meta.version,b.meta.version);assert.equal(ctx.window.saved.previous.meta.version,'test');
  console.log('PASS: all digests, one changed file, rejected corrupt download, linked '+Object.keys(modules).length+' modules, simulated rollback');
 })().catch(e=>{console.error(e);process.exitCode=1});
