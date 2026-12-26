@@ -43,3 +43,14 @@ for(const id of ['ember','moss','echo','flint']){
  game.ultimate(p);assert(p.uu===1);
 }
 console.log('PASS: twelve heroes, four new kits, transferred progress');
+for(const id of ['ember','moss','echo','flint']){
+ const v=new HeroView(id),g=v.mesh.geometry;
+ assert(g.attributes.position.count>10000);
+ for(let n=0;n<150;n++){
+  if(n===24)v.punch();if(n===66)v.spell();
+  v.pose(1/60,{h:.01*n,speed:6,air:n>120?1:0});
+  assert(v.B.every(m=>m.elements.every(Number.isFinite)));
+ }
+ assert(g.index.array.every(i=>i<g.attributes.position.count));v.dispose();
+}
+console.log('PASS: running, attack, cast and jumping poses and mesh indices');

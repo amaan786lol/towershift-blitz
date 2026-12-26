@@ -28,7 +28,7 @@ function workshop(id){
  const k=new Kit(),d=HEROES[id],E=id==='ember',M=id==='moss',A=id==='echo',F=id==='flint';
  const paint={c:d.c,k:1,gl:.78},ink={c:'#19213b',gl:.45},glass={c:'#080f25',gl:.95},joint={c:'#435375',gl:.73},
  ivory={c:'#edf6ff',gl:.68},trim={c:E?'#ffb11c':M?'#beef42':A?'#f95fbc':'#ffe470',gl:.7},
- led={c:E?'#ffec62':A?'#ff91f3':'#51ffff',g:1,gl:.92};
+ led={c:A?'#ff91f3':'#51ffff',g:1,gl:.92};
  const box=(x,y,z,w,h,l,r,m,o={})=>k.at(x,y,z,o,q=>q.box(w,h,l,r,m,r>.1?4:2)),
  oval=(x,y,z,w,h,l,m,o={})=>k.at(x,y,z,{...o,s:[w,h,l]},q=>q.ball(1,m,20)),
  ring=(x,y,z,r,t,m,o={})=>k.at(x,y,z,o,q=>q.torus(r,t,m)),
@@ -52,7 +52,7 @@ function workshop(id){
    for(const s of sides){disc(s*.43,.58,-.34,.14,.61,ivory,{});disc(s*.43,.67,-.34,.144,.31,trim,{})}
   }else{
    const z=F?.39:.32;disc(0,y,z-.04,.205,.09,ink);ring(0,y,z+.046,.149,.026,joint);
-   if(E)k.at(0,y,z+.06,q=>q.octa(.085,1.45,led));
+   if(E)k.at(0,y,z+.066,q=>q.slab([[-.016,.119],[.072,.119],[.013,.024],[.071,.024],[-.043,-.122],[-.014,-.019],[-.075,-.019]],.026,led,.006));
    else for(const s of sides)box(s*.055,y,z+.058,.066,.18,.025,.01,trim,{rz:-.38});
    for(const s of sides){
     box(s*w*.32,y+.075,z-.067,w*.21,.073,.09,.025,ivory,{rz:s*.22});
@@ -64,7 +64,7 @@ function workshop(id){
  }
  disc(0,d.piv.head[1]-.15,0,.26,.21,ink,{});
  k.bone=1;
- const cy=E?1.63:M?1.39:A?1.48:1.58,hw=E?1.05:M?1.13:A?1.12:1.18;
+ const cy=E?1.63:M?1.39:A?1.48:1.58,hw=E?1.12:M?1.18:A?1.16:1.24;
  if(M)oval(0,cy,0,.635,.492,.49,paint);
  else box(0,cy,0,hw,A?.91:E?.8:.73,.91,F?.21:.36,paint);
  // Reinforced gasket behind the face shield
@@ -72,8 +72,9 @@ function workshop(id){
  box(0,cy,.314,fw,.592,.395,.19,M?ivory:ink);
  box(0,cy,.408,fw-.058,.506,.265,.131,glass);
  for(const s of sides){
-  oval(s*(F?.223:.183),cy,.549,.049,F?.089:.11,.026,led,{rz:E?s*-.29:0});
+  oval(s*(F?.223:.183),cy,.549,.052,F?.093:.112,.026,led,{rz:E?s*-.29:0});
   oval(s*.353,cy+.155,.521,.037,.013,.014,joint,{rz:-s*.33});
+  for(const t of sides)disc(s*(fw*.5-.11),cy+t*.19,.487,.024,.025,joint);
   const ear={rz:-s*1.57};
   disc(s*(hw*.5-.095),cy,0,A?.346:.218,A?.23:.17,ink,ear);
   disc(s*(hw*.5+.05),cy,0,A?.285:.167,.119,A?trim:ivory,ear);
@@ -88,18 +89,29 @@ function workshop(id){
    box(s*.335,cy-.199,.502,.15,.039,.043,.018,trim,{rz:s*.34});
   }
   k.at(0,cy+.36,-.09,{rx:-.42},q=>q.lathe([[.14,0],[.134,.11],[.082,.244],[0,.39]],10,trim));
+  // Streaming collar and two heat vents on each cuff.
+  k.at(-.26,1.32,-.18,{ry:.33},q=>q.slab([[0,0],[-.59,.23],[-.51,.09],[-.71,.04],[-.13,-.096]],.073,trim,.01));
   ring(0,1.282,0,.314,.07,trim,{rx:1.57});
  }else if(M){
   // Sprout antenna and a ceramic medical cap
   oval(0,cy+.364,-.024,.542,.202,.442,ivory);
+  disc(0,cy+.405,.338,.136,.102,ivory);
+  for(const a of [0,1.57])box(0,cy+.405,.449,.056,.18,.029,.012,paint,{rz:a});
   disc(0,cy+.509,-.06,.092,.21,joint,{});
   for(const s of sides)oval(s*.13,cy+.713,-.06,.199,.071,.093,s<0?paint:trim,{rz:s*.54});
   for(const s of sides)for(let j=0;j<2;j++)oval(s*(.27+.055*j),cy-.1,.538,.018,.027,.011,trim);
  }else if(A){
+  // Suspended tuning crystal.
+  k.at(0,cy+.56,0,q=>q.octa(.114,1.31,trim));
+  ring(0,cy+.56,0,.203,.02,led,{rx:1.34,ry:.32});
   k.tube([[-.617,cy+.08,0],[-.48,cy+.47,0],[0,cy+.53,0],[.48,cy+.47,0],[.617,cy+.08,0]],.052,ink);
   for(let j=-2;j<=2;j++)box(j*.075,cy-.118,.55,.043,.107-.031*Math.abs(j),.022,.011,trim);
  }else{
   box(0,cy+.304,.018,1.25,.21,1.03,.098,paint);
+  for(const s of sides){
+   box(s*.212,cy+.409,.025,.103,.029,.84,.013,ivory);
+   box(s*.212,cy+.337,.531,.103,.14,.024,.01,ivory);
+  }
   box(0,cy+.236,.495,1.12,.1,.172,.047,trim);
   box(0,cy+.335,.493,.29,.174,.165,.055,joint);
   disc(0,cy+.335,.566,.066,.038,led);
@@ -110,6 +122,7 @@ function workshop(id){
   const x=d.piv.armR[0]*s,h=d.piv.armR[1];
   if(A){
    const ax=s*.782;
+   for(const j of [-1,0,1])box(ax+j*.083,1.047,.085,.051,.067,.15,.021,ivory);
    oval(ax,.79,.07,.278,.304,.255,paint);
    disc(ax,.79,.195,.265,.12,ink);ring(ax,.79,.321,.212,.025,trim);
    disc(ax,.79,.303,.155,.03,joint);oval(ax,.79,.344,.094,.094,.045,led);
@@ -139,10 +152,15 @@ function workshop(id){
   const lx=d.piv.legR[0]*s,H=d.piv.legR[1],W=F?.54:M?.415:.352;
   disc(lx,.144,0,W*.32,H-.074,ink,{});
   box(lx,H*.63,.026,W*.77,H*.51,.321,.077,ivory);
+  box(lx,H*.63,.175,W*.63,.119,.073,.032,joint);
+  box(lx,H*.63,.218,W*.33,.041,.017,.008,led);
   box(lx,.104,.078,W+.042,.186,F?.738:.581,.082,ink);
   box(lx,.212,.111,W,.178,F?.675:.553,.085,paint);
   for(const j of [-1,0,1])box(lx+j*.07,.213,F?.451:.39,.037,.078,.02,.01,ivory,{rz:-.26});
-  if(E)for(const z of [-.121,.247])disc(lx+s*.15,.111,z,.11,.069,joint,{rz:-s*1.57});
+  if(E)for(const z of [-.121,.247]){
+   disc(lx+s*.15,.111,z,.11,.069,joint,{rz:-s*1.57});
+   disc(lx+s*.211,.111,z,.052,.023,led,{rz:-s*1.57});
+  }
  }
  return {geo:k.build(),lum:.59,lum2:1};
 }
@@ -207,6 +225,10 @@ export class HeroView{
     const sw=d.hover?0:d.waddle?0:(d.heavy?.55:.85)*run;
     if(d.hover){const w=this.wob*2;for(const [i,P,s1] of[[2,p.armL,-1],[3,p.armR,1]]){const mine=(this.alt?1:-1)===s1?A:0;part(i,P,-mine*.9-Ck*.8,0,s1*Ck*.7,s1*(.06+Ck*.25),Math.sin(w+s1)*.06+Ck*.35,mine*.55-run*.14)}}
     else for(const [i,P,s1] of[[2,p.armL,-1],[3,p.armR,1]]){const mine=((this.alt?1:-1)===s1||d.name==='Patch'&&s1===1)&&!(d.name==='Patch'&&s1===-1)?A:0;const guard=s.guard?1:0;
+      // Keep cannon muzzles level and the medic's vial upright.
+      const cannon=this.id==='flint',vial=this.id==='moss'&&s1===1;
+      if(cannon){part(i,P,-s1*sn*sw*.33-Ck*.25,-s1*.045,0,0,.025*mine,-.18*mine);continue}
+      if(vial){part(i,P,-.18-s1*sn*sw*.32-mine*.4-Ck*.55,0,.12,0,Ck*.16,mine*.21);continue}
       part(i,P,-s1*sn*sw-mine*1.35-Ck*1.7-air*.9-guard*1.2,mine*-s1*.35+guard*-s1*.5,s1*(.05+air*.7+Ck*.35),0,mine*.05,mine*.42+guard*.25)}
     const legA=(d.skate?.75:d.heavy?.55:.8)*run;
     part(4,p.legL,sn*legA+air*.5,0,0,0,Math.max(0,cs)*.12*run,0);part(5,p.legR,-sn*legA-air*.35,0,0,0,Math.max(0,-cs)*.12*run,0);
