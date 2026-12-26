@@ -1,15 +1,34 @@
-# Towershift Blitz
+# Towershift Blitz 2.1 · Installation guide
 
-Four against four. Take the towers. Guard your home.
+**Frostfall** brings the roster to 12 heroes. Ember, Moss, Echo and Flint are ready to play immediately.
 
-**[Get the game](https://amaan786lol.github.io/towershift-blitz/)**
+![From left to right, Ember, Moss, Echo and Flint](heroes-2.1.webp)
 
-| Device | How to play |
-|---|---|
-| Windows 10 or 11 | Extract [Windows 2.1](windows/Towershift-Blitz-Windows-2.1.zip) and open launcher.html in Microsoft Edge |
-| Android 8 or newer | [Download the app](Towershift-Blitz-Android-2.1.apk) and open it |
-| iPhone and iPad | [Open the game](https://amaan786lol.github.io/towershift-blitz/play/) in Safari, press Share, then Add to Home Screen |
-| Mac and Chromebook | [Play in the browser](https://amaan786lol.github.io/towershift-blitz/play/) |
+## Samsung and Android
+
+1. [Download the Android 2.1 APK](https://github.com/amaan786lol/towershift-blitz/raw/refs/heads/main/Towershift-Blitz-Android-2.1.apk) on a phone with a current Android System WebView.
+2. Open the file in Downloads and follow the installation prompts. If installation is blocked, [play in your browser](https://amaan786lol.github.io/towershift-blitz/play/).
+3. Open **Blitz Frostfall** and tap **Play**. For future content updates, open the app online and choose **Update** when offered.
+
+Keep your original app. The new one installs alongside it and cannot import its local save automatically.
+
+## Windows 10 and 11
+
+**Already using Windows 2.0?** Open the same launcher online and choose **Update to 2.1**. Keep the folder and browser profile you already use.
+
+1. For a new install, [download the Windows 2.1 ZIP](https://github.com/amaan786lol/towershift-blitz/raw/refs/heads/main/windows/Towershift-Blitz-Windows-2.1.zip).
+2. Right-click the ZIP and choose **Extract All**. Pick a permanent folder.
+3. Open **launcher.html** in Microsoft Edge and select **Play**. Solo matches work offline.
+
+Keep the old desktop app if you still use its local save. The portable launcher stores progress separately.
+
+## iPhone, iPad and web
+
+[Open the game](https://amaan786lol.github.io/towershift-blitz/play/) in Safari and choose **Share → Add to Home Screen**. To update a browser installation, use the [Update tab](https://amaan786lol.github.io/towershift-blitz/#update) in the same browser and reopen the game.
+
+## Frostfall campaign
+
+Choose **Realm Campaign** to start five missions across Frozen Village, Glacier Crossing and Frozen Throne. Capture furnace towers, recover the royal crest and defeat both phases of the Frost King to unlock him. You can replay completed quests.
 
 ## Play with friends
 
@@ -22,14 +41,6 @@ Players in a room connect straight to each other, so they could see each other's
 The files here are the website, with the game itself in `play/`. The legacy Windows version is in `pc/`, cut into pieces that the website joins again when you download it.
 
 Towershift Blitz is a free homemade game. It uses [three.js](https://threejs.org), [PeerJS](https://peerjs.com) and the [Archivo](https://fonts.google.com/specimen/Archivo) font. Their licences sit next to their files.
-
-## 2.0 — Hero Rush: Frostfall (web edition)
-
-Open [the browser game](https://amaan786lol.github.io/towershift-blitz/play/) and choose **Realm Campaign**. Existing browser and installed-web players can use the launcher's **Update** tab to install version 2.0 without clearing their save. Frostfall contains five connected missions on three new maps: Frozen Village, Glacier Crossing and Frozen Throne. Capture furnace towers to stay warm, recover the royal crest and defeat both phases of the Frost King. The guardian becomes a playable hero after completing the campaign. Every quest can be replayed.
-
-Rift Beacon joins the five starter heroes. Previously unlocked Captain Quack remains available to existing saves, along with Ali and all earned skins and progress. New heroes and campaign maps are currently solo-only, so existing online room clients remain compatible. The four remaining realms are shown as future content, not unlocked or playable yet.
-
-Blitz Frostfall 2.1 for Android installs alongside the old app. Keep your old app for its local saves. Ember, Moss, Echo and Flint are available immediately. Both launchers use the same content feed. Windows 2.1 bundles Frostfall and checks windows/latest.json for content updates. Keep the same folder and Edge profile. Local saves from the legacy app are separate. Its service worker caches the game for offline play after a successful load.
 
 ### Developer verification
 
