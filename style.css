@@ -39,7 +39,10 @@ h1 .b{color:var(--gold)}
 .dl.best small{color:#1c3a3a}
 .dl:focus-visible{outline-offset:-6px;outline-color:var(--gold);box-shadow:none}
 .dl.best:focus-visible{outline-color:var(--navy)}
-.free{margin-top:9px;font-size:15px;font-weight:800;color:var(--navy)}
+.get .dl.busy{background:#dfe6f2 linear-gradient(90deg,var(--gold) calc(var(--p,0)*1%),transparent 0);color:var(--navy);cursor:progress;font-variant-numeric:tabular-nums}
+.get .dl.busy small,.get .dl.busy svg{color:var(--navy)}
+.free{display:inline-block;text-wrap:balance;margin-top:5px;padding:5px 16px;font-size:15px;line-height:1.4;font-weight:800;color:var(--navy)}
+.get .free.on{display:inline-block;background:var(--navy);color:#fff;--k:8px;clip-path:var(--cut)}
 .inapp{margin-bottom:10px;font-size:15px;line-height:1.35;padding:12px 18px;background:var(--gold);color:var(--navy);font-weight:800;--k:12px;clip-path:var(--cut)}
 
 /* set-up steps */

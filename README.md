@@ -6,7 +6,7 @@ Four against four. Take the towers. Guard your home.
 
 | Device | How to play |
 |---|---|
-| Windows 10 or 11 | [Download the zip](https://github.com/amaan786lol/towershift-blitz/releases/latest/download/Towershift-Blitz-PC.zip), extract it, then open Towershift Blitz |
+| Windows 10 or 11 | Download it from [the website](https://amaan786lol.github.io/towershift-blitz/), extract the zip, then open Towershift Blitz |
 | Android 8 or newer | [Download the app](https://amaan786lol.github.io/towershift-blitz/Towershift-Blitz.apk) and open it |
 | iPhone and iPad | [Open the game](https://amaan786lol.github.io/towershift-blitz/play/) in Safari, press Share, then Add to Home Screen |
 | Mac and Chromebook | [Play in the browser](https://amaan786lol.github.io/towershift-blitz/play/) |
@@ -19,6 +19,6 @@ Players in a room connect straight to each other, so they could see each other's
 
 ## What is here
 
-The files here are the website, with the game itself in `play/`. The Windows download is under Releases.
+The files here are the website, with the game itself in `play/`. The Windows version is in `pc/`, cut into pieces that the website joins again when you download it.
 
 Towershift Blitz is a free homemade game. It uses [three.js](https://threejs.org), [PeerJS](https://peerjs.com) and the [Archivo](https://fonts.google.com/specimen/Archivo) font. Their licences sit next to their files.
