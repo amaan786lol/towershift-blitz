@@ -6,7 +6,7 @@ Four against four. Take the towers. Guard your home.
 
 | Device | How to play |
 |---|---|
-| Windows 10 or 11 | Download it from [the website](https://amaan786lol.github.io/towershift-blitz/), extract the zip, then open Towershift Blitz |
+| Windows 10 or 11 | Extract [Windows 2.0](windows/Towershift-Blitz-Windows-2.0.zip) and open launcher.html in Microsoft Edge |
 | Android 8 or newer | [Download the app](https://amaan786lol.github.io/towershift-blitz/Towershift-Blitz.apk) and open it |
 | iPhone and iPad | [Open the game](https://amaan786lol.github.io/towershift-blitz/play/) in Safari, press Share, then Add to Home Screen |
 | Mac and Chromebook | [Play in the browser](https://amaan786lol.github.io/towershift-blitz/play/) |
@@ -19,7 +19,7 @@ Players in a room connect straight to each other, so they could see each other's
 
 ## What is here
 
-The files here are the website, with the game itself in `play/`. The Windows version is in `pc/`, cut into pieces that the website joins again when you download it.
+The files here are the website, with the game itself in `play/`. The legacy Windows version is in `pc/`, cut into pieces that the website joins again when you download it.
 
 Towershift Blitz is a free homemade game. It uses [three.js](https://threejs.org), [PeerJS](https://peerjs.com) and the [Archivo](https://fonts.google.com/specimen/Archivo) font. Their licences sit next to their files.
 
@@ -29,7 +29,7 @@ Open [the browser game](https://amaan786lol.github.io/towershift-blitz/play/) an
 
 Rift Beacon joins the five starter heroes. Previously unlocked Captain Quack remains available to existing saves, along with Ali and all earned skins and progress. New heroes and campaign maps are currently solo-only, so existing online room clients remain compatible. The four remaining realms are shown as future content, not unlocked or playable yet.
 
-The Android APK and Windows archives in this repository are existing builds and have not been rebuilt for Frostfall. Use the browser version for this update. Its service worker caches the game for offline play after a successful load.
+The Android APK and legacy PC archive are older builds. Windows 2.0 bundles Frostfall and checks windows/latest.json for content updates. Keep the same folder and Edge profile. Local saves from the legacy app are separate. Its service worker caches the game for offline play after a successful load.
 
 ### Developer verification
 
