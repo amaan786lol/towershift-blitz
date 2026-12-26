@@ -103,7 +103,7 @@ claim.onclick=async()=>{
     $('#welcome h2').textContent=first?'100 coins added':'Gift already claimed';
     $('#welcome p').textContent='Your balance is '+store.P.coins.toLocaleString('en')+' coins. Open Heroes in the web game to browse skins.';
     const play=document.createElement('a');
-    play.textContent='Play now';play.href='../play/';play.className='primary';claim.replaceWith(play);
+    play.textContent='Play now';play.href='./play/';play.className='primary';claim.replaceWith(play);
   }catch{
     $('#welcome p').textContent='Could not save your coins. Open this link in your usual browser and allow site storage.';
     claim.disabled=false;
