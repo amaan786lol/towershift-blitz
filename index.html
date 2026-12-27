@@ -10,7 +10,7 @@
 <meta property="og:image" content="https://amaan786lol.github.io/towershift-blitz/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="referrer" content="no-referrer">
-<title>Towershift Blitz 2.1.1 · Installation Guide</title>
+<title>Towershift Blitz 2.1.8 · Installation Guide</title>
 <link rel="icon" href="https://amaan786lol.github.io/towershift-blitz/play/icons/favicon.png">
 <link rel="apple-touch-icon" href="https://amaan786lol.github.io/towershift-blitz/play/icons/apple-touch-icon.png">
 <script>
@@ -234,6 +234,84 @@ h1 em svg{width:.95em;height:1.05em}
 @media(max-width:1050px){#view-heroes .pick{grid-template-columns:repeat(6,minmax(0,1fr))}#view-heroes .pick img{height:33px}#view-heroes .pick button{font-size:12px;padding:5px 0}}
 @media(max-width:600px){#view-heroes .pick{padding:6px;gap:4px}#view-heroes .pick button{font-size:10px;gap:2px;border-radius:12px}#view-heroes .pick img{height:30px}}
 @media(max-height:480px){#view-heroes .pick{grid-template-columns:repeat(12,minmax(0,1fr));padding:4px}#view-heroes .pick button{font-size:10px}#view-heroes .pick img{height:26px}}
+.rail{overflow:auto;scrollbar-width:thin}
+.rail a,.tools button{flex-shrink:0}
+#mini-nav{display:none}
+summary{list-style:none;cursor:pointer;min-height:46px;display:flex;align-items:center;gap:12px;font-size:16px;font-weight:750}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'';width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;margin:-4px 5px 0 auto;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+.fold-info{margin-top:14px;border-top:1px solid var(--chip);padding-top:4px}
+.roster{background:var(--frame);padding:8px 16px;position:sticky;bottom:0;z-index:2;max-height:68dvh;overflow:auto;box-shadow:0 -6px 20px #0919280a}
+.roster summary{max-width:680px;margin:auto;background:var(--chip);padding:0 18px;border-radius:15px;color:var(--ink)}
+.roster summary span{color:var(--soft);font-size:13px}
+#view-heroes .roster .pick{position:static;grid-template-columns:repeat(6,minmax(0,1fr));max-width:680px;margin:auto;padding:8px 0}
+#view-heroes .roster button{font-size:13px;line-height:1.12;min-height:50px}
+.portrait{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+.portrait button{width:44px;height:44px;flex:none;background:var(--card);color:var(--ink);border-radius:50%;box-shadow:var(--shadow);font-size:28px;line-height:1}
+.portrait #h-img{max-width:calc(100% - 102px);min-width:0;flex:1}
+.stage details{margin-top:16px;border-top:1px solid var(--chip)}
+.stage details #h-moves{margin-top:4px}
+#view-update .update-card{align-self:start}
+.update-card summary{font-size:19px}
+@media(max-width:900px),(max-height:550px){
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #mini-nav{display:flex;gap:6px;align-items:center;padding:max(7px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left));background:var(--frame)}
+ #mini-nav>*{display:flex;align-items:center;gap:6px;font-weight:800;text-decoration:none;font-size:14px;min-height:44px;padding:0 12px;border-radius:14px;background:var(--chip);color:var(--ink)}
+ #mini-nav a:first-child{margin-right:auto;background:none;padding:0;letter-spacing:-.5px}
+ #mini-nav img{border-radius:10px;width:32px;height:32px}
+ #mini-nav a:nth-child(2){background:var(--main);color:white}
+ #mini-nav button::before{content:'☰';font-size:18px}
+ #mini-nav button[aria-expanded=true]::before{content:'×'}
+ .rail{display:none}
+ .nav-open .rail{display:grid;position:fixed;top:calc(51px + max(7px,env(safe-area-inset-top)));right:max(8px,env(safe-area-inset-right));width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 76px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:12px 14px;background:var(--frame);border-radius:22px;z-index:20;box-shadow:0 18px 70px #07112554}
+ .rail>img{display:none}
+ .rail nav,.rail .tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;position:static}
+ .rail .tools{grid-template-columns:repeat(3,1fr);padding-top:10px;border-top:1px solid var(--chip)}
+ .rail nav a,.rail .tools button,body:not([data-view=play]) .rail #ambience{display:flex;align-items:center;justify-content:center;min-height:48px;width:100%;gap:7px;padding:8px;border-radius:13px;background:var(--chip);color:var(--ink);box-shadow:none;font-size:14px}
+ .rail nav a[aria-current]{background:var(--main);color:white}
+ .rail .tools button,body:not([data-view=play]) .rail #ambience{height:auto;flex-direction:column;background:none;font-size:12px}
+ .tools button span{position:static;clip-path:none;height:auto;width:auto}
+ main{margin:0;padding:0;border-radius:20px 20px 0 0}
+ .view{padding-bottom:env(safe-area-inset-bottom)}
+ .pad,.update-pad,#view-account .pad{padding:20px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
+ .pad>h2{padding-right:0;font-size:clamp(24px,6vw,34px)}
+ .art{padding-top:clamp(16px,5dvh,46px)}
+ .dock{padding:12px 16px;gap:10px}
+ .dock .intro,.dock #get{display:none}
+ .dock .play{min-height:54px;flex:1}
+ .roster{padding:9px 14px max(10px,env(safe-area-inset-bottom))}
+ #view-heroes .roster .pick{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #view-heroes .roster button{font-size:12px}
+ .stage{padding:12px max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left))}
+ #h-name{font-size:clamp(32px,9vw,48px)}
+ .stage .stats{margin-top:14px;font-size:14px}
+ #view-heroes .stage #h-img{height:clamp(140px,33dvh,360px)}
+ .stage details{margin-top:10px}
+ .tabs button{font-size:14px;padding-inline:4px}
+ .update-hero{padding:18px;gap:10px}
+ .update-hero h2{font-size:36px}
+ .update-summary h3{font-size:18px}
+ .update-card h3{font-size:20px}
+ .update-card p{font-size:15px}
+}
+@media(max-width:365px){#mini-nav>*{font-size:13px;padding:0 9px}#mini-nav img{display:none}}
+@media(max-height:510px) and (orientation:landscape){
+ .stage{grid-template-columns:42% minmax(0,1fr);gap:14px}
+ #view-heroes .stage #h-img{height:47dvh}
+ #view-heroes .roster .pick{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .roster{padding-block:4px}
+ .art{background-image:var(--wide);padding-top:10px}
+ .art h1 .a,.art h1 .b{display:inline}
+ .dock{padding-block:6px}
+ .dock .play{min-height:44px}
+}
+#view-heroes{display:flex;flex-direction:column;overflow:hidden}
+#view-heroes .stage{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#view-heroes .roster{flex:none;position:relative}
+.roster>summary{position:sticky;top:0;z-index:4}
+@media(max-height:480px) and (orientation:landscape){#view-heroes .roster[open]{max-height:calc(100% - 12px)}.stage{align-items:start}.stage .portrait{position:sticky;top:0}}
+@media(max-width:760px) and (orientation:portrait){#view-heroes .stage{align-content:safe center;row-gap:12px}}
 </style>
 </head>
 <body data-view="play">
@@ -252,7 +330,8 @@ h1 em svg{width:.95em;height:1.05em}
 </defs></svg>
 
 <div class="app">
-  <header class="rail">
+  <div id="mini-nav"><a href="#play"><img data-pic="icon" alt="">Towershift</a><a href="#update">Update</a><button id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu">Menu</button></div>
+  <header class="rail" id="site-menu">
     <img data-pic="icon" width="192" height="192" alt="">
     <nav aria-label="Launcher">
       <a href="#play"><svg><use href="#tri"/></svg>Play</a>
@@ -279,7 +358,7 @@ h1 em svg{width:.95em;height:1.05em}
       </aside>
       <div class="dock">
         <a class="play" href="https://amaan786lol.github.io/towershift-blitz/play/"><svg><use href="#tri"/></svg>Play now</a>
-        <a class="second update-dock" href="#update" id="get">Update to <span data-release-version>2.1.1</span></a>
+        <a class="second update-dock" href="#update" id="get">Update to <span data-release-version>2.1.8</span></a>
         <div class="intro"><p>Take the towers. Guard your home.</p><small>Free, with bots or friends.</small></div>
         <div class="tiles">
           <a href="#modes"><span><img data-pic="blitz" alt=""></span><b>Tower Blitz</b></a>
@@ -303,47 +382,42 @@ h1 em svg{width:.95em;height:1.05em}
 
     <section class="view" id="view-heroes" aria-label="Heroes" hidden>
       <div class="stage">
-        <img id="h-img" alt="">
-        <div aria-live="polite"><h2 id="h-name">Rook</h2><p id="h-role"></p><div class="stats" id="h-stats"></div><ul id="h-moves"></ul></div>
+        <div class="portrait"><button id="prev-hero" aria-label="Previous hero">‹</button><img id="h-img" alt=""><button id="next-hero" aria-label="Next hero">›</button></div>
+        <div aria-live="polite"><h2 id="h-name">Rook</h2><p id="h-role"></p><div class="stats" id="h-stats"></div><details><summary>Abilities</summary><ul id="h-moves"></ul></details></div>
       </div>
-      <div class="pick" id="pick" role="group" aria-label="Choose a hero"></div>
+      <details class="roster" id="roster"><summary>Choose a hero <span>12 heroes</span></summary><div class="pick" id="pick" role="group" aria-label="Choose a hero"></div></details>
     </section>
 
     <section class="view" id="view-update" aria-label="Update" hidden><div class="pad update-pad">
       <div class="update-hero">
-        <div class="update-title"><div class="update-tag">VERSION <span data-release-version>2.1.1</span> · HERO RUSH</div><h2>Frostfall</h2><p>Robot Workshop</p></div>
-        <div class="update-summary"><h3>Four redesigned robots</h3><p>Ember, Moss, Echo and Flint have new armor and animations. Your powers and progress stay the same.</p></div>
+        <div class="update-title"><div class="update-tag">VERSION <span data-release-version>2.1.8</span> · HERO RUSH</div><h2>Frostfall</h2><p>Compact menus</p></div>
+        <div class="update-summary"><h3>More room to play</h3><p>Open Modes to switch games. Expand the hero list, stats and upgrades only when you need them.</p></div>
       </div>
       <div class="update-layout">
         <article class="update-card">
           <h3>Update the web game</h3><p>Install the latest web version in this browser. The game files update; your earned progress, coins and heroes stay in place.</p>
-          <button class="primary update-action" id="apply-update" type="button"><svg><use href="#update-icon"/></svg>Update to 2.1.1</button>
+          <button class="primary update-action" id="apply-update" type="button"><svg><use href="#update-icon"/></svg>Update to 2.1.8</button>
           <div class="update-meter" id="update-progress" role="progressbar" aria-label="Update progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><i></i></div>
           <p id="update-status" role="status" aria-live="polite">Internet connection required to install the update.</p>
-          <small>For installed browser apps, close and reopen the game after the update. This button updates the web edition. Already have Blitz Frostfall on Android or the Windows launcher? Open it online and tap Update to 2.1.1. Keep the original 1.0 app for its local saves.</small><a class="primary" href="Towershift-Blitz-Android-2.1.1.apk" download>Android 2.1.1 APK · 2.8 MB</a><a class="primary" href="windows/Towershift-Blitz-Windows-2.1.1.zip" download>Windows 2.1.1 ZIP · 2.2 MB</a>
-        </article>
-        <article class="update-card"><h3>What's new</h3><figure style="margin:12px 0"><img src="heroes-2.1.1.webp" width="1600" height="450" style="display:block;width:100%;height:auto;border-radius:14px" alt="Ember, Moss, Echo and Flint rendered from the game models"><figcaption style="display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-weight:800;margin-top:6px;font-size:14px"><span>Ember</span><span>Moss</span><span>Echo</span><span>Flint</span></figcaption></figure><ol class="update-notes">
-<li><b><a href="#heroes" style="text-decoration:underline">Meet the four robots</a></b><span>Fire a spread with Ember, heal allies with Moss, push rivals back with Echo or break shields with Flint.</span></li>
-<li><b>Distinct movement</b><span>Ember skates, Moss carries a healing vial, Echo hovers between two speakers and Flint fires twin cannons.</span></li>
-<li><b>Frostfall campaign</b><span>Complete five quests across three maps and defeat both forms of the Frost King to unlock him.</span></li>
-</ol></article>
+          <small>Already playing in Blitz Frostfall or the Windows launcher? Open it online and tap Update to 2.1.8.</small><a class="second" style="display:flex;margin-top:14px;justify-content:center" href="#install">Install on a new device</a></article>
+        <details class="update-card"><summary>What's new in 2.1.8</summary><ol class="update-notes"><li><b>Compact lobby</b><span>Switch modes with one menu. Tap the quest icon to track rewards.</span></li><li><b>Hero workshop</b><span>Open the roster, abilities, upgrades and skins separately.</span></li><li><b>Phone navigation</b><span>Tap Menu for Heroes, Install, your account and settings.</span></li></ol></details>
       </div>
       <p class="update-foot">Need help getting started? <a href="#install" style="text-decoration:underline">Open the installation guide</a></p>
     </div></section>
     <section class="view" id="view-install" aria-label="Install" hidden><div class="pad">
-      <h2>Installation guide · 2.1.1</h2>
+      <h2>Installation guide · 2.1.8</h2>
       <div class="tabs" role="tablist" aria-label="Choose your device">
         <button id="tab-android" aria-controls="android" role="tab" aria-selected="true">Android</button>
         <button id="tab-ios" aria-controls="ios" role="tab" aria-selected="false" tabindex="-1">iPhone &amp; iPad</button>
         <button id="tab-pc" aria-controls="pc" role="tab" aria-selected="false" tabindex="-1">PC</button>
       </div>
       <article id="android" role="tabpanel" aria-labelledby="tab-android" tabindex="0">
-        <div class="device"><h3>Play offline</h3><p>Already have Blitz Frostfall 2.1? Open it online and tap Update. Keep the original 1.0 app for its local saves.</p><small>Android 8+ with current WebView</small>
+        <div class="device"><h3>Play offline</h3><p>Already have Blitz Frostfall? Open it online and tap Update. New players can install the 2.1.1 APK and update to 2.1.8 on first launch.</p><small>Android 8+ with current WebView</small>
           <a href="Towershift-Blitz-Android-2.1.1.apk" class="primary" download="Towershift-Blitz-Android-2.1.1.apk">Download APK <span>2.8 MB</span></a></div>
         <div class="instructions"><ol>
           <li><b>Download the file</b><p>Open this page in Chrome and tap Download APK.</p></li>
           <li><b>Open your downloads</b><p>Choose Towershift-Blitz-Android-2.1.1.apk and follow Android’s installation prompts.</p></li>
-          <li><b>Launch the game</b><p>Open Blitz Frostfall and tap Play. For future updates, open it online and tap Update when offered.</p></li>
+          <li><b>Launch the game</b><p>Open Blitz Frostfall online. Tap Update to 2.1.8, then Play. Keep your old 1.0 app for its local saves.</p></li>
         </ol></div>
       </article>
       <article id="ios" role="tabpanel" aria-labelledby="tab-ios" tabindex="0" hidden>
@@ -356,13 +430,13 @@ h1 em svg{width:.95em;height:1.05em}
         </ol></div>
       </article>
       <article id="pc" role="tabpanel" aria-labelledby="tab-pc" tabindex="0" hidden>
-        <div class="device"><h3>Play on PC</h3><p>Already using the Windows launcher? Open your existing launcher and choose Update to 2.1.1.</p><small>Windows 10 and 11</small>
-          <a class="primary" href="windows/Towershift-Blitz-Windows-2.1.1.zip" download>Windows 2.1.1 ZIP · 2.2 MB</a><button type="button" id="windows" class="second">Legacy version · 145 MB</button>
+        <div class="device"><h3>Play on PC</h3><p>Already using the Windows launcher? Open your existing launcher and choose Update to 2.1.8.</p><small>Windows 10 and 11</small>
+          <a class="primary" href="windows/Towershift-Blitz-Windows-2.1.8.zip" download>Windows 2.1.8 ZIP · 2.2 MB</a><button type="button" id="windows" class="second">Legacy version · 145 MB</button>
           <div class="bar" id="bar" hidden><i></i></div>
           <div id="progress" role="status" aria-live="polite"></div>
           <a class="also" href="https://amaan786lol.github.io/towershift-blitz/play/">Play in browser</a></div>
         <div class="instructions"><ol>
-          <li><b>Save the Windows ZIP</b><p>Choose Windows 2.1.1 for offline play and in-game updates. Keep your old copy. Local saves do not transfer automatically.</p></li>
+          <li><b>Save the Windows ZIP</b><p>Choose Windows 2.1.8 for offline play and in-game updates. Keep your old copy. Local saves do not transfer automatically.</p></li>
           <li><b>Extract the folder</b><p>Right-click the ZIP and choose Extract All. Keep the folder in the same place.</p></li>
           <li><b>Start the game</b><p>Open launcher.html in Microsoft Edge. Choose Update when offered, or Play to start.</p></li>
         </ol></div>
@@ -457,8 +531,29 @@ function show(h){
   [...el('pick').children].forEach((b,i)=>b.setAttribute('aria-pressed',heroes[i]===h));
 }
 for(const h of heroes){
-  const b=document.createElement('button');b.type='button';b.innerHTML=`<img src="${pics[h.id]}" alt="">${h.name}`;b.onclick=()=>{show(h);el('view-heroes').scrollTop=0};el('pick').append(b);
+  const b=document.createElement('button');b.type='button';b.innerHTML=`<img src="${pics[h.id]}" alt="">${h.name}`;b.onclick=()=>{el('roster').open=false;el('roster').scrollTop=0;document.querySelector('.stage').scrollTop=0;show(h);el('view-heroes').scrollTop=0};el('pick').append(b);
 }
+const menuButton=document.getElementById('menu-toggle'),drawer=document.getElementById('site-menu');
+function closeDrawer(){
+ document.body.classList.remove('nav-open');menuButton.setAttribute('aria-expanded','false');
+}
+menuButton.addEventListener('click',()=>{
+ const open=document.body.classList.toggle('nav-open');menuButton.setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('click',e=>{
+ if(menuButton.contains(e.target))return;
+ if(!drawer.contains(e.target)||e.target.closest('a,#acct'))closeDrawer()
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.body.classList.contains('nav-open')){closeDrawer();menuButton.focus()}
+});
+document.addEventListener('focusin',e=>{if(!drawer.contains(e.target)&&!menuButton.contains(e.target))closeDrawer()});
+window.addEventListener('hashchange',closeDrawer);
+for(const step of [-1,1])el(step===1?'next-hero':'prev-hero').onclick=()=>{
+ const i=heroes.findIndex((h,j)=>el('pick').children[j].getAttribute('aria-pressed')==='true');
+ show(heroes[(i+step+heroes.length)%heroes.length]);el('view-heroes').scrollTop=0
+};
+
 show(heroes[0]);el('gift-img').src=pics.patch;
 
 // ---------- install button names the visitor's device ----------

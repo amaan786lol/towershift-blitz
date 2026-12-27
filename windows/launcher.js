@@ -44,7 +44,7 @@ async function check(){
   const m=await (await get('main/windows/latest.json')).json();validate(m);
   if(launching)return;
   if(m.build<=active.meta.build){$('status').textContent='Up to date. Ready for offline play.';return}
-  candidate=m;showRelease(m);$('install').textContent='Update to '+m.version;$('install').hidden=!db;
+  candidate=m;showRelease(m);$('release').open=true;$('install').textContent='Update to '+m.version;$('install').hidden=!db;
   $('status').textContent=db?'Version '+m.version+' is available. Review the changes before updating.':'Storage unavailable. Open this folder in a regular Edge window to update.';
  }catch{if(!launching)$('status').textContent='Could not reach the update feed. Your local game is ready.'}
  finally{checking=false;if(!launching)$('check').disabled=false}

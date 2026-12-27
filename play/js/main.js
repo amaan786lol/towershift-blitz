@@ -32,7 +32,10 @@ class App{
   loop(t){requestAnimationFrame(q=>this.loop(q));const dt=cl((t-this.t)/1000,0,.06);this.t=t;if(!dt)return;this.stage.resize();if(this.match)this.match.frame(dt);else if(this.lobby){this.lobby.update(dt);this.stage.render(dt)}this.tickers?.forEach(f=>f(dt))}
   /* ---------- screens ---------- */
   invite_(){const h=this.ui.querySelector('[data-share]');if(!h)return;let e=this.sh;if(!e){e=this.sh=document.createElement('claude-share');e.hidden=true;const b=document.createElement('button');b.className='btn y';b.innerHTML=ico('share')+'Invite';e.append(b)}h.replaceWith(e)}
-  html(h,still){const a=document.activeElement,k=a?.dataset?.a?[a.dataset.a,a.dataset.v]:null,pn=this.ui.querySelector('.panel'),sc=pn?.scrollTop||0;this.ui.innerHTML=h;this.invite_();if(still){this.ui.firstElementChild?.style.setProperty('animation','none');const p=this.ui.querySelector('.panel');if(p)p.scrollTop=sc;if(k)for(const b of this.ui.querySelectorAll('[data-a]'))if(b.dataset.a===k[0]&&b.dataset.v===k[1]){b.focus({preventScroll:true});break}}}
+  html(h,still){const a=document.activeElement,k=a?.dataset?.a?[a.dataset.a,a.dataset.v]:null,pn=this.ui.querySelector('.panel'),sc=pn?.scrollTop||0;const fold=still&&a?.closest?.('details[data-fold]')?.dataset.fold;
+    this.ui.innerHTML=h;
+    if(fold){const opened=this.ui.querySelector('details[data-fold="'+fold+'"]');if(opened)opened.open=true}
+    this.invite_();if(still){this.ui.firstElementChild?.style.setProperty('animation','none');const p=this.ui.querySelector('.panel');if(p)p.scrollTop=sc;if(k)for(const b of this.ui.querySelectorAll('[data-a]'))if(b.dataset.a===k[0]&&b.dataset.v===k[1]){b.focus({preventScroll:true});break}}}
   go(s,v){const still=this.scr===s;this.scr=s;this.arg=v;this.top=null;this.html(SC[s](v),still);this.scene();if(!this.match)AU.music('menu')}
   redraw(){this.html(this.top?SC[this.top](null,!!this.match):SC[this.scr]?SC[this.scr](this.arg):'',true);this.scene()}
   dialog(s,v){this.top=s;const d=document.createElement('div');d.innerHTML=SC[s](v,!!this.match);this.ui.querySelector('.dlg')?.remove();this.ui.append(d.firstElementChild)}
