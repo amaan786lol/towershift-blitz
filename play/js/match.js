@@ -127,7 +127,10 @@ export class Match{
       if(info)out.un.unshift({ic:'crown',t:F.units[info.id].name+' Pass · '+(info.ready?info.ready+' ready to claim':P.foundry[info.id].wins+' ranked wins')})
     }
     out.season=SV.finishSeason(tag,this.cfg.entry,!!good,!!this.draw,R?0:me.cap);
-    out.xp=xp;out.coins=coins;const lv0=P.lv;for(const u of SV.reward(xp,coins,me.hero)){if(u.k==='level')out.un.push({ic:'star',t:'Level '+u.lv,c:60});else if(u.k==='unlock'){const n=MAPS[u.u]?'New map: '+MAPS[u.u].name:u.u==='siege'?'New fort: Siege Tank':'New hero: Captain Quack';out.un.push({ic:MAPS[u.u]?'map':u.u==='siege'?'fort':'team',t:n})}else if(u.k==='hero')out.un.push({ic:'team',t:`${HEROES[u.h].name} is level ${u.lv}`+(u.lv===2||u.lv===4?`. New mod: ${KIT[u.h].mods[u.lv===2?0:1][0]}`:'')});else if(u.k==='skin')out.un.push({ic:'crown',t:`Golden ${HEROES[u.h].name} unlocked`})}
+    if(SV.ownerLeft())xp*=1000;out.xp=xp;out.coins=coins;const lv0=P.lv,gained=SV.reward(xp,coins,me.hero);
+    // After a huge jump, list only the final level reached.
+    const last=k=>gained.findLast?.(q=>q.k===k),many=k=>gained.filter(q=>q.k===k).length>3;
+    for(const u of gained){if((u.k==='level'||u.k==='hero')&&many(u.k)&&u!==last(u.k))continue;if(u.k==='level')out.un.push({ic:'star',t:'Level '+u.lv,c:60});else if(u.k==='unlock'){const n=MAPS[u.u]?'New map: '+MAPS[u.u].name:u.u==='siege'?'New fort: Siege Tank':'New hero: Captain Quack';out.un.push({ic:MAPS[u.u]?'map':u.u==='siege'?'fort':'team',t:n})}else if(u.k==='hero')out.un.push({ic:'team',t:`${HEROES[u.h].name} is level ${u.lv}`+(u.lv===2||u.lv===4?`. New mod: ${KIT[u.h].mods[u.lv===2?0:1][0]}`:'')});else if(u.k==='skin')out.un.push({ic:'crown',t:`Golden ${HEROES[u.h].name} unlocked`})}
     out.good=good;out.lv=P.lv;out.up=P.lv>lv0;SV.save();return out}
   dispose(){if(this.realmHud)this.realmHud.hidden=true;this.app.hud.hide();this.app.input.on=false;this.app.input.reset();this.net?.ended?.();this.V.dispose();this.app.stage.begin();this.app.stage.labels(false)}
 }
