@@ -1,11 +1,11 @@
 {
-  "version": "2.1.7",
-  "name": "Frostfall \u2022 Emerald Emperor",
-  "cache": "towershift-2.1.7-encore",
+  "version": "2.1.8",
+  "name": "Frostfall • Compact menus",
+  "cache": "towershift-2.1.8-compact",
   "platform": "web",
   "highlights": [
-    "The secret pilot wears a gold-trimmed emerald hood and a flowing mantle.",
-    "Every fourth wave hits twice as hard. Bass Drop recharges in two seconds.",
-    "Encore restores up to 700 HP to every living ally."
+    "Open Modes in the lobby to switch games. The quest icon shows your rewards.",
+    "Choose a hero, then expand abilities, upgrades or skins as needed.",
+    "The layout adapts to portrait and landscape. Your progress stays on this device."
   ]
 }
