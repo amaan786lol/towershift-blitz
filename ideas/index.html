@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Towershift ideas</title>
+<meta name="description" content="Say what you want next in Towershift Blitz. The top 3 go to a poll.">
+<meta property="og:title" content="What should we add to Towershift Blitz?"><meta property="og:description" content="Add your idea or back someone else's. The top 3 go to a WhatsApp poll.">
+<meta property="og:image" content="https://amaan786lol.github.io/towershift-blitz/ideas/crew.webp">
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2);font-weight:100 900;font-stretch:62% 125%}
+:root{color-scheme:light;--ink:#121a45;--gold:#ffc94a;--ice:#d9e6ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--ice);color:var(--ink);font:500 16px/1.5 Archivo,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;border-radius:10px;font-weight:750}
+:focus-visible{outline:3px solid #0b63e5;outline-offset:2px}
+.w{max-width:680px;margin:auto;padding:0 16px}
+header{background:linear-gradient(#171d4d,#2f4487 72%);color:#fff;text-align:center;padding-top:24px;overflow:hidden}
+h1{font-size:clamp(31px,8.4vw,50px);line-height:1.04;font-weight:800;font-stretch:115%;margin:0 0 8px}
+header p{margin:0 auto;max-width:34ch}
+header img{display:block;width:100%;max-width:680px;margin:0 auto;height:auto;aspect-ratio:1080/600;object-fit:cover;object-position:top;-webkit-mask:linear-gradient(#0000,#000 22%);mask:linear-gradient(#0000,#000 22%)}
+.add{background:var(--gold);border-radius:18px;padding:16px;margin-top:-34px;position:relative}
+.add label{font-weight:800;font-size:19px;display:block;margin-bottom:8px}
+.row{display:flex;gap:8px}.row input{flex:1;height:50px;border:0;border-radius:10px;padding:0 14px;background:#fff}
+.row button{background:var(--ink);color:#fff;padding:0 20px}
+.note{font-size:14px;margin:8px 0 0}
+h2{font-size:24px;line-height:1.15;margin:28px 0 10px;font-weight:800}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 10px}.bar h2{margin:0}
+.lite{background:#fff;padding:0 14px}
+ul,ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{background:#fff;border-radius:14px;padding:12px 12px 12px 16px;display:flex;gap:12px;align-items:center}
+li>span{flex:1;font-weight:650;overflow-wrap:anywhere}
+.up{background:#dfe8ff;padding:0 14px;white-space:nowrap}.up[aria-pressed=true]{background:var(--ink);color:#fff}
+.msg{background:#fff;border-radius:14px;padding:18px}
+#top li{background:var(--ink);color:#fff;align-items:flex-start;padding:16px}#top b{font-size:32px;line-height:1;color:var(--gold);font-weight:850}
+#top strong{display:block;font-size:19px;line-height:1.25}#top small,.g small{display:block;font-size:14px;font-weight:500;opacity:.85}
+#top button{background:var(--gold);color:var(--ink);padding:0 14px}
+.g{flex-wrap:wrap}.g div{display:flex;gap:6px;flex-wrap:wrap}.g button{background:#dfe8ff;padding:0 12px;font-size:14px}.g.sel{outline:3px solid var(--ink)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tabs button{background:#fff;padding:0 16px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
+.big{background:var(--gold);width:100%;margin-top:10px;min-height:50px}
+footer{padding:36px 0;font-size:14px}footer a{color:inherit;display:inline-block;padding:10px 0}
+@media(prefers-reduced-motion:no-preference){.up:active,.add button:active{transform:scale(.96)}}
+</style></head><body>
+<section id="vote">
+<header><div class="w"><h1>What should we add next?</h1><p>Add your idea or back someone else's. Tonight the top 3 go to a poll.</p></div><img src="crew.webp" alt="The Frost King standing with four Towershift Blitz robots" width="1080" height="600"></header>
+<main class="w">
+<form class="add" id="form"><label for="idea">I want…</label><div class="row"><input id="idea" maxlength="90" autocomplete="off" placeholder="a snow map with moving ice" required><button>Add</button></div><p class="note" id="note" role="status">Please don't put names or phone numbers. Everyone can see the ideas.</p></form>
+<div class="bar"><h2>Today's ideas</h2><button class="lite" id="ref">Refresh</button></div>
+<ul id="list"></ul>
+<footer>You can add 3 ideas a day and back as many as you like. A new list starts at midnight, Harare time.<br><a href="../">Play Towershift Blitz</a></footer>
+</main></section>
+<section id="res" hidden><main class="w">
+<h2 style="font-size:32px">Top 3 ideas</h2><p style="margin:0">Similar ideas are joined together. Check the groups, then copy the poll.</p>
+<div class="tabs"><button id="d0" aria-pressed="true">Today</button><button id="d1" aria-pressed="false">Yesterday</button><button id="ref2">Refresh</button></div>
+<h2 id="qh">For the WhatsApp poll</h2><ol id="top"></ol><button class="big" id="copyq">Copy the question</button><button class="big" id="copyall">Copy it all as a message</button><p class="note" id="note2" role="status"></p>
+<h2>All groups</h2><p style="margin:0 0 10px">Two groups that mean the same? Tap Join on one, then on the other. Join and Hide only change what you see here.</p><ul id="groups"></ul>
+<footer><button class="lite" id="undo">Undo my joins and hides</button><br><a href="#">Back to the ideas page</a></footer>
+</main></section>
+<script type="module">
+import {group,today} from './group.js';
+const $=i=>document.getElementById(i),KEY='AIzaSyBwJvWS4qX4NJEw7HC5Rkm8qUPaN7rILoU',P='projects/tower-shifts/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+P,Q='What should we add to Towershift Blitz next?';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let me=get('tsi.me','');if(!/^[a-z0-9]{12}$/.test(me)){me=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijklmnopqrstuvwxyz012345'[b%32]).join('');put('tsi.me',me)}
+let docs=[],back=0,last=0,state='load',pick='',busy=false,shown=-1;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const day=()=>today()-(location.hash==='#results'?back:0);
+async function load(){
+  const d=day();last=Date.now();
+  try{
+    const r=await fetch(API+':runQuery?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'ideas'}],where:{fieldFilter:{field:{fieldPath:'day'},op:'EQUAL',value:{integerValue:String(d)}}},limit:600}})});
+    if(!r.ok)throw r.status;
+    const j=await r.json();if(d!==day())return;
+    docs=j.filter(x=>x.document).map(({document:x})=>({id:x.name.split('/').pop(),text:x.fields.text?.stringValue||'',who:x.fields.who?.stringValue||'',to:x.fields.to?.stringValue||''}));state='ok';shown=d;
+  }catch(e){if(d!==day())return;if(shown!==d)docs=[];state=e===403?'closed':'off'}
+  draw();
+}
+async function save(id,text,to){
+  const r=await fetch(API+'/ideas?documentId='+id+'&key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{text:{stringValue:text},day:{integerValue:String(today())},who:{stringValue:me},to:{stringValue:to}}})});
+  if(!r.ok&&r.status!==409)throw r.status;return r.status;
+}
+const backers=i=>new Set([i.who,...docs.filter(x=>x.to===i.id).map(x=>x.who)]);
+const WHY={load:'Loading ideas…',closed:'Ideas are not open yet. Check back soon!',off:"Couldn't load the ideas. Check your internet and tap Refresh."};
+const empty=(t)=>{const e=el('li','msg',t);return e};
+function drawVote(){
+  const L=docs.filter(d=>!d.to&&d.text).map(d=>({...d,b:backers(d)})).sort((a,b)=>b.b.size-a.b.size||(a.id<b.id?-1:1));
+  $('list').replaceChildren(...(L.length?L.map(i=>{const li=el('li'),b=el('button','up'),on=i.b.has(me);li.append(el('span','',i.text));b.textContent=(i.who===me?'Yours':on?'Backed':'Me too')+' · '+i.b.size;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'You back: ':'Back this idea: ')+i.text+', '+i.b.size+' so far');if(!on)b.onclick=()=>act(async()=>{await save(today()+'_'+me+'_v_'+i.id.replace(/_/g,'-'),'',i.id)},'Counted!');li.append(b);return li}):[empty(state==='ok'?'No ideas yet today. Yours can be the first!':WHY[state])]));
+}
+function drawRes(){
+  const k='tsi.g'+day(),fix=get(k,{join:{},hide:[]});
+  const G=group(docs,fix.join).filter(g=>!fix.hide.includes(g.id)),top=G.slice(0,3),ppl=n=>n+(n===1?' person':' people');
+  $('top').replaceChildren(...(top.length?top.map((g,n)=>{const li=el('li'),s=el('span'),b=el('button','','Copy');li.append(el('b','',n+1));s.append(el('strong','',g.text),el('small','',ppl(g.n)));b.setAttribute('aria-label','Copy '+g.text);b.onclick=()=>copy(g.text,'Copied option '+(n+1)+'.');li.append(s,b);return li}):[empty(state==='ok'?'No ideas for this day yet.':WHY[state])]));
+  $('copyq').hidden=$('copyall').hidden=!top.length;$('copyq').onclick=()=>copy(Q,'Copied the question.');
+  $('copyall').onclick=()=>copy(Q+'\n'+top.map((g,n)=>`${n+1}. ${g.text}`).join('\n'),'Copied. Paste it into WhatsApp.');
+  $('groups').replaceChildren(...G.map(g=>{const li=el('li','g'+(pick===g.id?' sel':'')),s=el('span','',g.text),d=el('div'),j=el('button','',pick===g.id?'Cancel':pick?'Join here':'Join'),h=el('button','','Hide');
+    const o=g.all.filter(t=>t!==g.text);s.append(el('small','',ppl(g.n)+(o.length?' · also: '+o.join(' / '):'')));
+    j.onclick=()=>{if(!pick)pick=g.id;else{if(pick!==g.id){for(const a in fix.join)if(fix.join[a]===pick)fix.join[a]=g.id;fix.join[pick]=g.id;put(k,fix)}pick=''}drawRes()};
+    h.onclick=()=>{fix.hide.push(g.id);pick='';put(k,fix);drawRes()};d.append(j,h);li.append(s,d);return li}));
+  $('undo').onclick=()=>{put(k,{join:{},hide:[]});pick='';drawRes()};
+}
+function draw(){const r=location.hash==='#results';$('vote').hidden=r;$('res').hidden=!r;$('d0').setAttribute('aria-pressed',!back);$('d1').setAttribute('aria-pressed',!!back);r?drawRes():drawVote()}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);$('note2').textContent=ok}catch{$('note2').textContent='Copy this: '+t}}
+async function act(f,ok){if(busy)return;busy=true;$('note').textContent='Saving…';try{await f();await load();$('note').textContent=ok}catch(e){$('note').textContent=e==='limit'?'That was your 3 ideas for today. You can still back other ideas.':e==='same'?'Someone already added that, so tap Me too on it.':e===403?'That could not be saved. Ideas may not be open yet.':"That didn't save. Check your internet and try again."}busy=false}
+$('form').onsubmit=e=>{e.preventDefault();const t=$('idea').value.replace(/\s+/g,' ').trim();if(!t)return;
+  act(async()=>{await load();if(state==='closed')throw 403;if(docs.some(d=>!d.to&&d.text.toLowerCase()===t.toLowerCase()))throw 'same';
+    for(let n=1;n<4;n++){const id=today()+'_'+me+'_'+n;if(docs.some(d=>d.id===id))continue;if(await save(id,t,'')!==409){$('idea').value='';return}}throw 'limit'},'Added! Share the page so others can back it.')};
+$('ref').onclick=$('ref2').onclick=load;
+$('d0').onclick=()=>{back=0;pick='';go()};$('d1').onclick=()=>{back=1;pick='';go()};
+function go(){if(shown!==day()){docs=[];state='load'}draw();load()}
+addEventListener('hashchange',()=>{scrollTo(0,0);go()});
+// refresh when someone comes back to the page, at most once a minute, to go easy on the shared database
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>6e4)load()});
+go();
+</script></body></html>
