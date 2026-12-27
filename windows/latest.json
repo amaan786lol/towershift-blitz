@@ -1,16 +1,16 @@
 {
-  "version": "2.1.1",
-  "name": "Frostfall \u2022 Robot Workshop",
-  "cache": "towershift-2.1.1-robots",
+  "version": "2.1.7",
+  "name": "Frostfall \u2022 Emerald Emperor",
+  "cache": "towershift-2.1.7-encore",
   "platform": "windows",
   "highlights": [
-    "Ember rides turbine skates. Moss carries a healing canister.",
-    "Echo hovers with twin speakers. Flint has armored siege cannons.",
-    "Same powers, unlocks and progress."
+    "The secret pilot wears a gold-trimmed emerald hood and a flowing mantle.",
+    "Every fourth wave hits twice as hard. Bass Drop recharges in two seconds.",
+    "Encore restores up to 700 HP to every living ally."
   ],
   "format": 1,
-  "build": 20101,
-  "commit": "16d451790bc0d0b58f02dfd7583bf22df477ba27",
+  "build": 20107,
+  "commit": "28aac65d97babce453dcdf18dd94813c950cfed0",
   "files": {
     "art/cover.jpg": "21ea520b978fa9cc9942f55d06c25608a8c8aed3e0055d000122d89fb72d7047",
     "art/poster.jpg": "cf0d54e00857a44e214c198ac80d11ed9a707f91940576af19e1bcdc4667fc85",
@@ -20,7 +20,7 @@
     "index.html": "6367e2ea49b3c2f72c16695ba55b8ee483f705b1cda047a4f82568c83cbb5159",
     "js/account.js": "eca73bde7b8a34f4a8a6da2c18b97d0c5debb89f34515fd1558f550ee1953bba",
     "js/audio.js": "4a115b00cf00ade4428be6e152870c668cfd7d3e083905c5f4a8af340ee3e8b6",
-    "js/blitz.js": "74f052023b63a6787157ca7aa3c70f041964f950d433dd6288a6fc9e89daaf08",
+    "js/blitz.js": "9a0a754a63ef6d5608357f5ce2d4856b7295a68596334e42aa2b60b862dcce77",
     "js/bots.js": "1a9265ecb79c6d9848157b7bea4c39fdbc03a0f4f0316613de94000d203547c0",
     "js/engine.js": "6ba6be63018cf3f4d8ba637efd54d5b9940735ae0f495b3be6f3e37ee9dc3184",
     "js/fx.js": "80b60262a0de4c75feec81e8e47707ed348e24acf90344507ac3ff401f3ef0ab",
@@ -31,7 +31,7 @@
     "js/main.js": "22366cecb6a3a23893a1913546c9311e9b29607c19807e11e26cb9e2ffd2c1f7",
     "js/maps.js": "251d480839cfac0c9604b34925f366aea84e4503fa875ca27f4624b0e96fd79d",
     "js/match.js": "afc1caf8775dfed2aea742c201c4ba74066d8654b5a2634154a312c8be8ca5db",
-    "js/models.js": "c0d918c5fafacb7091e3a2b1c219b9cd7296d405e4a150c5a939585859213366",
+    "js/models.js": "892331d8f2a8bd314f7576aa81aeea434669bba5c367a2696745a02c3ae83c9e",
     "js/net.js": "2a012b1082efe1deedd10494d57089cdeafb561a35f84887917ef3395b442290",
     "js/netcode.js": "adbb68c4e756f2710c41a7609cf82ce616a7acb6bc0c59aa117e334bf58e2731",
     "js/p2p.js": "710789a9ad727ea30f8d56b57e8c8add720a4cdeb31b3f0674973980fbcacb17",
