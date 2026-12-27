@@ -1,11 +1,11 @@
 {
-  "version": "2.1.1",
-  "name": "Frostfall \u2022 Robot Workshop",
-  "cache": "towershift-2.1.1-robots",
+  "version": "2.1.7",
+  "name": "Frostfall \u2022 Emerald Emperor",
+  "cache": "towershift-2.1.7-encore",
   "platform": "web",
   "highlights": [
-    "Ember rides turbine skates. Moss carries a healing canister.",
-    "Echo hovers with twin speakers. Flint has armored siege cannons.",
-    "Same powers, unlocks and progress."
+    "The secret pilot wears a gold-trimmed emerald hood and a flowing mantle.",
+    "Every fourth wave hits twice as hard. Bass Drop recharges in two seconds.",
+    "Encore restores up to 700 HP to every living ally."
   ]
 }
