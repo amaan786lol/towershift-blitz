@@ -35,17 +35,21 @@ li>span{flex:1;font-weight:650;overflow-wrap:anywhere}
 .g{flex-wrap:wrap}.g div{display:flex;gap:6px;flex-wrap:wrap}.g button{background:#dfe8ff;padding:0 12px;font-size:14px}.g.sel{outline:3px solid var(--ink)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.tabs button{background:#fff;padding:0 16px}.tabs [aria-pressed=true]{background:var(--ink);color:#fff}
 .big{background:var(--gold);width:100%;margin-top:10px;min-height:50px}
+li>span small{display:block;font-size:14px;font-weight:500;opacity:.8}
+dialog{border:0;border-radius:18px;padding:20px;width:min(360px,calc(100vw - 32px));background:var(--gold);color:var(--ink)}dialog::backdrop{background:#0b1030b3}
+dialog label{font-weight:800;font-size:21px;display:block}dialog p{margin:2px 0 12px;font-size:14px}dialog input{width:100%;height:50px;border:0;border-radius:10px;padding:0 14px;background:#fff}dialog div{display:flex;gap:8px;margin-top:10px}dialog button{flex:1;background:#fff}dialog button[value=ok]{background:var(--ink);color:#fff}
 footer{padding:36px 0;font-size:14px}footer a{color:inherit;display:inline-block;padding:10px 0}
 @media(prefers-reduced-motion:no-preference){.up:active,.add button:active{transform:scale(.96)}}
 </style></head><body>
 <section id="vote">
 <header><div class="w"><h1>What should we add next?</h1><p>Add your idea or back someone else's. Tonight the top 3 go to a poll.</p></div><img src="crew.webp" alt="The Frost King standing with four Towershift Blitz robots" width="1080" height="600"></header>
 <main class="w">
-<form class="add" id="form"><label for="idea">I want…</label><div class="row"><input id="idea" maxlength="90" autocomplete="off" placeholder="a snow map with moving ice" required><button>Add</button></div><p class="note" id="note" role="status">Please don't put names or phone numbers. Everyone can see the ideas.</p></form>
+<form class="add" id="form"><label for="idea">I want…</label><div class="row"><input id="idea" maxlength="90" autocomplete="off" placeholder="a snow map with moving ice" required><button>Add</button></div><p class="note" id="note" role="status">No sign-in needed. Everyone can see the ideas and first names.</p></form>
 <div class="bar"><h2>Today's ideas</h2><button class="lite" id="ref">Refresh</button></div>
 <ul id="list"></ul>
-<footer>You can add 3 ideas a day and back as many as you like. A new list starts at midnight, Harare time.<br><a href="../">Play Towershift Blitz</a></footer>
+<footer>You can add 3 ideas a day and back as many as you like. A new list starts at midnight, Harare time.<br><button class="lite" id="rename" hidden></button><br><a href="../">Play Towershift Blitz</a></footer>
 </main></section>
+<dialog id="ask" aria-labelledby="askl"><form method="dialog" id="askf"><label for="nm" id="askl">What's your name?</label><p>First name or nickname only. Everyone can see it.</p><input id="nm" maxlength="20" autocomplete="given-name" required><div><button type="button" id="nope">Cancel</button><button value="ok">Done</button></div></form></dialog>
 <section id="res" hidden><main class="w">
 <h2 style="font-size:32px">Top 3 ideas</h2><p style="margin:0">Similar ideas are joined together. Check the groups, then copy the poll.</p>
 <div class="tabs"><button id="d0" aria-pressed="true">Today</button><button id="d1" aria-pressed="false">Yesterday</button><button id="ref2">Refresh</button></div>
@@ -58,6 +62,10 @@ import {group,today} from './group.js';
 const $=i=>document.getElementById(i),KEY='AIzaSyBwJvWS4qX4NJEw7HC5Rkm8qUPaN7rILoU',P='projects/tower-shifts/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+P,Q='What should we add to Towershift Blitz next?';
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let me=get('tsi.me','');if(!/^[a-z0-9]{12}$/.test(me)){me=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>'abcdefghijklmnopqrstuvwxyz012345'[b%32]).join('');put('tsi.me',me)}
+let name=get('tsi.name','');
+const clean=t=>t.replace(/\s+/g,' ').trim();
+// asks once, then remembers on this phone
+function askName(){return new Promise(ok=>{const d=$('ask'),c=()=>{d.close();ok('')};$('nm').value=name;d.oncancel=e=>{e.preventDefault();c()};$('nope').onclick=c;$('askf').onsubmit=e=>{e.preventDefault();const n=clean($('nm').value);if(!n)return;name=n;put('tsi.name',n);d.close();ok(n)};d.showModal();$('nm').focus()})}
 let docs=[],back=0,last=0,state='load',pick='',busy=false,shown=-1;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const day=()=>today()-(location.hash==='#results'?back:0);
@@ -67,12 +75,12 @@ async function load(){
     const r=await fetch(API+':runQuery?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'ideas'}],where:{fieldFilter:{field:{fieldPath:'day'},op:'EQUAL',value:{integerValue:String(d)}}},limit:600}})});
     if(!r.ok)throw r.status;
     const j=await r.json();if(d!==day())return;
-    docs=j.filter(x=>x.document).map(({document:x})=>({id:x.name.split('/').pop(),text:x.fields.text?.stringValue||'',who:x.fields.who?.stringValue||'',to:x.fields.to?.stringValue||''}));state='ok';shown=d;
+    docs=j.filter(x=>x.document).map(({document:x})=>({id:x.name.split('/').pop(),text:x.fields.text?.stringValue||'',who:x.fields.who?.stringValue||'',to:x.fields.to?.stringValue||'',name:x.fields.name?.stringValue||''}));state='ok';shown=d;
   }catch(e){if(d!==day())return;if(shown!==d)docs=[];state=e===403?'closed':'off'}
   draw();
 }
 async function save(id,text,to){
-  const r=await fetch(API+'/ideas?documentId='+id+'&key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{text:{stringValue:text},day:{integerValue:String(today())},who:{stringValue:me},to:{stringValue:to}}})});
+  const r=await fetch(API+'/ideas?documentId='+id+'&key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{text:{stringValue:text},day:{integerValue:String(today())},who:{stringValue:me},to:{stringValue:to},name:{stringValue:name}}})});
   if(!r.ok&&r.status!==409)throw r.status;return r.status;
 }
 const backers=i=>new Set([i.who,...docs.filter(x=>x.to===i.id).map(x=>x.who)]);
@@ -80,12 +88,13 @@ const WHY={load:'Loading ideas…',closed:'Ideas are not open yet. Check back so
 const empty=(t)=>{const e=el('li','msg',t);return e};
 function drawVote(){
   const L=docs.filter(d=>!d.to&&d.text).map(d=>({...d,b:backers(d)})).sort((a,b)=>b.b.size-a.b.size||(a.id<b.id?-1:1));
-  $('list').replaceChildren(...(L.length?L.map(i=>{const li=el('li'),b=el('button','up'),on=i.b.has(me);li.append(el('span','',i.text));b.textContent=(i.who===me?'Yours':on?'Backed':'Me too')+' · '+i.b.size;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'You back: ':'Back this idea: ')+i.text+', '+i.b.size+' so far');if(!on)b.onclick=()=>act(async()=>{await save(today()+'_'+me+'_v_'+i.id.replace(/_/g,'-'),'',i.id)},'Counted!');li.append(b);return li}):[empty(state==='ok'?'No ideas yet today. Yours can be the first!':WHY[state])]));
+  $('list').replaceChildren(...(L.length?L.map(i=>{const li=el('li'),b=el('button','up'),on=i.b.has(me);const s=el('span','',i.text);if(i.name)s.append(el('small','','by '+i.name));li.append(s);b.textContent=(i.who===me?'Yours':on?'Backed':'Me too')+' · '+i.b.size;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'You back: ':'Back this idea: ')+i.text+', '+i.b.size+' so far');if(!on)b.onclick=()=>act(async()=>{await save(today()+'_'+me+'_v_'+i.id.replace(/_/g,'-'),'',i.id)},'Counted!');li.append(b);return li}):[empty(state==='ok'?'No ideas yet today. Yours can be the first!':WHY[state])]));
 }
+const named=g=>[...new Map(docs.filter(d=>g.by.has(d.who)&&d.name).map(d=>[d.who,d.name])).values()].join(', ');
 function drawRes(){
   const k='tsi.g'+day(),fix=get(k,{join:{},hide:[]});
   const G=group(docs,fix.join).filter(g=>!fix.hide.includes(g.id)),top=G.slice(0,3),ppl=n=>n+(n===1?' person':' people');
-  $('top').replaceChildren(...(top.length?top.map((g,n)=>{const li=el('li'),s=el('span'),b=el('button','','Copy');li.append(el('b','',n+1));s.append(el('strong','',g.text),el('small','',ppl(g.n)));b.setAttribute('aria-label','Copy '+g.text);b.onclick=()=>copy(g.text,'Copied option '+(n+1)+'.');li.append(s,b);return li}):[empty(state==='ok'?'No ideas for this day yet.':WHY[state])]));
+  $('top').replaceChildren(...(top.length?top.map((g,n)=>{const li=el('li'),s=el('span'),b=el('button','','Copy');li.append(el('b','',n+1));s.append(el('strong','',g.text),el('small','',ppl(g.n)+(named(g)?': '+named(g):'')));b.setAttribute('aria-label','Copy '+g.text);b.onclick=()=>copy(g.text,'Copied option '+(n+1)+'.');li.append(s,b);return li}):[empty(state==='ok'?'No ideas for this day yet.':WHY[state])]));
   $('copyq').hidden=$('copyall').hidden=!top.length;$('copyq').onclick=()=>copy(Q,'Copied the question.');
   $('copyall').onclick=()=>copy(Q+'\n'+top.map((g,n)=>`${n+1}. ${g.text}`).join('\n'),'Copied. Paste it into WhatsApp.');
   $('groups').replaceChildren(...G.map(g=>{const li=el('li','g'+(pick===g.id?' sel':'')),s=el('span','',g.text),d=el('div'),j=el('button','',pick===g.id?'Cancel':pick?'Join here':'Join'),h=el('button','','Hide');
@@ -94,12 +103,13 @@ function drawRes(){
     h.onclick=()=>{fix.hide.push(g.id);pick='';put(k,fix);drawRes()};d.append(j,h);li.append(s,d);return li}));
   $('undo').onclick=()=>{put(k,{join:{},hide:[]});pick='';drawRes()};
 }
-function draw(){const r=location.hash==='#results';$('vote').hidden=r;$('res').hidden=!r;$('d0').setAttribute('aria-pressed',!back);$('d1').setAttribute('aria-pressed',!!back);r?drawRes():drawVote()}
+function draw(){$('rename').hidden=!name;$('rename').textContent='You are '+name+'. Change name';const r=location.hash==='#results';$('vote').hidden=r;$('res').hidden=!r;$('d0').setAttribute('aria-pressed',!back);$('d1').setAttribute('aria-pressed',!!back);r?drawRes():drawVote()}
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);$('note2').textContent=ok}catch{$('note2').textContent='Copy this: '+t}}
-async function act(f,ok){if(busy)return;busy=true;$('note').textContent='Saving…';try{await f();await load();$('note').textContent=ok}catch(e){$('note').textContent=e==='limit'?'That was your 3 ideas for today. You can still back other ideas.':e==='same'?'Someone already added that, so tap Me too on it.':e===403?'That could not be saved. Ideas may not be open yet.':"That didn't save. Check your internet and try again."}busy=false}
+async function act(f,ok){if(busy)return;busy=true;if(!name&&!await askName()){busy=false;$('note').textContent='Not saved. Add your name to send it.';return}$('note').textContent='Saving…';try{await f();await load();$('note').textContent=ok}catch(e){$('note').textContent=e==='limit'?'That was your 3 ideas for today. You can still back other ideas.':e==='same'?'Someone already added that, so tap Me too on it.':e===403?'That could not be saved. Ideas may not be open yet.':"That didn't save. Check your internet and try again."}busy=false}
 $('form').onsubmit=e=>{e.preventDefault();const t=$('idea').value.replace(/\s+/g,' ').trim();if(!t)return;
   act(async()=>{await load();if(state==='closed')throw 403;if(docs.some(d=>!d.to&&d.text.toLowerCase()===t.toLowerCase()))throw 'same';
     for(let n=1;n<4;n++){const id=today()+'_'+me+'_'+n;if(docs.some(d=>d.id===id))continue;if(await save(id,t,'')!==409){$('idea').value='';return}}throw 'limit'},'Added! Share the page so others can back it.')};
+$('rename').onclick=async()=>{await askName();draw()};
 $('ref').onclick=$('ref2').onclick=load;
 $('d0').onclick=()=>{back=0;pick='';go()};$('d1').onclick=()=>{back=1;pick='';go()};
 function go(){if(shown!==day()){docs=[];state='load'}draw();load()}
