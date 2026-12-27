@@ -1,4 +1,5 @@
 // Fort Rally rules: drive, collect crystals, grow your fort, ram and shoot rivals. No graphics in here.
+import {reserved} from './foundry.js';
 import {ARENAS,gatePos,clamp,hyp,lerp,angDiff,rng,TAU} from './maps.js';
 export const HULL={duck:{spd:1.22,hp:1,turn:1.3,r:1.4,m:.9,grab:.62},cart:{spd:1.07,hp:1.08,turn:1.12,r:1.75,m:1,grab:.22},siege:{spd:.9,hp:1.28,turn:1.08,r:1.85,m:1.32,grab:.34}};
 export const PART={keep:{max:6,wt:1.1},wall:{max:3,wt:.9},cannon:{max:4,wt:.7},boost:{max:3,wt:-.35},plow:{max:3,wt:.45},magnet:{max:3,wt:.1},drone:{max:2,wt:.1},medic:{max:2,wt:.3}};
@@ -8,7 +9,7 @@ export class Rally{
   constructor(o){this.kind='rally';this.map=o.map;this.a=ARENAS[o.map];this.seed=o.seed||(Math.random()*1e9|0);this.R=rng(this.seed);this.len=o.time||150;this.left=this.len;this.t=-3.4;this.phase='ready';this.skill=o.skill??.55;this.E=[];this.en=0;this.uid=1;this.C=[];this.S=[];this.rush=24;this.g=this.a.gates.map(g=>gatePos(g,0,{}));this.mut=o.mut||{};
     this.F=o.players.map((p,i)=>this.mk(p,i,o.players.length));for(let i=0;i<13;i++)this.cluster();this.rank()}
   ev(...a){this.E.push([++this.en,...a]);if(this.E.length>220)this.E.splice(0,60)}
-  mk(p,i,n){const a=i/n*TAU+.39,W=this.a.w-9,D=this.a.d-8,H=HULL[p.hull];const f={id:i,name:p.name,hero:p.hero,skin:p.skin||0,hull:p.hull,c:p.c??i,peer:p.peer||null,bot:!p.peer,team:0,in:{mx:0,mz:0,bo:0,pick:-1,call:0},x:Math.sin(a)*W,z:Math.cos(a)*D,y:0,vy:0,h:a+Math.PI,vx:0,vz:0,hp:1,max:1,cr:0,parts:{},xp:0,need:6,lv:0,due:0,offer:null,oT:0,boost:60,bo:0,inv:0,st:'alive',rt:0,gc:0,dr:0,hT:0,wr:0,kd:0,rams:0,best:0,place:i+1,steer:0,stun:0,callT:0,callK:0,lastBy:-1,lastT:-9,seq:0};this.fit(f);f.hp=f.max;return f}
+  mk(p,i,n){const a=i/n*TAU+.39,W=this.a.w-9,D=this.a.d-8,H=HULL[p.hull];const f={id:i,name:p.name,hero:!p.peer&&reserved(p.hero)?'rook':p.hero,skin:p.skin||0,hull:p.hull,c:p.c??i,peer:p.peer||null,bot:!p.peer,team:0,in:{mx:0,mz:0,bo:0,pick:-1,call:0},x:Math.sin(a)*W,z:Math.cos(a)*D,y:0,vy:0,h:a+Math.PI,vx:0,vz:0,hp:1,max:1,cr:0,parts:{},xp:0,need:6,lv:0,due:0,offer:null,oT:0,boost:60,bo:0,inv:0,st:'alive',rt:0,gc:0,dr:0,hT:0,wr:0,kd:0,rams:0,best:0,place:i+1,steer:0,stun:0,callT:0,callK:0,lastBy:-1,lastT:-9,seq:0};this.fit(f);f.hp=f.max;return f}
   fit(f){const H=HULL[f.hull],p=f.parts;let w=0;for(const k of PIDS)w+=(p[k]||0)*PART[k].wt;f.w=Math.max(-.6,w);f.mass=H.m*(1+Math.max(0,w)*.13);const q=f.hp/f.max;f.max=Math.round(780*H.hp+(p.wall||0)*300+(p.keep||0)*40);f.hp=Math.max(1,q*f.max);f.top=15.4*H.spd*(1-Math.max(-.4,w)*.03)+(p.boost||0)*.75;f.r=H.r*(1+Math.min(.22,(p.wall||0)*.03+(p.keep||0)*.02))}
   size(f){let n=0;for(const k in f.parts)n+=f.parts[k];return n}
   clear(x,z,r){const a=this.a;if(this.edge(x,z)>-r)return false;for(const p of a.posts)if(hyp(x-p.x,z-p.z)<p.r+r)return false;for(const w of a.walls)if(this.box(w,x,z,w.w,w.d).d<r)return false;return true}

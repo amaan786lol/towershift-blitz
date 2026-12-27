@@ -2,6 +2,7 @@
 import {clamp,hyp,lerp,angDiff,platPos,gatePos,ground} from './maps.js';
 import {KIT} from './blitz.js';
 import {PART,HULL} from './rally.js';
+import {reserved} from './foundry.js';
 export const HID=['rook','zip','patch','nova','duck','ali','rift','frost','ember','moss','echo','flint'],HUL=['duck','cart','siege'],PID=Object.keys(PART);
 const SK=['bolt','wrench','orb','bub','wave','twr','tur','rain','spark'],SR=[.32,.62,.58,.5,.8,.45,.34,1.9,1.1],SP=[31,19,17.5,14.5,19,22,27,0,0],MINE={bolt:1,wrench:1,orb:1,bub:1,wave:1},WK=['wall','turret','well'],PH=['ready','play','sudden','over'],WHY=['','time','sudden','kos','home','draw'];
 const EV=['go','final','ten','sudden','end','bron','brwarn','broff','spawn','call','ack','pad','land','gem','chest','ko','atk','guard','dash','wall','shield','tub','bass','gslam','slam','ult','heal','pop','hit','break','alarm','stand','open','cap','neu','contest','twr','tfire','splat','fizz','double','rush','drone','offer','part','jump','bonk','gate','scat','ram','block','wreck','fire','get'],EI=Object.fromEntries(EV.map((k,i)=>[k,i]));
@@ -20,7 +21,7 @@ export class HostSide{
     if(S.kind==='rally'){I.bo=b2(i[12]);if(i[13]!==q.pi){q.pi=i[13];I.pick=N(i[14],0,2)|0}}else{I.fire=b2(i[3]);if(!I.ab&&!I.ul){I.ax=N(i[4],-100,100)/100;I.az=N(i[5],-100,100)/100}const one=(n,a,k)=>{if(i[n]!==q[k]){q[k]=i[n];I[k]=1;const h=+i[a];if(h>-900&&h<900){if(k==='ab'&&p.hero==='zip')I.dh=h/100;else{I.ax=Math.sin(h/100);I.az=Math.cos(h/100)}}else I.ax=I.az=0}};one(6,7,'ab');one(8,9,'ul')}
     if(i[10]!==q.ca){q.ca=i[10];I.call=clamp(N(i[11],1,4)|0,1,4)}}
   // nobody heard from for a while: stop them, then let a bot play until they are back
-  away(mine,gone){const S=this.S;this.L.forEach((p,k)=>{if(!p.peer||k===mine)return;const q=this.r[k],d=S.t-(q?q.at:Math.max(0,this.t0??=S.t)+2);if(gone?.(k)||d>5)p.bot=true;else if(d>1&&!p.bot){p.in.mx=p.in.mz=p.in.fire=0;p.in.bo=0}})}
+  away(mine,gone){const S=this.S;this.L.forEach((p,k)=>{if(!p.peer||k===mine)return;const q=this.r[k],d=S.t-(q?q.at:Math.max(0,this.t0??=S.t)+2);if(gone?.(k)||d>5){p.bot=!reserved(p.hero);if(!p.bot)p.in={mx:0,mz:0,fire:0,ab:0,ul:0,ax:0,az:0,bo:0,pick:-1,call:0}}else if(d>1&&!p.bot){p.in.mx=p.in.mz=p.in.fire=0;p.in.bo=0}})}
   forget(seat){delete this.r[seat]}
   // one snapshot, kept under `max` bytes of JSON
   snap(max=3000){const S=this.S,R=S.kind==='rally',o={T:r(S.t*1000),h:PH.indexOf(S.phase),l:r(S.left*10)},ak=[];for(const s in this.r)if(this.L[s].peer)ak.push([+s,this.r[s].s,r((S.t-this.r[s].at)*1000)]);if(ak.length)o.a=ak;

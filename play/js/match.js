@@ -1,3 +1,4 @@
+import * as F from './foundry.js';
 // One running match: rules and bots (or the network), picture, sound, announcements and the final score.
 import {Blitz,STEP,KIT,MUTES} from './blitz.js';
 import {Brains,BOT_NAMES} from './bots.js';
@@ -12,10 +13,10 @@ import {played} from './tour.js';
 import {mission,record} from './realms.js';
 
 export const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const POOL=()=>['rook','zip','patch','nova','rift','ember','moss','echo','flint',...['duck','ali','frost'].filter(h=>SV.P.own.includes(h))];
+const POOL=()=>['rook','zip','patch','nova','rift','ember','moss','echo','flint',...['duck'].filter(h=>SV.P.own.includes(h))];
 const bskin=h=>Math.random()<.35?1+(Math.random()*3|0):0;
-export const botLook=(h,name)=>({hero:h,name,mod:Math.random()*3|0,skin:bskin(h)});
-export function blitzTeams(me,first){const n=shuffle(BOT_NAMES.filter(x=>x!==me.name)),L=POOL(),mates=first?['zip','patch','nova','rook'].filter(h=>h!==me.hero).slice(0,3):shuffle(L.filter(h=>h!==me.hero)).slice(0,3),foes=first?['rook','zip','patch','nova']:shuffle(L).slice(0,4);return[{team:1,peer:'me',...me},...mates.map((h,i)=>({team:1,...botLook(h,n[i])})),...foes.map((h,i)=>({team:2,...botLook(h,n[i+3])}))]}
+export const botLook=(h,name)=>({hero:F.reserved(h)?'rook':h,name,mod:Math.random()*3|0,skin:bskin(h)});
+export function blitzTeams(me,first,league=false){const n=shuffle(BOT_NAMES.filter(x=>x!==me.name)),L=league?[...POOL(),...F.ids]:POOL(),mates=first?['zip','patch','nova','rook'].filter(h=>h!==me.hero).slice(0,3):shuffle(L.filter(h=>h!==me.hero)).slice(0,3),foes=first?['rook','zip','patch','nova']:shuffle(L).slice(0,4);return[{team:1,peer:'me',...me},...mates.map((h,i)=>({team:1,...botLook(h,n[i])})),...foes.map((h,i)=>({team:2,...botLook(h,n[i+3])}))]}
 export function rallyField(me){const n=shuffle(BOT_NAMES.filter(x=>x!==me.name)),L=shuffle([...POOL(),...POOL()]),hu=['duck','cart','siege'],col=shuffle([0,1,2,3,4,5,6,7].filter(c=>c!==me.c));return[{peer:'me',...me},...Array.from({length:7},(_,i)=>({...botLook(L[i],n[i]),hull:hu[Math.random()*3|0],c:col[i]}))]}
 export const mapInfo=(k,id)=>k==='rally'?ARENAS[id]:MAPS[id];
 const pscore=p=>Math.round(p.k*60+p.as*25+p.cap*120+p.def*60+p.heal*.06+p.dmg*.03);
@@ -89,7 +90,7 @@ export class Match{
     const pc=Math.min(100,Math.max(0,value/target*100));const v=q.kind==='guardian'?Math.ceil(value)+' HP':Math.min(q.target,Math.floor(value))+'/'+q.target+(q.kind==='heat'?' sec':'');
     e.innerHTML='<div class="realm-status-top"><b>'+label+'</b><span>'+v+'</span></div><div class="realm-meter"><i style="width:'+pc+'%"></i></div><small>'+ (chill>58?'❄ Chilled · seek a friendly furnace':'Warmth '+(100-chill)+'%')+'</small>';
   }
-  hints(){const S=this.S,H=this.app.hud,t=this.app.input.touch,s=this.stat,me=this.L[this.me],seen=SV.P.seen;if(this.over||S.phase==='over'){H.hint('');return}
+  hints(){if(this.cfg.tag==='trial')return;const S=this.S,H=this.app.hud,t=this.app.input.touch,s=this.stat,me=this.L[this.me],seen=SV.P.seen;if(this.over||S.phase==='over'){H.hint('');return}
     const T=this.kind==='rally'?[['drive','DRIVE',t?'Drag on the left. Point where you want to go.':'WASD or arrow keys. Point where you want to go.',s.move>14],['cry','GRAB CRYSTALS','Purple crystals score points and build your fort.',s.cry>=6],['part','PICK A PART',t?'Tap one of the three cards.':'Press 1, 2 or 3, or click a card.',s.parts>0],['boost','BOOST AND RAM',t?'Hold BOOST and hit a rival nose first. They drop crystals.':'Hold Space and hit a rival nose first. They drop crystals.',s.ram>0]]
       :[['move','MOVE',t?'Drag anywhere on the left side.':'WASD or arrow keys.',s.move>6],['ring','TAKE A TOWER','Stand inside a gold ring until it fills up.',me.cap>0],['atk','ATTACK',t?'Hold the big button. It aims for you.':'Hold the left mouse button. Aim with the mouse.',me.hits>2],...(S.mut.noab?[]:[['ab',KIT[me.hero].ab.toUpperCase(),(t?'Tap the small button. ':'Press Space. ')+KIT[me.hero].abInfo,s.ab>0]]),['call','CALL YOUR TEAM',t?'Tap GO! and your bots will follow the order.':'Press 3 for GO! Your bots will follow the order.',s.call>0]];
     if(!this.net&&this.kind==='blitz'&&me.ult>=100&&!seen.ult&&!S.mut.noab){H.hint('ult','ULTIMATE READY',(t?'Tap the gold button. ':'Press Q. ')+KIT[me.hero].ultInfo,1);if(s.ul){seen.ult=1;SV.save()}return}
@@ -104,7 +105,12 @@ export class Match{
   // works out rewards and saves them; returns what the results screen shows
   settle(){const S=this.S,P=SV.P,me=this.L[this.me],R=this.kind==='rally',tag=this.cfg.tag,st=P.stats,out={kind:this.kind,un:[],q:[]};let sc,xp,coins,good;
     if(R){const p=this.pl;good=p<=3;sc=Math.round(me.cr);xp=[95,82,72,58,50,44,40,36][p-1]+Math.min(40,me.kd*8+me.rams);coins=[45,36,30,20,18,16,14,12][p-1];out.title=p===1?'WINNER':ord(p)+' PLACE';out.sub=`${sc} crystals`;out.cls=p===1?'':p<=3?'b':'w';out.pod=S.order.slice(0,3).map(f=>({n:f.name,c:f.c,v:f.cr|0,me:f===me}));out.rows=S.order.map((f,i)=>({n:f.name,a:f.kd,b:f.rams,s:f.cr|0,me:f===me,p:i+1}))}
-    else{good=this.won;const L=[...S.P].sort((a,b)=>pscore(b)-pscore(a));sc=pscore(me);const mvp=L[0]===me;xp=(this.won?70:this.draw?45:32)+Math.min(75,Math.round(sc*.05));coins=(this.won?40:this.draw?25:18)+(mvp?15:0);if(mvp)st.mvp++;out.mvp=mvp;out.title=this.draw?'DRAW':this.won?'VICTORY':'DEFEAT';out.cls=this.draw?'w':this.won?'':'r';out.sub=this.why;out.rows=L.map(p=>({n:p.name,h:p.hero,a:p.k,b:p.cap+p.def,s:pscore(p),t:p.team===this.team?1:2,me:p===me,top:p===L[0]}))}
+    else{good=this.won;const L=[...S.P].sort((a,b)=>pscore(b)-pscore(a));sc=pscore(me);const mvp=L[0]===me;xp=(this.won?70:this.draw?45:32)+Math.min(75,Math.round(sc*.05));coins=(this.won?40:this.draw?25:18)+(mvp?15:0);if(mvp&&tag!=='trial')st.mvp++;out.mvp=mvp;out.title=this.draw?'DRAW':this.won?'VICTORY':'DEFEAT';out.cls=this.draw?'w':this.won?'':'r';out.sub=this.why;out.rows=L.map(p=>({n:p.name,h:p.hero,a:p.k,b:p.cap+p.def,s:pscore(p),t:p.team===this.team?1:2,me:p===me,top:p===L[0]}))}
+    if(tag==='trial')return {...out,xp:0,coins:0,good,trial:true,sub:'Practice only · no rewards'};
+    if(tag==='ranked'&&me.hero==='ali'){
+      SV.recordAli(me,good);
+      out.un.push({ic:'crown',t:'Ali Pass · '+P.aliPass.wins+' wins · '+P.aliPass.heal+' HP restored'})
+    }
     // streak and trophies only count in normal solo matches
     st.play++;if(!R&&this.won||R&&this.pl===1)st.win++;if(R&&good)st.pod++;if(tag==='quick'){if(good&&(!R||this.pl===1||this.pl<=3))P.streak++;else if(!this.draw)P.streak=0;const lg=SV.league(P.tr),fl=SV.LEAGUES[lg][0],loss=[0,6,10,14,18,20][lg];let d=R?[34,26,18,8,0,-loss*.4,-loss*.7,-loss][this.pl-1]:this.draw?6:this.won?30+Math.min(10,Math.max(0,P.streak-1)*2):-loss;d=Math.round(d);const b=P.tr;P.tr=Math.max(fl,P.tr+d);out.tr=P.tr-b;P.best=Math.max(P.best,P.tr);if(SV.league(P.tr)>lg){out.un.push({ic:'trophy',t:SV.LEAGUES[SV.league(P.tr)][1]+' league reached',c:50});coins+=50}if(P.streak>1&&good)out.streak=P.streak}
     if(tag==='tour')out.tour=played(good);
@@ -116,6 +122,11 @@ export class Match{
       out.realm=record(P,this.cfg.realm,{player:me,state:S,won:!!this.won,chest:!!this.chest});
       if(out.realm){const r=out.realm;xp+=r.xp;coins+=r.coins;out.un.unshift({ic:r.pass?'check':'quest',t:r.pass?(r.first?'Quest completed: '+r.title:'Quest replayed: '+r.title):'Objective incomplete: '+r.title,c:r.coins||0});if(r.hero)out.un.unshift({ic:'crown',t:'Frost King unlocked!'});}
     }
+    if(tag==='ranked'&&F.units[me.hero]){
+      const info=F.advance(P,me,!!good,!!this.draw);
+      if(info)out.un.unshift({ic:'crown',t:F.units[info.id].name+' Pass · '+(info.ready?info.ready+' ready to claim':P.foundry[info.id].wins+' ranked wins')})
+    }
+    out.season=SV.finishSeason(tag,this.cfg.entry,!!good,!!this.draw,R?0:me.cap);
     out.xp=xp;out.coins=coins;const lv0=P.lv;for(const u of SV.reward(xp,coins,me.hero)){if(u.k==='level')out.un.push({ic:'star',t:'Level '+u.lv,c:60});else if(u.k==='unlock'){const n=MAPS[u.u]?'New map: '+MAPS[u.u].name:u.u==='siege'?'New fort: Siege Tank':'New hero: Captain Quack';out.un.push({ic:MAPS[u.u]?'map':u.u==='siege'?'fort':'team',t:n})}else if(u.k==='hero')out.un.push({ic:'team',t:`${HEROES[u.h].name} is level ${u.lv}`+(u.lv===2||u.lv===4?`. New mod: ${KIT[u.h].mods[u.lv===2?0:1][0]}`:'')});else if(u.k==='skin')out.un.push({ic:'crown',t:`Golden ${HEROES[u.h].name} unlocked`})}
     out.good=good;out.lv=P.lv;out.up=P.lv>lv0;SV.save();return out}
   dispose(){if(this.realmHud)this.realmHud.hidden=true;this.app.hud.hide();this.app.input.on=false;this.app.input.reset();this.net?.ended?.();this.V.dispose();this.app.stage.begin();this.app.stage.labels(false)}

@@ -1,11 +1,11 @@
 {
-  "version": "2.1.8",
-  "name": "Frostfall • Compact menus",
-  "cache": "towershift-2.1.8-compact",
+  "version": "2.5.0",
+  "name": "Frostfall • Season 01",
+  "cache": "towershift-2.5.0-season",
   "platform": "web",
   "highlights": [
-    "Open Modes in the lobby to switch games. The quest icon shows your rewards.",
-    "Choose a hero, then expand abilities, upgrades or skins as needed.",
-    "The layout adapts to portrait and landscape. Your progress stays on this device."
+    "32 heroes rebuilt with new armour, gear and lighting. Havoc keeps his classic look.",
+    "20 new heroes, the Coin Shop, Ranked, a free Battle Pass and Royal Trials.",
+    "Your saves, coins and heroes carry over."
   ]
 }

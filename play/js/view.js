@@ -1,3 +1,4 @@
+import * as F from './foundry.js';
 // Draws a running match. It only reads the match state, so it works the same for local and online games.
 import {THREE,Kit,clay,PAL,BOLT,hex,setV,TEAM,models} from './engine.js';
 import {HeroView,TowerView,FortView,HEROES,TOWERS} from './models.js';
@@ -17,12 +18,17 @@ export const SKINS={
   duck:[null,{n:'Bubblegum',c:'#ff8fc4'},{n:'Frost',c:'#bfe6ff'},{n:'Pirate',c:'#5a4a66'},{n:'Golden',c:'#ffd021',gold:1}],
   ali:[null,{n:'Night Mode',c:'#39415e'},{n:'Lime',c:'#b8e05a'},{n:'Sunset',c:'#ff8a5c'},{n:'Golden',c:'#e8b52c',gold:1}]};
 for(const h of ['rift','frost','ember','moss','echo','flint'])SKINS[h]=[null,{n:'Midnight',c:'#364472',glow:'#b7e5ff'},{n:'Ember',c:'#d65c42',glow:'#ffe8a0'},{n:'Jade',c:'#31a68b',glow:'#bcffdc'},{n:'Golden',c:'#e8a91c',glow:'#fff3b8',gold:1}];
+SKINS.ali.push({n:'Solar Emperor',solar:true,c:'#592699',glow:'#ffbb42'});
+SKINS.lava=[null,{n:'Cinder',c:'#5b3549'},{n:'Sulfur',c:'#fff263'},{n:'Plasma',c:'#894ee2',glow:'#ff79dd'},{n:'Golden',c:'#ffc13b',gold:1}];
+import {seasonSkins} from './save.js';
+for(const [hero,skin] of Object.entries(seasonSkins))SKINS[hero].push(skin);
+for(const u of Object.values(F.units))SKINS[u.id]=u.skins;
 export const skinOf=(h,i)=>SKINS[h]?.[i]||null;
 const BLUE='#4d9bff',REDC='#ff4d58';
 // flat rings and discs are made fresh for every match, so free them afterwards
 const dropDiscs=g=>g.traverse(o=>{if(/^(Circle|Plane|Sphere|Ring)Geometry$/.test(o.geometry?.type))o.geometry.dispose()});
 // a head-and-shoulders picture of a hero as an image address
-export function portrait(stage,h,skin){const N=176,r=stage.r,t=new THREE.WebGLRenderTarget(N,N,{samples:4}),s=new THREE.Scene(),v=new HeroView(h,{skin}),c=new THREE.PerspectiveCamera(24,1,.1,30),H=HEROES[h].h||2,L=new THREE.DirectionalLight(0xffffff,1);L.position.set(2,5,4);s.add(v.g,L,L.target);v.g.rotation.y=.32;v.pose(.016,{speed:0,h:0});c.position.set(0,H*.74+.25,H*2.55);c.lookAt(0,H*.7,0);
+export function portrait(stage,h,skin){const N=176,r=stage.r,t=new THREE.WebGLRenderTarget(N,N,{samples:4}),s=new THREE.Scene(),v=new HeroView(h,{skin}),c=new THREE.PerspectiveCamera(24,1,.1,30),H=HEROES[h].h||2,L=new THREE.DirectionalLight(0xffffff,1);L.position.set(2,5,4);s.add(v.g,L,L.target);v.g.rotation.y=.32;v.pose(.016,{speed:0,h:0});c.position.set(0,H*.74+.25,H*2.55);c.lookAt(0,H*.7,0);if(F.units[h]||h==='lava'||h==='ali'){c.position.set(0,H*.64,H*2.61);c.lookAt(0,H*.49,0)}
   const px=new Uint8Array(N*N*4);r.setRenderTarget(t);r.setClearColor(0,0);r.clear();r.render(s,c);r.readRenderTargetPixels(t,0,0,N,N,px);r.setRenderTarget(null);const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),d=x.createImageData(N,N);for(let y=0;y<N;y++)d.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(d,0,0);t.dispose();v.dispose();return cv.toDataURL('image/png')}
 
 function wallGeo(){const k=new Kit(),st={c:'#2b4fb8',k:1,gl:.5};for(const [x,h] of[[-1.65,1.75],[0,2.35],[1.65,1.75]]){k.at(x,h/2,0,q=>{q.box(1.62,h,.8,.1,{c:PAL.navy,gl:.45});q.at(0,.06,0,p=>p.box(1.2,h-.55,.92,.08,{...st}));q.at(0,h/2-.02,0,p=>p.box(1.7,.2,.94,.06,{c:'#7ff3ff',g:.85,seg:1}));for(const s of[-1,1])q.at(0,.1,s*.48,{ry:s>0?0:Math.PI},p=>p.at(0,0,0,{s:[.3,.3,1]},z=>z.slab(BOLT,.05,{c:'#ffc53a',g:.5},.02)))})}k.at(0,.14,0,q=>q.box(5.05,.28,1.05,.08,{c:PAL.joint,seg:1}));return k.build()}

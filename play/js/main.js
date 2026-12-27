@@ -1,8 +1,9 @@
+import * as F from './foundry.js';
 // Starts the game and moves between the menus and matches.
 import {loadModels} from './engine.js';
 import {Stage} from './stage.js';
 import {HERO_IDS} from './models.js';
-import {portrait,skinOf} from './view.js';
+import {portrait,skinOf,SKINS} from './view.js';
 import {PIC,ico} from './icons.js';
 import {Lobby} from './lobby.js';
 import {Input} from './input.js';
@@ -27,7 +28,8 @@ class App{
     this.input=new Input($('#hud'));this.hud=new Hud(this.input);this.input.onPause=()=>this.pause();document.body.classList.toggle('touch',this.input.touch);
     try{await Promise.all([loadModels('models.json',f=>say(10+f*80)),Promise.race([document.fonts?.load('900 20px Archivo'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{})])}catch(e){console.error(e);say(100,'The models did not load. Check your connection and refresh the page.');return}
     say(100);this.apply();this.wire();const link=SV.linkCloud();link.then(b=>{if(b){this.apply();if(!this.match&&this.lobby&&SC[this.scr])this.redraw()}});await Promise.race([link,new Promise(r=>setTimeout(r,1500))]);
-    for(const h of HERO_IDS)for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(hot&&!hot.room?'hub':'title',this.invite);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
+    for(const h of HERO_IDS.filter(h=>!F.units[h]||SV.P.own.includes(h)))for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));PIC.ali5=portrait(this.stage,'ali',skinOf('ali',5));for(const hero of Object.keys(SV.seasonSkins))PIC[hero+5]=portrait(this.stage,hero,skinOf(hero,5));
+    this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(window.privateBuild?'testArena':hot&&!hot.room?'hub':'title',this.invite);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
   apply(){const s=SV.P.set;this.stage.setQ(s.q);this.stage.motion=!!s.shake&&!matchMedia('(prefers-reduced-motion:reduce)').matches;AU.volume(s.sfx,s.mus);document.body.classList.toggle('lefty',!!s.left)}
   loop(t){requestAnimationFrame(q=>this.loop(q));const dt=cl((t-this.t)/1000,0,.06);this.t=t;if(!dt)return;this.stage.resize();if(this.match)this.match.frame(dt);else if(this.lobby){this.lobby.update(dt);this.stage.render(dt)}this.tickers?.forEach(f=>f(dt))}
   /* ---------- screens ---------- */
@@ -36,7 +38,14 @@ class App{
     this.ui.innerHTML=h;
     if(fold){const opened=this.ui.querySelector('details[data-fold="'+fold+'"]');if(opened)opened.open=true}
     this.invite_();if(still){this.ui.firstElementChild?.style.setProperty('animation','none');const p=this.ui.querySelector('.panel');if(p)p.scrollTop=sc;if(k)for(const b of this.ui.querySelectorAll('[data-a]'))if(b.dataset.a===k[0]&&b.dataset.v===k[1]){b.focus({preventScroll:true});break}}}
-  go(s,v){const still=this.scr===s;this.scr=s;this.arg=v;this.top=null;this.html(SC[s](v),still);this.scene();if(!this.match)AU.music('menu')}
+  go(s,v){if(window.privateBuild&&!SV.badge)s="title";
+    if(s==='market'||s==='heroes'){
+      const [id,i]=(v||'').split('/');
+      const preview=(h,n)=>{if(F.units[h])PIC[h+n]??=portrait(this.stage,h,skinOf(h,n))};
+      if(s==='market'&&F.units[id])preview(id,+i||0);
+      else for(const h of F.ids)preview(h,SV.P.heroes[h].skin)
+    }
+    const still=this.scr===s;this.scr=s;this.arg=v;this.top=null;this.html(SC[s](v),still);this.scene();if(!this.match)AU.music('menu')}
   redraw(){this.html(this.top?SC[this.top](null,!!this.match):SC[this.scr]?SC[this.scr](this.arg):'',true);this.scene()}
   dialog(s,v){this.top=s;const d=document.createElement('div');d.innerHTML=SC[s](v,!!this.match);this.ui.querySelector('.dlg')?.remove();this.ui.append(d.firstElementChild)}
   close(){this.top=null;this.ui.querySelector('.dlg')?.remove();if(this.match?.paused)this.dialog('pause')}
@@ -60,28 +69,87 @@ class App{
   pause(){const m=this.match;if(!m||m.over||this.top)return;if(!m.net)m.paused=true;this.input.on=!!m.net;this.dialog('pause',m.net?1:0);return true}
   // a phone's Back button: one step back, or false when there is nothing left to step back from
   back(){if(this.top){const p=this.top==='pause';this.act[p?'resume':'close'].call(this);return true}if(this.match)return this.match.over?false:!!this.pause();if(this.scr==='results'){this.act.home.call(this);return true}const b=this.ui.querySelector('.bar button[aria-label=Back]');b?.click();return!!b}
-  finished(m){this.res=m.settle();m.net?.over();this.res.online=!!m.net;this.input.on=false;this.hud.hide();this.scr='results';this.top=null;this.html(SC.results(this.res));AU.music('menu');if(this.res.up)AU.sfx('level')}
+  finished(m){if(m.cfg.tag==='ranked'&&F.units[m.L[m.me].hero]&&F.openSeason)SV.P.foundry[m.L[m.me].hero].streak=this.savedRun||0;
+    this.res=m.settle();m.net?.over();this.res.online=!!m.net;this.input.on=false;this.hud.hide();this.scr='results';this.top=null;this.html(SC.results(this.res));AU.music('menu');if(this.res.up)AU.sfx('level')}
   /* ---------- taps ---------- */
   wire(){const wake=()=>AU.start();for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,wake,{capture:true});// iPhones allow sound only once the finger lifts
     
     this.ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=this.act[b.dataset.a];if(f)f.call(this,b.dataset.v,b)});
     this.ui.addEventListener('input',e=>{const r=e.target.dataset.r;if(r){SV.P.set[r]=+e.target.value;AU.volume(SV.P.set.sfx,SV.P.set.mus);if(r==='sfx')AU.sfx('ui');SV.save()}else if(e.target.id==='rc'){const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);if(v!==e.target.value)e.target.value=v}else if(e.target.id==='nm'){const v=e.target.value.replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,12);if(v!==e.target.value)e.target.value=v;if(v.trim()){SV.P.name=v.trim();SV.save()}}});
-    $('#b-pause').addEventListener('click',()=>this.pause());addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rc')this.act.joincode.call(this);if(e.key==='Escape'&&this.top||e.key.toLowerCase()==='p'&&this.top==='pause'){this.top==='pause'?this.act.resume.call(this):this.act.close.call(this)}});
+    $('#b-pause').addEventListener('click',()=>this.pause());addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='giftCode'&&!e.repeat){e.preventDefault();this.act.gift.call(this)}if(e.key==='Enter'&&e.target.id==='rc')this.act.joincode.call(this);if(e.key==='Escape'&&this.top||e.key.toLowerCase()==='p'&&this.top==='pause'){this.top==='pause'?this.act.resume.call(this):this.act.close.call(this)}});
     document.addEventListener('visibilitychange',()=>{const h=document.hidden;AU.pause(h);if(h&&this.match&&!this.match.net&&this.match.S.phase!=='over')this.pause();this.t=performance.now()});
     // tap the hero to say hi, drag to spin
     let d=null;const gl=$('#gl');gl.addEventListener('pointerdown',e=>{if(!this.match&&this.lobby){d={x:e.clientX,m:0};try{gl.setPointerCapture(e.pointerId)}catch{}}});gl.addEventListener('pointermove',e=>{if(d&&this.lobby){const x=e.clientX-d.x;d.x=e.clientX;d.m+=Math.abs(x);this.lobby.drag(x)}});gl.addEventListener('pointerup',()=>{if(d&&d.m<8&&this.lobby){this.lobby.tap();AU.sfx('pop')}d=null})}
   act={
-    start(){if(this.invite)return this.act.mode.call(this,'online');if(SV.P.stats.play===0)return this.quick('blitz');AU.sfx('ok');this.go('hub')},
-    hub(){AU.sfx('back');this.go('hub')},
-    mode(v){AU.sfx('ui');const P=SV.P;if(v==='tour'||v==='chal'||v==='campaign'||v==='online'){if(v==='online'){if(!HID.includes(P.hero)){this.toast('Select a classic hero for online rooms. New heroes are solo for now.');return this.go('heroes',P.hero)}return this.online?.open();}return this.go(v)}P.mode=v;SV.save();this.go('hub')},
-    play(){this.quick()},realmgo(v){this.realm(v)},again(){const c=this.last;if(c.tag==='realm')return this.res?.realm?.pass?this.home('campaign'):this.realm(c.realm);if(c.tag==='tour')return this.home('tour');if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':this.last?.tag==='realm'?'campaign':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
-    heroes(v){AU.sfx('ui');const P=SV.P,id=v||P.hero;if(v&&P.own.includes(v)){P.hero=v;SV.save()}this.go('heroes',id)},
+    start(){if(this.invite)return this.act.mode.call(this,'online');AU.sfx('ok');this.go('hub')},
+    hub(){if(this.fromRank&&this.scr==='heroes'){const dest=this.fromRank;this.fromRank=false;return this.go('season',dest)}this.fromRank=false;AU.sfx('back');this.go('hub')},
+    season(tab){AU.sfx('ui');this.go('season',tab)},
+    passresults(){this.res=null;this.home('season','pass')},
+    takepass(){const items=SV.claimPass();if(!items.length)return;AU.sfx('level');this.redraw();this.toast(items.join(' · '))},
+    rankplay(){
+      if(this.scr!=='season'&&this.scr!=='results')return;
+      const p=SV.P;
+      if(F.units[p.hero]&&F.openSeason){this.savedRun=p.foundry[p.hero].streak;p.foundry[p.hero].streak=0}
+      const entry=SV.enterRanked(),tier=SV.division(entry);
+      this.start({kind:'blitz',tag:'ranked',entry,mode:'RANKED · '+SV.divisions[tier].toUpperCase(),
+        map:this.pick(SV.mapsOpen(),'m'),time:180,
+        make:()=>({players:blitzTeams(this.meB(),false,true),skill:[0,.59,.38+tier*.115]})})
+    },
+    async gift(){
+      const field=this.ui.querySelector('#giftCode');if(!field)return;
+      if(window.privateBuild&&/^TS/i.test(field.value.trim())){
+        const feedback=this.ui.querySelector('#giftResult');
+        if(SV.badge){feedback.textContent='Lock your panel before switching testers.';return}
+        try{
+          const id=await SV.identify(field.value);
+          if(!field.isConnected||SV.badge)return;
+          if(!id){feedback.textContent='Invalid tester code. Check all three groups.';return}
+          SV.switchProfile(id,SKINS);this.apply();this.go('testArena');return
+        }catch{feedback.textContent='Open this file in Chrome or Edge to verify your code.';return}
+      }
+      if(window.privateBuild&&!SV.badge){this.ui.querySelector("#giftResult").textContent="Use your TS tester code to enter.";return}
+      const msg=SV.redeemCode(field.value),ok=msg.startsWith('+');
+      if(ok){field.value='';field.blur();AU.sfx('level');this.ui.querySelector('.marketbar span').lastChild.textContent=SV.P.coins.toLocaleString('en')}
+      const result=this.ui.querySelector('#giftResult');result.textContent=msg;result.style.color=ok?'#74ffda':'#ffd585';
+    },
+    browse(v){this.go('market',v||'all')},
+    inspect(v){this.go('market',v);this.ui.querySelector('.panel').scrollTop=0},
+    deal(v){
+      const [id,n]=v.split('/'),i=+n,p=SV.P,h=p.heroes[id];
+      if(!F.units[id]||!h)return;
+      if(p.own.includes(id)&&h.skins.includes(i)){p.hero=id;h.skin=i;this.toast('Equipped '+F.units[id].name)}
+      else if(F.purchase(p,id,i)){AU.sfx('level');this.toast(i?'Paint unlocked':'Hero unlocked')}
+      else return;
+      SV.save();this.redraw()
+    },
+    deploy(id){if(!SV.P.own.includes(id))return;SV.P.hero=id;SV.save();this.go('season','rank')},
+    redeem(v){
+      const [id,t]=v.split('/'),p=SV.P;
+      if(p.foundry[id]?.claimed!==+t)return;
+      const prize=F.collect(p,id);if(!prize)return;
+      SV.save();AU.sfx('level');this.redraw();this.toast('Unlocked '+prize)
+    },
+    testmenu(){if(window.privateBuild&&!SV.badge)return this.go('market','all');this.go('testArena')},
+    lockpanel(){if(!SV.badge)return;SV.switchProfile('',SKINS);location.reload()},
+    refill(){if(!SV.badge)return;SV.P.coins+=10000;SV.save();this.redraw();this.toast('+10,000 tester coins')},
+    tryking(id){
+      if((window.privateBuild&&!SV.badge)||this.scr!=='testArena'||!F.reserved(id))return;
+      const me={hero:id,skin:id==='ali'?5:0,mod:0,name:SV.P.name};
+      this.start({kind:'blitz',tag:'trial',mode:'ROYAL TRIAL',map:'sky',time:90,make:()=>({players:blitzTeams(me,false),skill:[0,.5,.67]})})
+    },
+    passback(){this.go('season','pass')},
+    royal(){this.go('royalPass')},
+    aliClaim(v){const item=SV.claimAli(+v);if(item){this.redraw();this.toast('Claimed '+item)}},
+    solar(){if(SV.P.own.includes('ali')&&SV.P.heroes.ali.skins.includes(5)){SV.P.heroes.ali.skin=5;SV.P.hero='ali';SV.save();this.go('hub')}},
+    mode(v){if(v==='arenaTest')return this.act.testmenu.call(this);if(v==='shop')return this.go('market','all');if(v==='rank'||v==='pass')return this.go('season',v);AU.sfx('ui');const P=SV.P;if(v==='tour'||v==='chal'||v==='campaign'||v==='online'){if(v==='online'){if(!HID.includes(P.hero)){this.toast('Select a classic hero for online rooms. New heroes are solo for now.');return this.go('heroes',P.hero)}return this.online?.open();}return this.go(v)}P.mode=v;SV.save();this.go('hub')},
+    play(){this.quick()},realmgo(v){this.realm(v)},again(){const c=this.last;if(c.tag==='ranked')return this.act.rankplay.call(this);if(c.tag==='realm')return this.res?.realm?.pass?this.home('campaign'):this.realm(c.realm);if(c.tag==='tour')return this.home('tour');if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':this.last?.tag==='trial'?'testArena':this.last?.tag==='ranked'?'season':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':this.last?.tag==='realm'?'campaign':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
+    heroes(v){if(this.scr==='season')this.fromRank=this.arg||'rank';AU.sfx('ui');const P=SV.P,id=v||P.hero;if(v&&P.own.includes(v)){P.hero=v;SV.save()}this.go('heroes',id)},
     fort(){AU.sfx('ui');this.go('fort')},hull(v){AU.sfx('build');SV.P.hull=v;SV.save();this.redraw()},fc(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.redraw()},
     mod(v){AU.sfx('ui');SV.hero(this.arg||SV.P.hero).mod=+v;SV.save();this.redraw()},
-    skin(v){const P=SV.P,i=+v,h=SV.hero(this.arg||P.hero);if(!h.skins.includes(i)){if(i===4){AU.sfx('no');return this.toast('Reach level 8 with this hero to get the golden look.')}if(P.coins<PRICE[i]){AU.sfx('no');return this.toast(`You need ${PRICE[i]-P.coins} more coins.`)}P.coins-=PRICE[i];h.skins.push(i);AU.sfx('level')}else AU.sfx('ui');h.skin=i;SV.save();this.redraw()},
+    skin(v){const P=SV.P,i=+v,h=SV.hero(this.arg||P.hero);if((i>=5||!Number.isInteger(i)||i<0)&&!h.skins.includes(i))return this.toast('Claim this skin in the Battle Pass.');if(!h.skins.includes(i)){if(i===4){AU.sfx('no');return this.toast('Reach level 8 with this hero to get the golden look.')}if(P.coins<PRICE[i]){AU.sfx('no');return this.toast(`You need ${PRICE[i]-P.coins} more coins.`)}P.coins-=PRICE[i];h.skins.push(i);AU.sfx('level')}else AU.sfx('ui');h.skin=i;SV.save();this.redraw()},
     locked(v){AU.sfx('no');this.toast(v+'.')},tourgo(){this.tour()},chalgo(v){this.chal(v)},
     map(){AU.sfx('ui');this.dialog('maps')},pickmap(v){AU.sfx('ok');const P=SV.P;if(P.mode==='rally')P.arena=v;else P.map=v;SV.save();this.top=null;this.redraw()},
-    account(){AU.sfx('ui');import('./account.js').then(A=>A.open(Object.fromEntries(A.HEROES.map(h=>[h,PIC[h+'0']])),t=>{if(t)location.reload()})).catch(()=>{})},
+    account(){if(window.privateBuild)return this.toast('Tester saves stay on this device.');AU.sfx('ui');import('./account.js').then(A=>A.open(Object.fromEntries(A.HEROES.map(h=>[h,PIC[h+'0']])),t=>{if(t)location.reload()})).catch(()=>{})},
     settings(){AU.sfx('ui');this.dialog('settings')},quests(){AU.sfx('ui');this.dialog('quests')},close(){AU.sfx('back');if(this.online)this.online.key='';if(this.scr==='room')this.online.mine();this.close();if(!this.match&&SC[this.scr])this.redraw()},
     set(v,b){const [k,x]=v.split(':');SV.P.set[k]=+x;SV.save();this.apply();AU.sfx('ui');for(const q of b.parentElement.children)q.classList.toggle('on',q===b)},
     qp(){AU.sfx('ok');this.online.quick()},mkroom(){this.online.make()},joinroom(v){this.online.enter(v)},joincode(){this.online.enter($('#rc')?.value)},exitroom(){AU.sfx('back');this.online.leave();this.go('online',this.online)},toroom(){AU.sfx('ok');this.res=null;this.online.toRoom()},
@@ -92,7 +160,7 @@ class App{
     quitapp(){globalThis.TOWERSHIFT_APP.quit()},
     full(){AU.sfx('ui');if(globalThis.TOWERSHIFT_APP?.full)return globalThis.TOWERSHIFT_APP.full();const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen({navigationUI:'hide'})).catch(()=>this.toast('Full screen is blocked here.'))},
     resume(){AU.sfx('ok');const m=this.match;this.top=null;this.ui.querySelector('.dlg')?.remove();if(m){m.paused=false;this.input.reset();this.input.on=true;this.t=performance.now()}},
-    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home(t==='tour'?'tour':t==='chal'?'chal':t==='realm'?'campaign':'hub')}
+    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home(t==='trial'?'testArena':t==='ranked'?'season':t==='tour'?'tour':t==='chal'?'chal':t==='realm'?'campaign':'hub')}
   }
 }
 const P_hull=()=>SV.P.hull;

@@ -17,7 +17,7 @@ export const REALMS=[
 export const FROST=REALMS[0];
 export const mission=id=>FROST.quests.find(q=>q.id===id);
 export const campaignState=raw=>({done:{...raw?.done},attempts:{...raw?.attempts},best:{...raw?.best}});
-export function available(state,id){const i=FROST.quests.findIndex(q=>q.id===id);return i>=0&&(i===0||!!state.done[FROST.quests[i-1].id])}
+export function available(state,id){const i=FROST.quests.findIndex(q=>q.id===id);return i>=0&&(!!globalThis.activeTester||i===0||!!state.done[FROST.quests[i-1].id])}
 export const completed=state=>FROST.quests.filter(q=>state.done[q.id]).length;
 export function evaluate(q,m){
  const p=m.player,s=m.state;

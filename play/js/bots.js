@@ -5,6 +5,11 @@ import {KIT,ringOf} from './blitz.js';
 const ROLE={rook:{def:16,run:-4,brave:.16},zip:{def:-10,run:16,brave:.34},patch:{def:10,run:0,brave:.26},nova:{def:0,run:-2,brave:.3,buddy:13},duck:{def:-2,run:6,brave:.24},ali:{def:0,run:4,brave:.26,buddy:7}};
 Object.assign(ROLE,{flint:{def:5,run:2,brave:.3},echo:{def:5,run:2,brave:.3},moss:{def:5,run:2,brave:.3},ember:{def:5,run:2,brave:.3},rift:{def:4,run:3,brave:.27,buddy:9},frost:{def:9,run:0,brave:.25}});
 const POKE={flint:7,echo:6,moss:8,ember:5,rook:2.5,zip:7.2,patch:6.4,nova:8.4,duck:6.2,ali:4.6,rift:7.4,frost:6.5};
+import {units} from './foundry.js';
+for(const u of Object.values(units)){
+ ROLE[u.id]=ROLE[['rook','zip','nova','flint','echo'][u.i%5]];
+ POKE[u.id]=u.kit.range*.62;
+}
 export class Brains{
   constructor(S){this.S=S;this.b=new Map()}
   step(dt){for(const p of this.S.P)if(p.bot)this.think(p,dt)}
@@ -47,6 +52,15 @@ export class Brains{
   safe(p,h,d){const S=this.S,x=p.x+Math.sin(h)*d,z=p.z+Math.cos(h)*d;return ground(S.m,S.st,x,z,.2).d<-.6}
   skills(p,b,foe,fd,at,sk){const S=this.S,I=p.in,hp=p.hp/p.max,R=S.R;if(R()>.45+sk*.55)return;
     let near=0;for(const e of S.P)if(e.team!==p.team&&e.st==='alive'&&e.inv<=0&&hyp(e.x-p.x,e.z-p.z)<6.5)near++;let pals=0;for(const e of S.P)if(e.team===p.team&&e!==p&&e.st==='alive'&&hyp(e.x-p.x,e.z-p.z)<9)pals++;
+    const u=units[p.hero];
+    if(u){
+      const aid=u.i%5===2&&S.P.some(a=>a.team===p.team&&a.st==='alive'&&a.hp<a.max*.65&&hyp(a.x-p.x,a.z-p.z)<8);
+      if(p.ult>=100&&S.live()&&(aid||near||fd<9&&foe))I.ul=1;
+      if(p.ab<=0&&!S.mut.noab&&(aid||foe&&fd<9)){
+        if(u.a!==0||this.safe(p,Math.atan2(I.ax,I.az),7))I.ab=1;
+      }
+      return
+    }
     if(p.ult>=100&&S.live()){const big=near>=2||near===1&&foe&&(foe.hp/foe.max>.4||at||R()<.12);
       if(p.hero==='rook'&&foe&&fd<9&&big||p.hero==='zip'&&(foe&&fd<9||b.path&&R()<.1)||p.hero==='patch'&&at||p.hero==='nova'&&foe&&fd<11&&(near>=2||at||R()<.15)||(['rift','frost','ember','moss','echo','flint'].includes(p.hero))&&near>=1||p.hero==='duck'&&near>=1||p.hero==='ali'&&(S.P.some(a=>a.team===p.team&&a.st==='alive'&&a.hp/a.max<.5)&&near>=1||R()<.03)){I.ul=1;return}}
     if(p.ab>0||S.mut.noab)return;const mvH=Math.atan2(I.mx,I.mz);
