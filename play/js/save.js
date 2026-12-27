@@ -43,13 +43,16 @@ export function finishSeason(tag,entry,won,draw,caps){
   delta=s.rp-entry;promotion=division(s.rp)>division(entry);
   s.best=Math.max(s.best,s.rp);
  }
- const boost=boostLeft()>0,gain=((ranked?50:25)+(won?25:0)+bonus)*(boost?10:1);
+ const boost=boostTimes(),gain=((ranked?50:25)+(won?25:0)+bonus)*boost;
  s.xp=Math.min(rewards.length*100,s.xp+gain);
  return {ranked,delta,promotion,gain:s.xp-before,bonus,boost,ready:Math.floor(s.xp/100)-s.claimed}
 }
 // Friend Release: ten times the Battle Pass XP for one day after claiming.
 const DAY=864e5;
-export const boostLeft=()=>{const t=(P.boost||0)-Date.now();return t>0&&t<=DAY?t:0};
+const left=(until,span)=>{const t=(until||0)-Date.now();return t>0&&t<=span?t:0},OWNER=72e5;
+export const ownerLeft=()=>left(P.ownerBoost,OWNER);
+export const boostLeft=()=>ownerLeft()||left(P.boost,DAY);
+export const boostTimes=()=>ownerLeft()?1000:left(P.boost,DAY)?10:1;
 export const boostText=()=>{const t=boostLeft();return t?(t>36e5?Math.ceil(t/36e5)+' h':Math.ceil(t/6e4)+' min'):''};
 export function claimPass(){
  const s=P.season,items=[];
@@ -115,12 +118,20 @@ export function switchProfile(id,skins){
 function clean(o){const f=fresh(),r={...f,...o,set:{...f.set,...o.set},stats:{...f.stats,...o.stats},tour:{...f.tour,...o.tour}};r.aliPass=aliData(o.aliPass);r.foundry=F.foundrySave(o.foundry);r.season=seasonData(o.season);r.campaign=campaignState(r.campaign);r.own=Array.isArray(r.own)?r.own.filter(h=>KIT[h]):[...f.own];for(const h of f.own)if(!r.own.includes(h))r.own.push(h);for(const h in KIT)r.heroes[h]={xp:0,lv:1,mod:0,skin:0,skins:[0],...r.heroes[h]};r.quests=(r.quests||[]).filter(q=>POOL.some(p=>p[0]===q.k)).slice(0,3);while(r.quests.length<3)r.quests.push(newQuest(r.quests.map(q=>q.k)));if(!r.own.includes(r.hero))r.hero='rook';return r}
 // Local rewards are per save. Keep the code table separate from tester privileges.
 const codes=new Map([['CALDERA',2500],['SOLARALI',1500],['FROSTBITE',1000]]);
+// The owner's code is checked against a one-way hash, so it cannot be read from these files.
+export async function redeemOwner(value){
+ const code=value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==16||!globalThis.crypto?.subtle)return '';
+ const text=new TextEncoder(),key=await crypto.subtle.importKey('raw',text.encode(code),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:text.encode('towershift'),iterations:200000},key,256);
+ if([...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')!=='735a21b5c7031c378fc03253245726fc76de1cd0feebbf42cba2417cacee0bae')return '';
+ P.ownerBoost=Date.now()+OWNER;save();return '+1,000x XP for 2 hours'
+}
 export function redeemCode(value){
  const code=value.toUpperCase().replace(/[^A-Z0-9]/g,''),amount=codes.get(code),boost=code==='FRIENDRELEASE';
  if(!code)return 'Enter a code first.';
  if(!amount&&!boost)return 'Unknown code. Check the spelling.';
  const used=Array.isArray(P.redeemed)?P.redeemed:[];
- if(used.includes(code))return boost&&boostLeft()?'Already active. '+boostText()+' left.':'Already claimed on this save.';
+ if(used.includes(code))return boost&&left(P.boost,DAY)?'Already active. '+Math.ceil(left(P.boost,DAY)/36e5)+' h left.':'Already claimed on this save.';
  const next={...P,redeemed:[...used,code],coins:P.coins+(amount||0),t:Date.now()};
  if(boost)next.boost=Date.now()+DAY;
  try{localStorage.setItem(KEY,JSON.stringify(next))}catch{return 'Could not save this code. Free some storage and try again.'}

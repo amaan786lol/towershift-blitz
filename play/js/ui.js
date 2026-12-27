@@ -7,7 +7,7 @@ import {HEROES,HERO_IDS,HULLS,PARTS,PART_IDS} from './models.js';
 import {MAPS,ARENAS} from './maps.js';
 import {FCOL} from './rally.js';
 import {SKINS} from './view.js';
-import {boostText,badge,aliReady,aliRewards,divisions,division,goals,rewards,seasonSkins,P,LEAGUES,league,lvNeed,heroNeed,questText,mapsOpen,UNLOCK,loggedIn} from './save.js';
+import {boostText,boostTimes,badge,aliReady,aliRewards,divisions,division,goals,rewards,seasonSkins,P,LEAGUES,league,lvNeed,heroNeed,questText,mapsOpen,UNLOCK,loggedIn} from './save.js';
 import {CUPS,cupName,cupOf,round,CHALS} from './tour.js';
 import {SAY} from './net.js';
 import {HID,HUL} from './netcode.js';
@@ -54,7 +54,7 @@ function seasonScreen(tab){
  <button data-a="season" data-v="pass" aria-pressed="${pass}">Battle Pass ${ready?'<b>+'+ready+'</b>':''}</button></div>
  ${pass?`<button class="openstore" data-a="browse">20 hero passes · Coin Shop →</button><button class="openstore" data-a="royal">Ali Pass · Solar Emperor →</button><div class="icebox"><div class="split"><div><small>FREE PASS · NO EXPIRY</small><h2>Tier ${tier} / 20</h2></div>
  <button class="btn y" data-a="takepass" ${ready?'':'disabled'}>${ready?'Claim '+ready:tier===20?'Complete':'No claims yet'}</button></div>
- ${xp(tier===20?100:s.xp%100,100,'#64ffde')}<p>${tier===20?'All tiers earned':(100-s.xp%100)+' XP to tier '+(tier+1)} · Finish a match +25 · Ranked +25 · Win +25</p>${boostText()?`<p style="color:#ffd76a;font-weight:900">10x XP BOOST · ${boostText()} left</p>`:''}</div>
+ ${xp(tier===20?100:s.xp%100,100,'#64ffde')}<p>${tier===20?'All tiers earned':(100-s.xp%100)+' XP to tier '+(tier+1)} · Finish a match +25 · Ranked +25 · Win +25</p>${boostText()?`<p style="color:#ffd76a;font-weight:900">${boostTimes()}x XP BOOST · ${boostText()} left</p>`:''}</div>
  <div class="prizes">${rewards.map((r,j)=>{
  if(r==='lava'){
   const got=j<s.claimed;
@@ -85,7 +85,7 @@ function market(arg='all'){
   const filters=['all','owned','Brawler','Runner','Medic','Gunner','Controller'];
   return head+`<div class="codebox">
   <label for="giftCode">${globalThis.privateBuild&&!badge?'Tester or reward code':'Redeem code'}</label><div><input id="giftCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Enter code"><button data-a="gift">Claim</button></div>
-  <small id="giftResult" role="status">${globalThis.privateBuild&&!badge?'Enter your TS code to open the Tester Panel.':boostText()?'10x Battle Pass XP is on · '+boostText()+' left':'Reward codes work once per save.'}</small>${badge?'<button class="openstore" data-a="testmenu">Open Tester Panel</button>':''}</div><div class="marketTop"><small>SEASON 01 · FROST LEAGUE</small><h2>Hero passes</h2><p>${badge?'Full access · All passes complete. Select a robot to equip a skin.':'Each robot has a free 8-tier pass. Earn coins in matches. Select a robot to see its rewards.'}</p></div>
+  <small id="giftResult" role="status">${globalThis.privateBuild&&!badge?'Enter your TS code to open the Tester Panel.':boostText()?boostTimes()+'x '+(boostTimes()>10?'XP':'Battle Pass XP')+' is on · '+boostText()+' left':'Reward codes work once per save.'}</small>${badge?'<button class="openstore" data-a="testmenu">Open Tester Panel</button>':''}</div><div class="marketTop"><small>SEASON 01 · FROST LEAGUE</small><h2>Hero passes</h2><p>${badge?'Full access · All passes complete. Select a robot to equip a skin.':'Each robot has a free 8-tier pass. Earn coins in matches. Select a robot to see its rewards.'}</p></div>
   <div class="filters">${filters.map(x=>`<button data-a="browse" data-v="${x}" aria-pressed="${id===x}">${x}</button>`).join('')}</div>
   <div class="stock">${F.ids.filter(h=>id==='all'||(id==='owned'?P.own.includes(h):F.units[h].role===id)).map(h=>{
    const v=F.units[h],owns=P.own.includes(h),r=P.foundry[h],ready=F.track(P,h)[r.claimed]?.done;
@@ -149,7 +149,7 @@ export const S={
     return`<section class="scr res"><div class="rb"><div class="vh" style="--c:${c}"><div><h1>${r.title}</h1><p>${esc(r.sub)}${r.mvp?' · You were the MVP':''}${r.streak?` · ${r.streak} WIN STREAK`:''}</p></div></div>
       ${R?`<div class="pod">${[1,0,2].map(i=>P1[i]?`<div style="--c:${FCOL[P1[i].c%8]}"><b>${ord(i+1)}</b><span>${esc(P1[i].n)}</span><em>${P1[i].v}</em></div>`:'').join('')}</div>`:''}
       ${r.season?`<div class="season-result">${r.season.ranked?`<b>${r.season.promotion?'Promoted · ':''}${divisions[division(P.season.rp)]} · ${r.season.delta>=0?'+':''}${r.season.delta} RP</b>`:''}
-      <span>${P.season.xp===2000?'Pass complete':'+'+r.season.gain+' Pass XP'}${r.season.boost?' · 10x boost':''}${r.season.bonus?' · Mission cleared':''}${r.season.ready?' · '+r.season.ready+' ready to claim':''}</span>${!r.online&&!r.secret&&!r.realm&&!r.tour&&r.season.ready?'<button class="btn y" data-a="passresults">Battle Pass</button>':''}</div>`:''}
+      <span>${P.season.xp===2000?'Pass complete':'+'+r.season.gain+' Pass XP'}${r.season.boost>1?' · '+r.season.boost+'x boost':''}${r.season.bonus?' · Mission cleared':''}${r.season.ready?' · '+r.season.ready+' ready to claim':''}</span>${!r.online&&!r.secret&&!r.realm&&!r.tour&&r.season.ready?'<button class="btn y" data-a="passresults">Battle Pass</button>':''}</div>`:''}
       ${r.tour?`<div class="un" style="background:${r.tour.k==='cup'?'#ffc94a':r.good?'#a6efb8':'#f7b4b8'}">${ico(r.tour.k==='cup'?'trophy':r.good?'bolt':'cross')}<span>${r.tour.k==='cup'?`YOU WON THE ${r.tour.t.toUpperCase()}! +${r.tour.coins} coins`:r.tour.t}</span></div>`:''}
       ${r.realm?`<div class="realm-result ${r.realm.pass?'pass':'fail'}"><b>${r.realm.pass?'QUEST COMPLETE':'QUEST INCOMPLETE'} · ${esc(r.realm.title)}</b><span>${esc(r.realm.objective)} · ${Math.min(r.realm.target,r.realm.value)}/${r.realm.target}${r.realm.hero?' · Frost King unlocked!':''}</span></div>`:''}
       ${r.secret?`<div class="un" style="background:#bfe3f5">${ico('eye')}<span>Wait. Who is that? Someone has come out of hiding. Look in Heroes.</span></div>`:''}

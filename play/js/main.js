@@ -108,7 +108,7 @@ class App{
         }catch{feedback.textContent='Open this file in Chrome or Edge to verify your code.';return}
       }
       if(window.privateBuild&&!SV.badge){this.ui.querySelector("#giftResult").textContent="Use your TS tester code to enter.";return}
-      const msg=SV.redeemCode(field.value),ok=msg.startsWith('+');
+      const typed=field.value,msg=await SV.redeemOwner(typed).catch(()=>'')||SV.redeemCode(typed),ok=msg.startsWith('+');if(!field.isConnected)return;
       if(ok){field.value='';field.blur();AU.sfx('level');this.ui.querySelector('.marketbar span').lastChild.textContent=SV.P.coins.toLocaleString('en')}
       const result=this.ui.querySelector('#giftResult');result.textContent=msg;result.style.color=ok?'#74ffda':'#ffd585';
     },
