@@ -39,6 +39,7 @@ class App{
     if(fold){const opened=this.ui.querySelector('details[data-fold="'+fold+'"]');if(opened)opened.open=true}
     this.invite_();if(still){this.ui.firstElementChild?.style.setProperty('animation','none');const p=this.ui.querySelector('.panel');if(p)p.scrollTop=sc;if(k)for(const b of this.ui.querySelectorAll('[data-a]'))if(b.dataset.a===k[0]&&b.dataset.v===k[1]){b.focus({preventScroll:true});break}}}
   go(s,v){if(window.privateBuild&&!SV.badge)s="title";
+    if(s==='pack')for(const h of HERO_IDS)PIC[h+0]??=portrait(this.stage,h,skinOf(h,0));
     if(s==='market'||s==='heroes'){
       const [id,i]=(v||'').split('/');
       const preview=(h,n)=>{if(F.units[h])PIC[h+n]??=portrait(this.stage,h,skinOf(h,n))};
@@ -108,9 +109,21 @@ class App{
         }catch{feedback.textContent='Open this file in Chrome or Edge to verify your code.';return}
       }
       if(window.privateBuild&&!SV.badge){this.ui.querySelector("#giftResult").textContent="Use your TS tester code to enter.";return}
-      const typed=field.value,msg=await SV.redeemOwner(typed).catch(()=>'')||SV.redeemCode(typed),ok=msg.startsWith('+');if(!field.isConnected)return;
+      const typed=field.value,msg=await SV.redeemOwner(typed).catch(()=>'')||SV.redeemCode(typed),ok=msg.startsWith('+');if(!field.isConnected)return;if(msg==='+pack')return this.act.openpack.call(this);
       if(ok){field.value='';field.blur();AU.sfx('level');this.ui.querySelector('.marketbar span').lastChild.textContent=SV.P.coins.toLocaleString('en')}
       const result=this.ui.querySelector('#giftResult');result.textContent=msg;result.style.color=ok?'#74ffda':'#ffd585';
+    },
+    openpack(){if(!SV.packReady())return;AU.sfx('level');this.go('pack',{pick:new Set(),all:SV.packItems(SKINS)})},
+    packpick(v){
+      const s=this.arg?.pick;if(!s||!this.arg.all.includes(v))return;
+      if(s.has(v)){s.delete(v);if(!v.includes('/'))for(const x of [...s])if(x.startsWith(v+'/'))s.delete(x)}
+      else if(s.size>=SV.PACK_MAX)return AU.sfx('no');
+      else s.add(v);
+      AU.sfx('ui');this.redraw()
+    },
+    packclaim(){
+      const n=this.arg?.pick?.size;if(!SV.claimPack([...(this.arg?.pick||[])],this.arg?.all||[]))return;
+      AU.sfx('level');this.go('hub');this.toast(n?n+' items unlocked. Thanks for testing!':'You already own everything!')
     },
     browse(v){this.go('market',v||'all')},
     inspect(v){this.go('market',v);this.ui.querySelector('.panel').scrollTop=0},

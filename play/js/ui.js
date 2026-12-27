@@ -7,7 +7,7 @@ import {HEROES,HERO_IDS,HULLS,PARTS,PART_IDS} from './models.js';
 import {MAPS,ARENAS} from './maps.js';
 import {FCOL} from './rally.js';
 import {SKINS} from './view.js';
-import {boostText,boostTimes,badge,aliReady,aliRewards,divisions,division,goals,rewards,seasonSkins,P,LEAGUES,league,lvNeed,heroNeed,questText,mapsOpen,UNLOCK,loggedIn} from './save.js';
+import {packReady,PACK_MIN,PACK_MAX,boostText,boostTimes,badge,aliReady,aliRewards,divisions,division,goals,rewards,seasonSkins,P,LEAGUES,league,lvNeed,heroNeed,questText,mapsOpen,UNLOCK,loggedIn} from './save.js';
 import {CUPS,cupName,cupOf,round,CHALS} from './tour.js';
 import {SAY} from './net.js';
 import {HID,HUL} from './netcode.js';
@@ -77,6 +77,16 @@ function seasonScreen(tab){
  <p>Maps rotate between your unlocked arenas. Rival bots get stronger each division. Quick Play trophies stay separate.</p></details>`}
  </div></section>`
 }
+function pack({pick,all}){
+ const min=Math.min(PACK_MIN,all.length),n=pick.size,heroes=HERO_IDS.filter(h=>all.includes(h)),has=h=>P.own.includes(h)||pick.has(h);
+ const rows=HERO_IDS.filter(h=>has(h)&&SKINS[h].some((s,i)=>all.includes(h+'/'+i)));
+ return `<section class="scr circuit shop"><header class="marketbar"><button class="sq" data-a="hub" aria-label="Back">${ico('back')}</button><b>TESTER PACK</b><span>${n} / ${PACK_MAX}</span></header><div class="panel mid">
+ <div class="codebox" style="position:sticky;top:0;z-index:3"><strong>${!all.length?'You already own everything!':n<min?`Pick ${min} to ${PACK_MAX} items · ${min-n} more to go`:n<PACK_MAX?`Ready! You can add ${PACK_MAX-n} more`:'Pack full! Tap a picked item to swap it'}</strong>
+ <div><button data-a="packclaim" style="flex:1${n<min?';opacity:.45':''}" ${n<min?'disabled':''}>Claim ${n||''}</button></div><small>You can only claim once, so choose carefully.</small></div>
+ ${heroes.length?`<div class="marketTop"><h2>Heroes</h2><p>Tap a hero to add them. Their skins then show below.</p></div><div class="stock" style="margin-top:9px">${heroes.map(h=>`<button style="--hue:${HEROES[h].c}${pick.has(h)?';outline:3px solid #78efd4;outline-offset:-3px':''}" data-a="packpick" data-v="${h}" aria-pressed="${pick.has(h)}"><small>${HEROES[h].role}</small>${pic(h)}<b>${HEROES[h].name}</b><span>${pick.has(h)?'✓ Picked':'Add'}</span></button>`).join('')}</div>`:''}
+ ${rows.length?`<div class="marketTop" style="margin-top:12px"><h2>Skins</h2><p>For heroes you own or have picked.</p></div>${rows.map(h=>`<div class="icebox"><div class="split"><b>${HEROES[h].name}</b></div><div class="filters">${SKINS[h].map((s,i)=>all.includes(h+'/'+i)?`<button data-a="packpick" data-v="${h}/${i}" aria-pressed="${pick.has(h+'/'+i)}"><i style="display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:${s.c};border:1px solid #ffffff80"></i>${s.n}</button>`:'').join('')}</div></div>`).join('')}`:''}
+ </div></section>`
+}
 function market(arg='all'){
  const [id,raw]=arg.split('/'),u=F.units[id],idx=Number(raw||0);
  const head=`<section class="scr circuit shop"><header class="marketbar"><button class="sq" data-a="${u?'browse':'hub'}" aria-label="Back">${ico('back')}</button><b>${u?'FOUNDRY':'COIN SHOP'}</b><span>${ico('coin')}${P.coins.toLocaleString('en')}</span></header><div class="panel mid">`;
@@ -85,7 +95,7 @@ function market(arg='all'){
   const filters=['all','owned','Brawler','Runner','Medic','Gunner','Controller'];
   return head+`<div class="codebox">
   <label for="giftCode">${globalThis.privateBuild&&!badge?'Tester or reward code':'Redeem code'}</label><div><input id="giftCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="Enter code"><button data-a="gift">Claim</button></div>
-  <small id="giftResult" role="status">${globalThis.privateBuild&&!badge?'Enter your TS code to open the Tester Panel.':boostText()?boostTimes()+'x '+(boostTimes()>10?'XP':'Battle Pass XP')+' is on · '+boostText()+' left':'Reward codes work once per save.'}</small>${badge?'<button class="openstore" data-a="testmenu">Open Tester Panel</button>':''}</div><div class="marketTop"><small>SEASON 01 · FROST LEAGUE</small><h2>Hero passes</h2><p>${badge?'Full access · All passes complete. Select a robot to equip a skin.':'Each robot has a free 8-tier pass. Earn coins in matches. Select a robot to see its rewards.'}</p></div>
+  <small id="giftResult" role="status">${globalThis.privateBuild&&!badge?'Enter your TS code to open the Tester Panel.':boostText()?boostTimes()+'x '+(boostTimes()>10?'XP':'Battle Pass XP')+' is on · '+boostText()+' left':'Reward codes work once per save.'}</small>${badge?'<button class="openstore" data-a="testmenu">Open Tester Panel</button>':''}</div>${packReady()?'<button class="openstore" data-a="openpack" style="background:#ffc851;color:#301b0a;font-weight:900">Open your Tester Pack</button>':''}<div class="marketTop"><small>SEASON 01 · FROST LEAGUE</small><h2>Hero passes</h2><p>${badge?'Full access · All passes complete. Select a robot to equip a skin.':'Each robot has a free 8-tier pass. Earn coins in matches. Select a robot to see its rewards.'}</p></div>
   <div class="filters">${filters.map(x=>`<button data-a="browse" data-v="${x}" aria-pressed="${id===x}">${x}</button>`).join('')}</div>
   <div class="stock">${F.ids.filter(h=>id==='all'||(id==='owned'?P.own.includes(h):F.units[h].role===id)).map(h=>{
    const v=F.units[h],owns=P.own.includes(h),r=P.foundry[h],ready=F.track(P,h)[r.claimed]?.done;
@@ -111,7 +121,7 @@ function market(arg='all'){
 
 export const MODES=[globalThis.privateBuild?['arenaTest','bolt','Tester Panel','Codes & trials','#ffa653']:['arenaTest','crown','Royal Trials','Try a champion.','#ffa653'],['shop','coin','Coin Shop','Hero passes','#ffda71'],['rank','trophy','Ranked','Solo ladder','#ffcc56'],['pass','crown','Battle Pass','Free rewards','#73ffdb'],['blitz','tower','Tower Blitz','4v4. Capture the towers.','#4d9bff'],['rally','fort','Fort Rally','Drive, collect, crash.','#b77bff'],['campaign','map','Realm Campaign','Explore Frostfall.','#8deaff'],['tour','trophy','World Tour','Win the cup.','#ffc94a'],['chal','dice','Challenges','Same game, odd rules.','#ff8fa0'],['online','team','Play Online','Bring your friends.','#a6efb8']];
 export const S={
-  season:seasonScreen,market,royalPass,testArena,
+  season:seasonScreen,market,pack,royalPass,testArena,
   title:v=>globalThis.privateBuild?`<section class="scr"><div class="ttl"><div><h1>TOWER<br><em>SHIFT</em></h1>
   <div class="codebox entry"><small>PRIVATE TEST ARENA &nbsp; / &nbsp; 2.5.0</small>
   <label for="giftCode">Enter your tester code</label>
