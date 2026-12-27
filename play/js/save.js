@@ -123,8 +123,26 @@ export async function redeemOwner(value){
  const code=value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==16||!globalThis.crypto?.subtle)return '';
  const text=new TextEncoder(),key=await crypto.subtle.importKey('raw',text.encode(code),'PBKDF2',false,['deriveBits']);
  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:text.encode('towershift'),iterations:200000},key,256);
- if([...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('')!=='735a21b5c7031c378fc03253245726fc76de1cd0feebbf42cba2417cacee0bae')return '';
+ const hash=[...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join(''),n=PACKS.indexOf(hash);
+ if(n>=0){
+  if(P.packOpen===n)return '+pack';
+  if(P.packs?.length)return 'This save already had a Tester Pack.';
+  P.packs=[n];P.packOpen=n;save();return '+pack'
+ }
+ if(hash!=='735a21b5c7031c378fc03253245726fc76de1cd0feebbf42cba2417cacee0bae')return '';
  P.ownerBoost=Date.now()+OWNER;save();return '+1,000x XP for 2 hours'
+}
+// Tester Packs: one personal code each, stored as one-way hashes. The tester picks the items.
+const PACKS=["844d92579c1d39414b0349b2d977de2ce7feb1f9a8a72d49287e499cd761f09e", "3ea3460ca1df26c0a80d35b3a396af7b4cfe1767b514aea3ec2587463f3b0f52", "db99ab8de8496dd56565ada29bb072a999317303515a5142aebe4e7fa8f05f1c", "151e4927f19cd20f7cb22f9db2944f907a84f9fdca39bc14d9c3c81661b3841a", "e68c35b1601f05e4147deb7eee28b3be2b568f94c8de00ba03c704b9781d9035", "fa02d929ce98ca4c3eb969ec1d04377040bcbf311028a616e04faf259c99ece0", "f5c27ae95cbb69e08295c2355708e841e49b9cf3597bd6eaf4ddc5d85ae4e895", "dc1eec5f1a80895b0f9439ea60be4de29fe4debb38d377f372b702d3b392cd02", "f933d9ccdca6cb55ac823fff87c680809a9d47a6797d8214e1ad676538e90d8b", "ab2c4147e7a46dc90445e19812aaf72888d26a18af92bde28196802d3ebe0bef"];
+export const PACK_MIN=10,PACK_MAX=15;
+export const packReady=()=>Number.isInteger(P.packOpen);
+// everything this save does not own yet: 'hero' or 'hero/skin'
+export function packItems(skins){const out=[];for(const h in KIT){if(!P.own.includes(h))out.push(h);skins[h].forEach((s,i)=>{if(i&&!P.heroes[h].skins.includes(i))out.push(h+'/'+i)})}return out}
+export function claimPack(items,all){
+ if(!packReady()||new Set(items).size!==items.length||items.length<Math.min(PACK_MIN,all.length)||items.length>PACK_MAX)return false;
+ for(const it of items){const [h,s]=it.split('/');if(!all.includes(it)||s&&!P.own.includes(h)&&!items.includes(h))return false}
+ for(const it of items){const [h,s]=it.split('/');if(s)P.heroes[h].skins.push(+s);else P.own.push(h)}
+ P.packOpen=null;save();return true
 }
 export function redeemCode(value){
  const code=value.toUpperCase().replace(/[^A-Z0-9]/g,''),amount=codes.get(code),boost=code==='FRIENDRELEASE';
