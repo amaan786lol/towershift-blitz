@@ -1,12 +1,11 @@
 {
-  "version": "2.1.5",
-  "name": "Frostfall \u2022 Portal Watch",
-  "cache": "towershift-2.1.5-portal",
+  "version": "2.1.7",
+  "name": "Frostfall \u2022 Emerald Emperor",
+  "cache": "towershift-2.1.7-encore",
   "platform": "web",
   "highlights": [
-    "Rift Beacon now has a spinning portal, a split energy lance and a new robot chassis.",
-    "Ice Shards now fires about 7.5 volleys per second. Glacier Armor recharges in one second.",
-    "Every third volley fires a piercing spear. Glacier Armor and Royal Blizzard are stronger.",
-    "The campaign guardian keeps both original phases and powers."
+    "The secret pilot wears a gold-trimmed emerald hood and a flowing mantle.",
+    "Every fourth wave hits twice as hard. Bass Drop recharges in two seconds.",
+    "Encore restores up to 700 HP to every living ally."
   ]
 }

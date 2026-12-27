@@ -9,7 +9,7 @@ export const HEROES={
   patch:{name:'Patch',role:'Builder',c:'#3ecb92',c2:'#ffb41c',bg:'#a6efcf',h:1.84,piv:{legL:[-.25,.46,0],legR:[.25,.46,0],armL:[-.4,.95,0],armR:[.42,.95,0],head:[0,.98,0],body:[0,.45,0]},gait:1.15},
   nova:{name:'Nova',role:'Support',c:'#8a52f0',bg:'#cdb4ff',h:2.1,piv:{legL:[0,.3,0],legR:[0,.3,0],armL:[-.61,.79,.13],armR:[.61,.79,.13],head:[0,1.0,0],body:[0,.4,0]},gait:1,hover:1},
   duck:{name:'Quack',role:'Captain',c:'#ffb41c',bg:'#ffe08a',h:1.9,piv:{legL:[-.24,.34,0],legR:[.24,.34,0],armL:[0,.6,0],armR:[0,.6,0],head:[0,.8,0],body:[0,.3,0]},gait:1.4,waddle:1},
-  ali:{name:'Ali',role:'Secret',c:'#e9edf2',bg:'#bfe3f5',h:1.9,piv:{legL:[-.16,.46,0],legR:[.16,.46,0],armL:[-.24,.98,0],armR:[.24,.98,0],head:[0,.98,0],body:[0,.45,0]},gait:1.1}};
+  ali:{name:'Ali',role:'Secret',c:'#e9edf2',bg:'#bfe3f5',h:3.14,piv:{legL:[-.345,.62,0],legR:[.345,.62,0],armL:[-.744,1.28,0],armR:[.744,1.28,0],head:[0,1.61,0],body:[0,.62,0],extra:[0,1.52,-.64]},gait:.81,heavy:1}};
 Object.assign(HEROES,{
  rift:{name:'Rift Beacon',role:'Vanguard',c:'#8d64ff',bg:'#e0b9ff',h:2.56,piv:{legL:[-.25,.55,0],legR:[.25,.55,0],armL:[-.46,1.05,0],armR:[.46,1.05,0],head:[0,1.36,0],body:[0,.55,0],extra:[0,1.61,-.48]},gait:1.05},
  frost:{name:'Frost King',role:'Guardian',c:'#1662c8',bg:'#a7e9ff',h:3.28,piv:{legL:[-.33,.64,0],legR:[.33,.64,0],armL:[-.74,1.36,0],armR:[.74,1.36,0],head:[0,1.56,0],body:[0,.62,0],extra:[0,1.5,-.42]},gait:.78,heavy:1}
@@ -334,12 +334,120 @@ function frostGeo(){
   k.add(P,N,I,{gl:.3,cf});k.add(P.map((v,i)=>i%3===2?v-.02:v),[...N].map(v=>-v),I.flatMap((v,i)=>i%3===0?[I[i],I[i+2],I[i+1]]:[]),{gl:.3,cf})}
  return {geo:k.build(),lum:.56,lum2:1};
 }
+// Ali pilots an open, headphone-linked sound mech.
+function aliGeo(){
+ const k=new Kit(),shell={c:'#b4c9d6',gl:.76,k:1},gold={c:'#ffbf42',gl:.91},
+  dark={c:'#0c1920',gl:.51},steel={c:'#405664',gl:.77},blue={c:'#006048',gl:.74},
+  cyan={c:'#59ffc1',gl:.97,g:1},glass={c:'#050c21',gl:.86};
+ const box=(x,y,z,w,h,l,r,m,o={})=>k.at(x,y,z,o,q=>q.box(w,h,l,r,m,2)),
+  disk=(x,y,z,r,t,m,o={rx:Math.PI/2})=>k.at(x,y,z,o,q=>q.cyl(r,t,20,m,Math.min(.02,t/3))),
+  ring=(x,y,z,r,t,m)=>k.at(x,y,z,q=>q.torus(r,t,m)),
+  jewel=(x,y,z,r,m)=>k.at(x,y,z,{s:[1,1.22,.6]},q=>q.octa(r,1,m));
+ k.bone=0;
+ box(0,1.04,0,1.27,.88,.91,.22,dark);
+ box(0,1.19,-.42,1.03,.85,.36,.14,steel);
+ box(0,1.1,-.61,.65,.47,.09,.04,dark);
+ for(let i=-2;i<=2;i++)box(i*.107,1.1,-.669,.055,i%2?.31:.18,.04,.018,cyan);
+ box(0,.689,0,1.09,.23,.79,.085,steel);
+ box(0,.693,.411,.45,.16,.092,.04,gold);
+ box(0,1.43,0,1.22,.16,.91,.078,gold);
+ box(0,1.51,0,1.13,.19,.864,.091,dark);
+ for(const s of[-1,1]){
+  box(s*.391,1.148,.35,.56,.53,.32,.099,shell,{rz:s*.32,ry:s*.2});
+  box(s*.466,1.104,.52,.32,.06,.055,.023,blue,{rz:s*.32});
+  box(s*.51,1.484,-.1,.212,.356,.651,.087,shell,{rz:-s*.26});
+  // Broad velvet collar, pinned with paired sonic crests
+  box(s*.564,1.539,.094,.475,.273,.895,.119,blue,{rz:-s*.26});
+  disk(s*.546,1.475,.508,.117,.07,gold);
+  jewel(s*.546,1.475,.59,.068,cyan);
+  box(s*.44,.892,.415,.29,.056,.072,.021,gold,{rz:s*.31});
+  box(s*.43,.806,.389,.25,.068,.073,.019,shell,{rz:s*.31});
+ }
+ k.at(0,.475,.443,q=>q.slab([[-.2,.17],[.2,.17],[.143,-.14],[0,-.256],[-.143,-.14]],.045,blue,.012));
+ jewel(0,.423,.489,.087,gold);
+ // Rippled mantle, attached to the back rather than the arms
+ k.bone=6;
+ for(let i=-5;i<=5;i++){
+  const x=i*.189;
+  k.at(x,.889,-.76+.124*x*x,{rz:x*.42,rx:.15},q=>{
+   q.box(.342,1.44,.148,.071,{c:i%2?'#004432':'#00664a',gl:.16},1);
+   q.at(0,-.68,0,t=>t.box(.34,.073,.157,.03,gold,1));
+   if(Math.abs(i)===5)q.at(Math.sign(i)*.129,0,0,t=>t.box(.043,1.396,.15,.02,gold));
+  });
+ }
+ k.bone=0;
+ disk(0,1.114,.444,.307,.122,gold);disk(0,1.114,.56,.257,.066,glass);
+ ring(0,1.114,.627,.209,.019,cyan);
+ // Pilot badge
+ for(const s of[-1,1])box(s*.059,1.126,.653,.049,.245,.043,.016,shell,{rz:s*.46});
+ box(0,1.083,.655,.141,.033,.04,.012,gold);
+ k.bone=1;
+ k.at(0,.545,.025,{s:1.09},q=>q.model('ali',{bones:[1],mask:0,mask2:0}));
+ // Open hood with an arched, embroidered edge wrapping around the headset
+ const cloth={c:'#00674c',gl:.23},lining={c:'#003727',gl:.19};
+ box(0,2.094,-.208,1.39,1.197,1.038,.469,lining);
+ for(const side of[-1,1]){
+  const outline=[[0,2.566],[.28,2.538],[.516,2.36],[.648,2.119],[.69,1.883],[.695,1.633]];
+  for(let i=0;i<outline.length-1;i++){
+   const [x,y]=outline[i],[u,v]=outline[i+1],len=Math.hypot(u-x,v-y);
+   k.at(side*(x+u)/2,(y+v)/2,-.029,{rz:-side*Math.atan2(y-v,u-x)},q=>{
+    q.box(len+.128,.192,.928,.088,cloth,2);
+    q.at(0,-.037,.455,t=>t.box(len+.035,.031,.04,.014,gold));
+   });
+  }
+  disk(side*.707,1.951,.011,.17,.094,steel,{rz:-side*1.57});
+  disk(side*.784,1.951,.011,.126,.035,gold,{rz:-side*1.57});
+  disk(side*.815,1.951,.011,.081,.034,cyan,{rz:-side*1.57});
+ }
+ // Crown is fixed to the pilot's head, clear of the headphone cups.
+ k.at(0,2.568,-.012,{rx:.07},q=>{
+  q.lathe([[.355,0],[.426,.028],[.421,.174],[.371,.195],[.334,.166],[.339,0]],28,gold);
+  q.at(0,.095,0,{rx:1.57},t=>t.torus(.42,.032,blue));
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4,h=j===0?.39:j%2?.264:.318;
+   q.at(Math.sin(a)*.382,.147,Math.cos(a)*.382,{ry:a,rx:.255},t=>{
+    t.slab([[-.166,0],[0,h],[.166,0]],.085,gold,.014);
+    t.at(0,h,.001,u=>u.ball(.045,cyan,10));
+   });
+  }
+ });
+ jewel(0,2.736,.442,.142,gold);jewel(0,2.741,.496,.098,blue);jewel(0,2.751,.541,.061,cyan);
+ for(const s of[-1,1]){
+  k.bone=s<0?2:3;
+  const x=s*.94;
+  box(s*.737,1.195,0,.357,.47,.463,.13,steel);
+  box(x,1.31,0,.69,.504,.821,.147,shell,{rz:-s*.14});
+  box(x,1.166,.016,.665,.105,.837,.048,gold,{rz:-s*.14});
+  for(const j of[-1,0,1])box(x+.103*j,1.358,.411,.059,j?.108:.186,.03,.013,blue,{rz:-s*.14});
+  box(x,.985,0,.391,.395,.419,.1,dark);
+  // Coaxial woofer and shock-resistant speaker grille
+  disk(x,.848,-.24,.367,.707,blue);
+  disk(x,.848,.035,.39,.262,shell);
+  disk(x,.848,.414,.378,.129,dark);
+  ring(x,.848,.548,.317,.037,gold);
+  disk(x,.848,.54,.274,.033,glass);
+  ring(x,.848,.577,.219,.019,cyan);
+  disk(x,.848,.57,.151,.057,steel);
+  jewel(x,.848,.629,.108,cyan);
+  k.bone=s<0?4:5;
+  const l=s*.345;
+  box(l,.469,0,.433,.488,.478,.087,dark);
+  box(l,.458,.203,.405,.332,.216,.074,blue);
+  box(l,.448,.32,.26,.071,.051,.022,gold);
+  box(l,.103,.058,.606,.205,.831,.077,dark);
+  box(l,.222,.073,.587,.24,.808,.105,shell);
+  box(l,.18,.47,.35,.065,.043,.02,cyan);
+  disk(l+s*.241,.25,0,.124,.072,gold,{rz:-s*1.57});
+ }
+ return {geo:k.build(),lum:.966,lum2:1};
+}
 const heroGeo={};
 // the duck was baked sitting in dark bathwater: brighten its belly when it is out of the tub
 const liftShade=(k,f)=>{for(let i=0;i<k.X.length;i+=4)k.X[i]=k.X[i]*(1-f)+255*f};
 function geoFor(id){
   if(heroGeo[id])return heroGeo[id];
   if(['ember','moss','echo','flint'].includes(id))return heroGeo[id]=workshop(id);
+  if(id==='ali')return heroGeo[id]=aliGeo();
   if(id==='frost')return heroGeo[id]=frostGeo();
   if(id==='rift')return heroGeo[id]=riftGeo();
   if(id!=='duck')return heroGeo[id]={geo:models[id].geo,lum:models[id].lum,lum2:models[id].lum2};
@@ -388,6 +496,11 @@ export class HeroView{
     else for(const [i,P,s1] of[[2,p.armL,-1],[3,p.armR,1]]){const mine=((this.alt?1:-1)===s1||d.name==='Patch'&&s1===1)&&!(d.name==='Patch'&&s1===-1)?A:0;const guard=s.guard?1:0;
       // Keep cannon muzzles level and the medic's vial upright.
       const cannon=this.id==='flint',vial=this.id==='moss'&&s1===1;
+      if(this.id==='ali'){
+        // Alternate recoiling woofers. Both lift and spread on Bass Drop.
+        part(i,P,-s1*sn*sw*.23-.16*mine-.42*Ck,-s1*.055,s1*.42*Ck,s1*.177*Ck,.09*mine+.18*Ck,-.173*mine+.15*Ck);
+        continue
+      }
       if(this.id==='rift'&&s1===1){
         part(i,P,-.12*sn*sw-.18*A-.33*Ck,-.08,0,.065*Ck,.068*A,-.16*A);
         continue
@@ -404,6 +517,7 @@ export class HeroView{
     const legA=(d.skate?.75:d.heavy?.55:.8)*run;
     part(4,p.legL,sn*legA+air*.5,0,0,0,Math.max(0,cs)*.12*run,0);part(5,p.legR,-sn*legA-air*.35,0,0,0,Math.max(0,-cs)*.12*run,0);
     if(this.id==='rift')part(6,p.extra,0,0,this.wob*.38+Math.PI*.5*(1-this.cast),0,Ck*.12,-Ck*.12);
+    else if(this.id==='ali')part(6,p.extra,.06+run*.36+Ck*.32+Math.sin(this.wob*3)*.041,-this.turn*.29,0);
     else if(this.id==='frost')part(6,p.extra,.07+run*.5+air*.4+Math.sin(this.wob*(2+run*6))*.05,-this.turn*.3,Math.sin(this.wob*1.7)*.03);
     else if(p.extra)part(6,p.extra,Math.sin(this.wob*7)*.1*(1+run),Math.sin(this.wob*5)*.18-this.turn*.5,Math.sin(this.wob*9)*.12*(.4+run)+run*.18);else B[6].copy(root)}
   dispose(){this.mat.dispose();this.mesh.customDepthMaterial.dispose();this.g.removeFromParent()}

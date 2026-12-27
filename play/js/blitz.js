@@ -8,7 +8,7 @@ export const KIT={
   patch:{hp:1200,spd:7,cd:.72,range:9.5,atk:'Boomerang Wrench',atkInfo:'Hits on the way out and the way back.',ab:'Wall',abCd:6.5,abInfo:'Drop a wall that only your team can walk through.',ult:'Turret',ultInfo:'Build a turret that guards the area.',stats:[3,3,3],mods:[['Big Bricks','Walls are much tougher.'],['Quick Fix','The wrench heals teammates it passes.']]},
   nova:{hp:1050,spd:7.2,cd:.66,range:12,atk:'Star Orb',atkInfo:'Hurts rivals and heals teammates.',ab:'Shield Drones',abCd:8,abInfo:'Shield yourself and the nearest teammate.',ult:'Gravity Well',ultInfo:'Pull rivals into one spot.',stats:[2,3,4],mods:[['Big Stars','Orbs are larger.'],['Long Orbit','Shields are stronger and last longer.']]},
   duck:{hp:1100,spd:7.3,cd:.6,range:9.5,atk:'Bubble Blast',atkInfo:'Three bubbles that slow rivals.',ab:'Tub Charge',abCd:8.5,abInfo:'Jump in the tub and ram through. Floats over gaps.',ult:'Duck Storm',ultInfo:'It rains rubber ducks around you.',stats:[3,4,4],mods:[['Extra Soap','Fires four bubbles.'],['Turbo Tub','Tub Charge lasts longer.']]},
-  ali:{hp:1050,spd:7.5,cd:.58,range:7.2,atk:'Sound Wave',atkInfo:'A wide wave that hits everyone in front.',ab:'Bass Drop',abCd:8,abInfo:'Blast rivals away and speed up your team.',ult:'Encore',ultInfo:'Heal and power up your whole squad, anywhere.',stats:[3,4,4],mods:[['Surround Sound','Waves are wider.'],['Rewind','Bass Drop also heals teammates.']]}};
+  ali:{hp:2250,spd:7.5,cd:.2,range:9.2,atk:'Sound Wave',atkInfo:'Piercing waves deal 240 damage. Every fourth wave doubles its damage.',ab:'Bass Drop',abCd:2,abInfo:'Deal 320 damage, repel and slow rivals, and speed up nearby allies.',ult:'Encore',ultInfo:'Heal your squad for 700, refresh abilities and boost speed and damage for 6s.',stats:[5,4,5],mods:[['Surround Sound','Waves are wider.'],['Rewind','Bass Drop also heals teammates.']]}};
 Object.assign(KIT,{
  flint:{"hp": 1620, "spd": 6.4, "cd": 0.94, "range": 12, "atk": "Rail Slug", "atkInfo": "Fire a fast heavy slug.", "ab": "Breach", "abCd": 9, "abInfo": "Shatter enemy shields within eight units.", "ult": "Iron Curtain", "ultInfo": "Shield your entire team.", "stats": [4, 5, 1], "mods": [["Wider breach", "Wider breach when equipped."], ["Thicker shields", "Thicker shields when equipped."]]},
  echo:{"hp": 1120, "spd": 7.4, "cd": 0.65, "range": 10, "atk": "Sonic Ring", "atkInfo": "Pierce and push back enemies.", "ab": "Silence", "abCd": 7, "abInfo": "Slow nearby rivals for two seconds.", "ult": "Shock Dome", "ultInfo": "Stun and repel nearby enemies.", "stats": [3, 3, 4], "mods": [["Longer slow", "Longer slow when equipped."], ["Wider dome", "Wider dome when equipped."]]},
@@ -133,7 +133,10 @@ export class Blitz{
     else if(p.hero==='patch')this.shoot(p,'wrench',h,18,.62,186,1.5,{back:.52,t0:0,pen:1});
     else if(p.hero==='nova')this.shoot(p,'orb',h,17.5,p.mod===1?.85:.58,186,.74);
     else if(p.hero==='duck'){const n=p.mod===1?4:3;for(let i=0;i<n;i++)this.shoot(p,'bub',h+(i-(n-1)/2)*.13,14.5-Math.abs(i-(n-1)/2)*.8,.5,n===4?78:92,.7,{slow:.7})}
-    else if(p.hero==='ali')this.shoot(p,'wave',h,19,.8,96,.36,{pen:1,grow:p.mod===1?6.4:4.2,kb:5,off:.4});
+    else if(p.hero==='ali'){
+      const downbeat=p.shots%4===0;
+      this.shoot(p,'wave',h,22,downbeat?1.25:.8,downbeat?480:240,.4,{pen:1,grow:p.mod===1?6.4:4.2,kb:downbeat?6:2,off:.4});
+    }
     else if(p.hero==='ember'){for(const a of [-.18,0,.18])this.shoot(p,'bolt',h+a,23,.34,p.mod===1?80:71,.35)}
     else if(p.hero==='moss')this.shoot(p,'bolt',h,21,.47,132,.53,{pen:1});
     else if(p.hero==='echo')this.shoot(p,'wave',h,20,.52,144,.5,{pen:1,grow:1.6,kb:7});
@@ -169,7 +172,7 @@ export class Blitz{
         e.slow=Math.max(e.slow,p.boss?2.2:2.5);
       this.ev('shield',p.id,-1)
     }
-    else if(p.hero==='ali'){for(const e of this.P){if(e.st!=='alive')continue;const dx=e.x-p.x,dz=e.z-p.z,d=hyp(dx,dz)||1;if(e.team!==p.team&&d<5.4){this.hurt(e,120,p,dx/d*15,dz/d*15,'bass');e.slow=1.3}else if(e.team===p.team&&d<9){e.haste=Math.max(e.haste,2.6);if(p.mod===2)this.mend(e,190,p)}}this.ev('bass',p.id)}}
+    else if(p.hero==='ali'){for(const e of this.P){if(e.st!=='alive')continue;const dx=e.x-p.x,dz=e.z-p.z,d=hyp(dx,dz)||1;if(e.team!==p.team&&d<5.4){this.hurt(e,320,p,dx/d*15,dz/d*15,'bass');e.slow=1.3}else if(e.team===p.team&&d<9){e.haste=Math.max(e.haste,2.6);if(p.mod===2)this.mend(e,190,p)}}this.ev('bass',p.id)}}
   in_aim(p){const I=p.in;if(I.ax||I.az)return Math.atan2(I.ax,I.az);const e=this.target(p,13,false);if(e&&p.hero!=='zip')return Math.atan2(e.x-p.x,e.z-p.z);return hyp(I.mx,I.mz)>.3?Math.atan2(I.mx,I.mz):p.h}
   slam(p){p.guard=0;if(p.mod===2)this.mend(p,Math.min(420,p.blk*.45),p);this.boom(p,4.3,190,.25,'gslam')}
   boom(p,r,dmg,stun,k){for(const e of this.P)if(e.team!==p.team&&e.st==='alive'){const dx=e.x-p.x,dz=e.z-p.z,d=hyp(dx,dz)||1;if(d<r+.5&&e.y<2){if(this.hurt(e,dmg*(d<r*.5?1:.75),p,dx/d*9,dz/d*9,k)>0)e.stun=Math.max(e.stun,stun)}}for(const w of this.W)if(w.team!==p.team&&hyp(w.x-p.x,w.z-p.z)<r+1)this.dent(w,dmg,p);this.ev(k,p.id)}
@@ -185,7 +188,7 @@ export class Blitz{
     else if(p.hero==='flint'){for(const a of this.P)if(a.team===p.team&&a.st==='alive'){a.sh=Math.max(a.sh,p.mod===2?490:375);a.shT=Math.max(a.shT,5)}this.ev('shield',p.id,-1)}
     else if(p.hero==='rift'){this.boom(p,6.6,240,.4,'bass');for(const a of this.P)if(a!==p&&a.team===p.team&&a.st==='alive'&&hyp(a.x-p.x,a.z-p.z)<10){a.ult=Math.min(100,a.ult+(p.mod===2?28:17));a.haste=3}}
     else if(p.hero==='frost')this.boom(p,p.boss?7.2:8,p.boss?330:480,p.boss?1.2:1.5,'frostpulse');
-    else if(p.hero==='ali')for(const a of this.P)if(a.team===p.team&&a.st==='alive'){this.mend(a,420,p);a.haste=6;a.amp=6;a.ab=0}}
+    else if(p.hero==='ali')for(const a of this.P)if(a.team===p.team&&a.st==='alive'){this.mend(a,700,p);a.haste=6;a.amp=6;a.ab=0}}
   mend(e,n,by){const a=Math.min(n,e.max-e.hp);if(a<=1)return;e.hp+=a;if(by){by.heal+=a;by.ult=Math.min(100,by.ult+a*.022*(this.mut.ultra?4:1))}this.ev('heal',e.id,Math.round(a))}
   hurt(e,dmg,by,kx=0,kz=0,k=''){if(e.st!=='alive'||e.inv>0||!this.live())return 0;if(by?.amp>0)dmg*=1.22;let kb=this.mut.bouncy?2.1:1;if(e.hero==='rook')kb*=.7;if(e.boss)kb*=.3;if(this.mut.giant)kb*=.8;
     if(e.guard>0){e.blk+=dmg*.75;dmg*=.25;kb*=.15}if(e.sh>0){const a=Math.min(e.sh,dmg);e.sh-=a;dmg-=a;if(e.sh<=0){e.shT=0;this.ev('pop',e.id)}}
