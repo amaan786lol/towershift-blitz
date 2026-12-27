@@ -73,6 +73,17 @@ void main(){
   vec3 c=base*a*mix(vec3(.86,.93,1.13),vec3(1.035,1.,.985),k)+spec*vec3(.95,1.,1.08);
   float g=vP.z*uGlowK; vec3 gc=mix(vC.rgb,uGlow*(.55+.45*min(l*1.15,1.)),uGlowOn);
   c=mix(c,gc*(.72+.42*base)+.04,vP.z)+gc*max(g-1.,0.)*.55*vP.z;
+  #ifdef HQ
+  // studio reflections for moulded, lacquered armour
+  vec3 rf=reflect(-e,n);float shine=vP.y*vP.y*vP.x*(1.-vP.z);
+  vec3 env=mix(vec3(.10,.13,.26),vec3(.55,.72,1.),smoothstep(-.25,.9,rf.y));
+  env+=vec3(1.,.96,.88)*smoothstep(.86,.95,dot(rf,normalize(vec3(-.5,.72,.5))))*1.25;
+  env+=vec3(.6,.8,1.)*smoothstep(.1,.02,abs(rf.x*.86+rf.y*.3-.66))*smoothstep(-.2,.3,rf.y)*.75;
+  c=mix(c,env,shine*(.07+.62*pow(1.-ndv,3.5)));
+  c+=env*shine*.05;
+  c*=mix(vec3(.86,.87,.97),vec3(1.),clamp(vP.x*1.05+n.y*.12,0.,1.));
+  c=max(mix(vec3(lum(c)),c,1.13),0.);
+  #endif
   c+=uRim*pow(1.-ndv,2.4)*.85;
   c=mix(c,vec3(1.),uFlash);
   gl_FragColor=vec4(c,1.);
@@ -81,7 +92,7 @@ void main(){
 export const SUN=new THREE.Vector3(-.5,.8,.42).normalize();
 const mats=new Set();
 export function clay(o={}){
-  const defines={}; if(o.bones)defines.BONES=1; if(o.dither||o.bones)defines.DITHER=1; if(o.instTint)defines.INST_TINT=1;
+  const defines={}; if(o.bones)defines.BONES=1; if(o.dither||o.bones)defines.DITHER=1; if(o.instTint)defines.INST_TINT=1; if(o.hq)defines.HQ=1;
   const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines,lights:true,fog:true,side:o.side??THREE.FrontSide,
     uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
       uPaint:{value:new THREE.Vector3(1,1,1)},uPaint2:{value:new THREE.Vector3(1,1,1)},uLum:{value:new THREE.Vector4(1,1,0,0)},uPaintOn:{value:0},uPaintOn2:{value:0},
@@ -106,6 +117,26 @@ const lum=c=>c[0]*.3+c[1]*.55+c[2]*.15;
 
 /* ---------- baked model file ---------- */
 export const models={};
+// Rounds long curved edges. An edge is split only when both ends have a single normal, so hard creases stay sharp and no gaps open.
+function smooth(g,L=.045){
+  const p=g.attributes.position.array,na=g.attributes.normal,ca=g.attributes.acol.array,xa=g.attributes.aext.array,ix=g.index.array,n=p.length/3;
+  const key=i=>Math.round(p[i*3]*4e3)+','+Math.round(p[i*3+1]*4e3)+','+Math.round(p[i*3+2]*4e3),K=[],at=new Map();
+  for(let i=0;i<n;i++){const k=K[i]=key(i),o=at.get(k),v=[na.getX(i),na.getY(i),na.getZ(i)];if(!o)at.set(k,{n:v,ok:true});else if(o.n[0]*v[0]+o.n[1]*v[1]+o.n[2]*v[2]<.97)o.ok=false}
+  const P=[...p],N=[],C=[...ca],X=[...xa],I=[],mid=new Map();for(let i=0;i<n;i++)N.push(na.getX(i),na.getY(i),na.getZ(i));
+  const split=(a,b)=>{if(!at.get(K[a]).ok||!at.get(K[b]).ok)return -1;const d=[0,1,2].map(j=>p[b*3+j]-p[a*3+j]),l=Math.hypot(...d);if(l<L)return -1;
+    const A=[0,1,2].map(j=>N[a*3+j]),B=[0,1,2].map(j=>N[b*3+j]);if(A[0]*B[0]+A[1]*B[1]+A[2]*B[2]>.9995||A[0]*B[0]+A[1]*B[1]+A[2]*B[2]<.2)return -1;
+    const k=a<b?a+'_'+b:b+'_'+a;let m=mid.get(k);if(m!==undefined)return m;m=P.length/3;mid.set(k,m);
+    const wa=d[0]*A[0]+d[1]*A[1]+d[2]*A[2],wb=-(d[0]*B[0]+d[1]*B[1]+d[2]*B[2]);const nn=A.map((v,j)=>v+B[j]),nl=Math.hypot(...nn)||1;
+    for(let j=0;j<3;j++)P.push((p[a*3+j]+p[b*3+j])/2-(wa*A[j]+wb*B[j])*-.125*-1);for(let j=0;j<3;j++)N.push(nn[j]/nl);
+    for(let j=0;j<4;j++){C.push(Math.round((ca[a*4+j]+ca[b*4+j])/2));X.push(j===3?xa[a*4+3]:Math.round((xa[a*4+j]+xa[b*4+j])/2))}return m};
+  for(let t=0;t<ix.length;t+=3){const a=ix[t],b=ix[t+1],c=ix[t+2],u=split(a,b),v=split(b,c),w=split(c,a),q=(u>=0)+(v>=0)*2+(w>=0)*4;
+    if(!q)I.push(a,b,c);else if(q===7)I.push(a,u,w,u,b,v,w,v,c,u,v,w);
+    else if(q===1)I.push(a,u,c,u,b,c);else if(q===2)I.push(a,b,v,a,v,c);else if(q===4)I.push(a,b,w,b,c,w);
+    else if(q===3)I.push(a,u,c,u,v,c,u,b,v);else if(q===6)I.push(a,b,v,a,v,w,w,v,c);else I.push(a,u,w,u,b,w,b,c,w)}
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(N.map(v=>Math.round(v*127))),3,true));
+  g.setAttribute('acol',new THREE.BufferAttribute(new Uint8Array(C),4,true));g.setAttribute('aext',new THREE.BufferAttribute(new Uint8Array(X),4,true));
+  g.setIndex(new THREE.BufferAttribute(P.length/3>65535?new Uint32Array(I):new Uint16Array(I),1))
+}
 export async function loadModels(url,onProgress){
   const r=await fetch(url); if(!r.ok)throw Error('models '+r.status);
   const total=1768000,chunks=[];let got=0;const rd=r.body?.getReader();
@@ -119,7 +150,7 @@ export async function loadModels(url,onProgress){
     g.setAttribute('acol',new THREE.BufferAttribute(new Uint8Array(buf,o+m.col,m.n*4),4,true));
     g.setAttribute('aext',new THREE.BufferAttribute(new Uint8Array(buf,o+m.ext,m.n*4),4,true));
     g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf,o+m.ix,m.tri*3),1));
-    g.computeBoundingSphere(); g.computeBoundingBox();
+    smooth(g); g.computeBoundingSphere(); g.computeBoundingBox();
     models[k]={geo:g,lum:m.paint?lum(m.paint):1,lum2:m.paint2?lum(m.paint2):1,paint:m.paint,paint2:m.paint2,lo:m.lo,hi:m.hi};
   }
   return models;

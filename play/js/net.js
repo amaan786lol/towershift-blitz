@@ -1,5 +1,6 @@
 // Playing together: rooms, seats and shared matches. One device runs the match and everyone else follows it.
 // If that device leaves, the next one carries the match on.
+import {reserved} from './foundry.js';
 import {HostSide,Mirror,HID,HUL} from './netcode.js';
 import {STEP,KIT} from './blitz.js';
 import {MAPS,ARENAS} from './maps.js';
@@ -69,7 +70,7 @@ export class Online{
   claim(){const r=this.r;this.ep=this.maxE+1;this.maxE=this.ep;this.host=true;this.hid=this.id;this.L??=fresh();r.set({e:this.ep,L:copy(this.L)});if(this.m&&!this.hs)this.takeOver()}
   step_down(){this.host=false;this.r.set({e:0,L:null,X:null});this.tr.lobby.set({r:null});this.ann='';this.rawL=null;if(this.m)this.follow()}
   run(t){const L=this.L,P=this.P,S=L.s;let ch=0;
-    for(let i=0;i<8;i++){const q=S[i];if(!q||!q[6]||P.some(p=>p.id===q[6]))continue;ch=1;if(L.ph){this.tell(q[0]+' left. A bot took over.');S[i]=[...q.slice(0,6),0];S[i][0]=this.botName();}else S[i]=0}
+    for(let i=0;i<8;i++){const q=S[i];if(!q||!q[6]||P.some(p=>p.id===q[6]))continue;ch=1;if(L.ph){this.tell(q[0]+' left. A bot took over.');S[i]=[...q.slice(0,6),0];S[i][0]=this.botName();if(reserved(HID[q[1]]))S[i][1]=S[i][2]=S[i][3]=0;}else S[i]=0}
     for(const p of P){if(p.p.n===undefined||p.p.hid&&!p.me&&this.seatOf(p.id)<0)continue;const i=this.seatOf(p.id),c=seat([p.p.n,p.p.h,p.p.m,p.p.k,p.p.u,p.p.c,p.id]);
       if(i<0){const free=[0,1,2,3,4,5,6,7].filter(j=>!S[j]||!S[j][6]);if(!free.length)continue;const n=a=>S.slice(a,a+4).filter(q=>q&&q[6]).length,b=L.m?0:n(0)<=n(4)?0:4;const j=free.find(j=>j>=b&&j<b+4)??free[0];if(L.ph&&L.m){c[4]=S[j][4];c[5]=S[j][5]}S[j]=c;ch=1;if(!p.me){this.tell(c[0]+' joined');sfx('pop')}}
       else if(!L.ph){if(JSON.stringify(S[i])!==JSON.stringify(c)){S[i]=c;ch=1}const w=p.p.w;if(Array.isArray(w)&&(this.moves??={})[p.id]!==w[1]){this.moves[p.id]=w[1];const j=int(w[0],0,7);if(!S[j]||!S[j][6]){S[j]=S[i];S[i]=0;ch=1}}}}
@@ -94,7 +95,7 @@ export class Online{
   toRoom(){if(!this.r)return this.app.home('online',this);this.key='';this.app.home('room',this)}
   quit(){this.leave();this.app.home('hub')}
   // keep names, heroes and who-is-a-bot in step with the seats
-  seats(){const m=this.m,L=this.L;if(!m||!L||!L.ph)return;(m.kind==='rally'?m.S.F:m.S.P).forEach((p,i)=>{const q=L.s[i];if(!q)return;p.name=q[0];if((p.peer||0)!==q[6]){p.peer=q[6]||null;p.bot=!p.peer;this.hs?.forget(i);if(i!==m.me)p.in={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1}}const h=HID[q[1]];p.skin=q[3];if(p.hero!==h){p.hero=h;if(m.kind==='blitz'){p.mod=q[2];p.max=KIT[h].hp;if(this.hs){p.hp=0;p.st='dead';p.rt=.3;p.ult=0;p.guard=p.tub=p.over=p.storm=0;p.jp=0}else p.hp=Math.min(p.hp,p.max)}}})}
+  seats(){const m=this.m,L=this.L;if(!m||!L||!L.ph)return;(m.kind==='rally'?m.S.F:m.S.P).forEach((p,i)=>{const q=L.s[i];if(!q)return;p.name=q[0];if((p.peer||0)!==q[6]){p.peer=q[6]||null;p.bot=!p.peer;this.hs?.forget(i);if(i!==m.me)p.in={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1}}const h=!q[6]&&reserved(HID[q[1]])?'rook':HID[q[1]];p.skin=q[3];if(p.hero!==h){p.hero=h;if(m.kind==='blitz'){p.mod=q[2];p.max=KIT[h].hp;if(this.hs){p.hp=0;p.st='dead';p.rt=.3;p.ult=0;p.guard=p.tub=p.over=p.storm=0;p.jp=0}else p.hp=Math.min(p.hp,p.max)}}})}
   takeOver(){const m=this.m;this.mi?.release();this.mi=null;this.hs=new HostSide(m.S);this.hs.seen=m.S.en;m.acc=0;m.last=m.S.en;m.L[m.me].in=m.I;Object.assign(m.I,{ab:0,ul:0,call:0,pick:-1});for(const p of m.L){p._x=p.x;p._z=p.z;p._y=p.y;p._h=p.h}this.xT=now()}
   follow(){const m=this.m;this.hs=null;this.mi=new Mirror(m.S,m.me);this.mi.late=1;this.lastX=null;this.xT=now()}
   /* ---------- one picture of a shared match ---------- */

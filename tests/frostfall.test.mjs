@@ -12,7 +12,7 @@ assert.equal(MAP_IDS.length,6);
 for(const map of MAP_IDS){const s=new Blitz({map,players,seed:4,time:120});const brain=new Brains(s);for(let i=0;i<120;i++){brain.step(STEP);s.step(STEP)}assert(s.P.every(p=>Number.isFinite(p.x)));}
 const s=create('guardian');s.phase='play';s.t=10;s.guardian.inv=0;s.hurt(s.guardian,9999,s.P[0]);assert.equal(s.guardianPhase,2);assert.equal(s.guardian.hp,3700);assert.equal(s.phase,'play');s.guardian.inv=0;s.hurt(s.guardian,9999,s.P[0]);assert.equal(s.guardianDefeated,true);assert.equal(s.win,1);
 const h=create('heat');h.phase='play';h.t=10;for(const t of h.T)if(t.type==='work')t.own=1;for(let i=0;i<721;i++)h.realmStep(STEP);assert.equal(h.win,1);assert(h.heatBest>=12);
-SV.load();assert.deepEqual(SV.P.own,['rook','zip','patch','nova','rift','ember','moss','echo','flint']);assert(!available(SV.P.campaign,'guardian'));assert.equal(record(SV.P,'guardian',{player:{},state:s,won:true}),null);
+SV.load();assert.deepEqual(SV.P.own,['havoc','rook','zip','patch','nova','rift','ember','moss','echo','flint']);assert(!available(SV.P.campaign,'guardian'));assert.equal(record(SV.P,'guardian',{player:{},state:s,won:true}),null);
 const data=[{player:{cap:1},state:{},won:true},{player:{},state:{heatBest:12},won:true},{player:{gems:3},state:{},won:true},{player:{},state:{},won:true,chest:true},{player:{},state:s,won:true}];
 for(let i=0;i<FROST.quests.length;i++){let q=FROST.quests[i];assert(available(SV.P.campaign,q.id));let r=record(SV.P,q.id,data[i]);assert(r.pass&&r.first);assert.equal(record(SV.P,q.id,data[i]).coins,0);}
 assert.equal(completed(SV.P.campaign),5);assert(SV.P.own.includes('frost'));SV.save();SV.load();assert.equal(completed(SV.P.campaign),5);assert(SV.P.own.includes('frost'));
@@ -32,7 +32,7 @@ assert(S.title('').includes('Realm Campaign'));
 assert(S.campaign().includes('Frozen Village'));
 assert(S.heroes('rift').includes('Rift Lance'));
 console.log('PASS: actual 3D hero meshes and menu rendering, all dependencies loaded.');
-assert.equal(Object.keys(KIT).length,12);
+assert.equal(Object.keys(KIT).length,33);
 for(const id of ['ember','moss','echo','flint']){
  assert(SV.P.own.includes(id)&&S.heroes(id).includes(KIT[id].atk));
  const game=create('village'),p=game.P.find(x=>x.hero===id),enemy=game.P[4];
@@ -42,7 +42,7 @@ for(const id of ['ember','moss','echo','flint']){
  assert(({ember:p.amp>0,moss:p.hp>p.max-400,echo:enemy.slow>0,flint:enemy.sh===0})[id]);
  game.ultimate(p);assert(p.uu===1);
 }
-console.log('PASS: twelve heroes, four new kits, transferred progress');
+console.log('PASS: heroes, four new kits, transferred progress');
 for(const id of ['ember','moss','echo','flint']){
  const v=new HeroView(id),g=v.mesh.geometry;
  assert(g.attributes.position.count>10000);

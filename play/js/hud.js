@@ -1,3 +1,4 @@
+import * as F from './foundry.js';
 // The on-screen display during a match, in the style of the game in the video.
 import {ico,HICO,PICO} from './icons.js';
 import {MAPS,clamp,hyp} from './maps.js';
@@ -5,7 +6,7 @@ import {KIT,CALLS} from './blitz.js';
 import {PARTS} from './models.js';
 import {FCOL} from './rally.js';
 const $=s=>document.querySelector(s);
-const SHORT={flint:['Breach', 'Iron Curtain'],echo:['Silence', 'Shock Dome'],moss:['Regrow', 'Spring Rain'],ember:['Ignite', 'Firewheel'],rook:['Guard','Slam'],zip:['Dash','Overdrive'],patch:['Wall','Turret'],nova:['Shield','Gravity'],duck:['Tub','Storm'],ali:['Bass','Encore'],rift:['Beacon','Surge'],frost:['Armor','Blizzard']};
+const SHORT={lava:['Guard','Caldera'],flint:['Breach', 'Iron Curtain'],echo:['Silence', 'Shock Dome'],moss:['Regrow', 'Spring Rain'],ember:['Ignite', 'Firewheel'],rook:['Guard','Slam'],zip:['Dash','Overdrive'],patch:['Wall','Turret'],nova:['Shield','Gravity'],duck:['Tub','Storm'],ali:['Bass','Encore'],rift:['Beacon','Surge'],frost:['Armor','Blizzard']};
 export const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const ord=n=>['','1ST','2ND','3RD'][n]||n+'TH';
 export const mmss=t=>{t=Math.max(0,Math.ceil(t));return(t/60|0)+':'+String(t%60).padStart(2,'0')};
@@ -23,7 +24,7 @@ export class Hud{
   // m: {kind, mode, map label, hero, noab}
   begin(m){this.m=m;const c=this.el.classList;c.toggle('rally',m.kind==='rally');c.toggle('noab',!!m.noab);c.remove('of');this.touch();this.el.hidden=false;put(this.e['h-mode'],m.mode);put(this.e['h-map'],m.label);for(const k of['banner','feed','hint','dead','offer','net'])this.e[k].innerHTML='';this.q=[];this.cur=null;this.ofk='';this.bT=0;this.mT=0;this.st=null;this.e.calls.classList.remove('open');this.e.score.classList.remove('low');this.e.rscore.classList.remove('low');this.hintK='';if(m.kind==='blitz')this.kit(m.hero)}
   touch(){const t=this.input.touch;if(this.t0!==t){this.t0=t;this.el.classList.toggle('touch',t);if(this.m?.kind==='blitz')this.kit(this.m.hero);put(this.e['b-bo'].querySelector('span'),t?'BOOST':'SPACE')}}
-  kit(h){this.m.hero=h;const k=KIT[h],t=this.input.touch,L=[k.atk,t?SHORT[h][0]:'SPACE',t?SHORT[h][1]:'Q'];['b-atk','b-ab','b-ul'].forEach((id,i)=>{const b=this.e[id];b.querySelector('.ico')?.remove();b.querySelector('span').before(...this.frag(ico(HICO[h][i])));put(b.querySelector('span'),i?L[i]:'');b.setAttribute('aria-label',[k.atk,k.ab,k.ult][i])})}
+  kit(h){if(F.units[h])SHORT[h]=[KIT[h].ab,KIT[h].ult];this.m.hero=h;const k=KIT[h],t=this.input.touch,L=[k.atk,t?SHORT[h][0]:'SPACE',t?SHORT[h][1]:'Q'];['b-atk','b-ab','b-ul'].forEach((id,i)=>{const b=this.e[id];b.querySelector('.ico')?.remove();b.querySelector('span').before(...this.frag(ico(HICO[h][i])));put(b.querySelector('span'),i?L[i]:'');b.setAttribute('aria-label',[k.atk,k.ab,k.ult][i])})}
   hide(){this.el.hidden=true}
   // p: 0 small news, 1 normal, 2 must be seen
   banner(t,sub='',cls='',dur=1.7,p=1){if(this.cur&&this.cur.p>p&&this.cur.left>.3){if(p>0)this.q.push([t,sub,cls,dur,p]);return}if(this.cur&&this.cur.p===p&&this.cur.age<.75&&p>0){if(this.q.length<2)this.q.push([t,sub,cls,dur,p]);return}this.show(t,sub,cls,dur,p)}
