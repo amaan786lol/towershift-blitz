@@ -32,7 +32,7 @@ assert(S.title('').includes('Realm Campaign'));
 assert(S.campaign().includes('Frozen Village'));
 assert(S.heroes('rift').includes('Rift Lance'));
 console.log('PASS: actual 3D hero meshes and menu rendering, all dependencies loaded.');
-assert.equal(Object.keys(KIT).length,12);
+assert.equal(Object.keys(KIT).length,33);
 for(const id of ['ember','moss','echo','flint']){
  assert(SV.P.own.includes(id)&&S.heroes(id).includes(KIT[id].atk));
  const game=create('village'),p=game.P.find(x=>x.hero===id),enemy=game.P[4];
@@ -42,7 +42,7 @@ for(const id of ['ember','moss','echo','flint']){
  assert(({ember:p.amp>0,moss:p.hp>p.max-400,echo:enemy.slow>0,flint:enemy.sh===0})[id]);
  game.ultimate(p);assert(p.uu===1);
 }
-console.log('PASS: twelve heroes, four new kits, transferred progress');
+console.log('PASS: heroes, four new kits, transferred progress');
 for(const id of ['ember','moss','echo','flint']){
  const v=new HeroView(id),g=v.mesh.geometry;
  assert(g.attributes.position.count>10000);
