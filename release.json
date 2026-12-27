@@ -1,11 +1,12 @@
 {
-  "version": "2.1.1",
-  "name": "Frostfall \u2022 Robot Workshop",
-  "cache": "towershift-2.1.1-robots",
+  "version": "2.1.5",
+  "name": "Frostfall \u2022 Portal Watch",
+  "cache": "towershift-2.1.5-portal",
   "platform": "web",
   "highlights": [
-    "Ember rides turbine skates. Moss carries a healing canister.",
-    "Echo hovers with twin speakers. Flint has armored siege cannons.",
-    "Same powers, unlocks and progress."
+    "Rift Beacon now has a spinning portal, a split energy lance and a new robot chassis.",
+    "Ice Shards now fires about 7.5 volleys per second. Glacier Armor recharges in one second.",
+    "Every third volley fires a piercing spear. Glacier Armor and Royal Blizzard are stronger.",
+    "The campaign guardian keeps both original phases and powers."
   ]
 }
