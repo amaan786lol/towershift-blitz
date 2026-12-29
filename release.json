@@ -1,11 +1,11 @@
 {
-  "version": "2.10.0",
+  "version": "2.11.0",
   "name": "Frostfall • Season 01",
-  "cache": "towershift-2.10.0-hush",
+  "cache": "towershift-2.11.0-echo",
   "platform": "web",
   "highlights": [
-    "Online rooms now show the hero each player really picked.",
-    "A clear message on devices that can't show 3D graphics.",
+    "Something happens tonight at 8 PM.",
+    "Fixes for online rooms.",
     "Your saves, coins and heroes carry over."
   ]
 }

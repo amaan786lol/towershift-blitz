@@ -20,6 +20,7 @@ import {HID} from './netcode.js';
 import {Online,invited} from './net.js';
 import * as SV from './save.js';
 import {canHush,role,owns} from './verified.js';
+import {echoTeam} from './echo.js';import {watchEvent,isGuest,state as eventState} from './event.js';
 import {prepare} from './meshdata.js';
 import {remember,watchLogo} from './secret.js';
 import * as AU from './audio.js';
@@ -36,7 +37,7 @@ class App{
     if(window.privateBuild){
      for(const [h,i] of [['lava',0],['ali',5],['frost',0]])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i))
     }else this.fillPortraits();
-    this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(window.privateBuild?'testArena':hot&&!hot.room?'hub':'title',this.invite);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
+    this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(window.privateBuild?'testArena':hot&&!hot.room?'hub':'title',this.invite);if(location.hash==='#echo')this.echoFight();watchEvent(this);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
   fillPortraits(){if(this.portraitsDone)return;this.portraitsDone=true;
     for(const h of HERO_IDS.filter(h=>!F.units[h]||SV.P.own.includes(h)))for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));PIC.ali5=portrait(this.stage,'ali',skinOf('ali',5));for(const hero of Object.keys(SV.seasonSkins))PIC[hero+5]=portrait(this.stage,hero,skinOf(hero,5));
   }
@@ -78,6 +79,9 @@ class App{
     await new Promise(r=>setTimeout(r,380));this.leave();const go=cfg.make?{...cfg,...cfg.make()}:cfg;if(go.kind==='blitz'&&(go.starMatch||go.players.some(p=>p.hero==='hush')))await prepare();this.match=new Match(this,go);if(this.stage.r.software&&go.kind==='blitz')this.stage.r.match=this.match;this.stage.labels(true);this.match.V.update(.016,this.match.S,1);this.stage.render(.016);this.t=performance.now();await new Promise(r=>setTimeout(r,520));this.t=performance.now();b.classList.add('off')}
   leave(){if(this.stage.r.software)this.stage.r.match=null;this.match?.dispose();this.match=null;this.lobby?.dispose();this.lobby=null}
   home(s='hub',v){this.leave();this.lobby=new Lobby(this.stage);this.go(s,v)}
+  // THE LIVE EVENT: starts the boss fight against The Echo
+  eventOpen(){return !!SV.badge}
+  echoFight(){return this.start({kind:'blitz',tag:'echo',live:eventState()==='live',map:'sky',mode:'THE ECHO',label:'The Last Normal Day',time:900,make:()=>echoTeam(isGuest()?{...this.meB(),hero:'ali',skin:0,mod:0}:this.meB())})}
   quick(k=SV.P.mode){const P=SV.P;if(k==='rally')return this.start({kind:'rally',tag:'quick',map:P.arena||this.pick(Object.keys(ARENAS),'a'),time:150,make:()=>({players:rallyField(this.meR()),skill:cl(SV.rivalSkill()+.05,.15,.97)})});
     const first=P.stats.play===0;return this.start({kind:'blitz',tag:'quick',map:first?'sky':P.map||this.pick(SV.mapsOpen(),'m'),time:180,make:()=>({players:blitzTeams(this.meB(),first),skill:[0,first?.62:.55,SV.rivalSkill()]})})}
   realm(id){const q=mission(id);if(!q||!available(SV.P.campaign,id))return this.toast('Complete the previous quest first.');this.start({kind:'blitz',tag:'realm',realm:id,map:q.map,mode:'FROSTFALL · '+q.title.toUpperCase(),time:q.time,make:()=>{const players=blitzTeams(this.meB());if(id==='guardian'){players[7]={team:2,hero:'frost',name:'Frost King',mod:1,skin:0}}return {players,skill:[0,.67,q.skill]}}})}
