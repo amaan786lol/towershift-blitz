@@ -115,7 +115,7 @@ export class FieldFX{
   this.steps.tick(dt,this.f)
  }
  draw(g,dt=0,snd){
-  const f=this.f;f.clear();const time=g.t;this.walk(g,dt,snd);
+  const f=this.f;f.clear();const time=g.t;this.walk(g,dt,snd);if(!g.domain?.inside)this.view.carry?.draw(f,g,this.view.t);
   for(const e of g.traces||[]){
    let {x,z,tx,tz,key,t,life}=e,u=clamp(t/life),a=1-u,v=ease(u),y=1.1;
    if(key==='hook'||key==='steal'||key==='rift'||key==='time'||key==='veil'){
@@ -164,6 +164,12 @@ export class FieldFX{
      f.mesh('shard',i%3?purple:pink,P[0]+nx*w*2*u,h*.8+u*2,P[2]+nz*w*2*u,.16*o,.62*o,.16*o,o,u*5+i,i,u*4)
     }
     if(u>.38)for(let i=0;i<=n;i+=3){const s=i/n;f.burst(x+dx*s,.6,z+dz*s,3.4,i%2?pink:purple,(u-.38)*1.7,14)}
+   }else if(key==='quake'){
+    // a whole island lands
+    const q=1-(1-u)**3,r=e.r||8;
+    for(let j=0;j<3;j++)f.ring(x,.16+j*.05,z,(r+5*j)*q,j%2?white:j?purple:amber,a*.95,-pi/2,0,u*2*(j%2?-1:1),j%2?'cut':'hoop');
+    f.burst(x,.4,z,r*1.2,amber,u,70);
+    for(let i=0;i<34;i++){const b=i*2.4,d=r*(.8+.5*phase(i))*(.6+.6*q),h=(3+5*phase(i+3))*sin(pi*min(1,u*1.25));f.mesh('shard',i%3?purple:amber,x+sin(b)*d,h,z+cos(b)*d,.17*a,.6*a,.17*a,a,b,u*7+i,i)}
    }else if(key==='cleave'){
     for(let i of [-1,1])f.link([x-i*a*1.9,2.7,z-1],[x+i*a*1.9,.14,z+1],.075,i>0?amber:white,a);
     f.burst(x,.74,z,2.46,amber,u)

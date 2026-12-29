@@ -7,6 +7,7 @@ import {MAPS,ARENAS} from './maps.js';
 import {BOT_NAMES} from './bots.js';
 import {shuffle,botLook} from './match.js';
 import {sfx} from './audio.js';
+import {prepare,unpack} from './meshdata.js';
 import * as SV from './save.js';
 
 export const SAY=['HI!','READY!','WAIT!','NICE ONE!','AGAIN!','GO GO GO!'];
@@ -16,7 +17,7 @@ export const newCode=()=>Array.from({length:4},()=>LET[Math.random()*LET.length|
 export const cleanCode=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
 const nick=s=>String(s||'').replace(/[^\p{L}\p{N} _.-]/gu,'').trim().slice(0,12)||'Player';
 // a seat is 0 (empty) or [name, hero, mod, skin, fort, colour, player id or 0]
-const seat=q=>Array.isArray(q)?[nick(q[0]),int(q[1],0,5),int(q[2],0,2),int(q[3],0,4),int(q[4],0,2),int(q[5],0,7),typeof q[6]==='string'?q[6].slice(0,64):0]:0;
+const seat=q=>Array.isArray(q)?[nick(q[0]),int(q[1],0,HID.length-1),int(q[2],0,2),int(q[3],0,4),int(q[4],0,2),int(q[5],0,7),typeof q[6]==='string'?q[6].slice(0,64):0]:0;
 const fresh=()=>({g:0,ph:0,m:SV.P.mode==='rally'?1:0,map:'',mp:'sky',sd:1,k:.5,o:0,s:[0,0,0,0,0,0,0,0]});
 function readLobby(o){if(!o||!Array.isArray(o.s))return null;const m=int(o.m,0,1),M=m?ARENAS:MAPS,ok=k=>typeof k==='string'&&Object.hasOwn(M,k)&&!M[k].realm;return{g:int(o.g,0,1e6),ph:int(o.ph,0,1),m,map:ok(o.map)?o.map:'',mp:ok(o.mp)?o.mp:Object.keys(M)[0],sd:int(o.sd,1,1e9),k:Math.min(1,Math.max(0,+o.k||.5)),o:int(o.o,0,1),s:Array.from({length:8},(_,i)=>seat(o.s[i]))}}
 
@@ -87,7 +88,7 @@ export class Online{
     L.g++;L.ph=1;L.sd=1+Math.random()*1e9|0;L.k=Math.min(.8,Math.max(.4,SV.rivalSkill()));this.push()}
   /* ---------- following the room into and out of matches ---------- */
   watch(){const L=this.L,a=this.app;if(!L)return;if(L.ph){const i=this.seatOf(this.id);if(i>=0&&this.playing!==L.g){this.playing=L.g;this.begin(i)}}else if(this.m&&!this.host&&!this.m.over){a.toast('That match has ended.');this.toRoom()}}
-  begin(me){const L=this.L,R=!!L.m,X=this.P.find(p=>p.id===this.hid)?.p.X,late=!this.host&&X?.G===L.g&&X.T>2000;const players=L.s.map((q,i)=>({name:q[0]||'Bot',hero:HID[q[1]||0],mod:q[2],skin:q[3],hull:HUL[q[4]||0],c:q[5]||0,team:i<4?1:2,peer:q[6]||null}));
+  begin(me){const L=this.L,R=!!L.m,X=this.P.find(p=>p.id===this.hid)?.p.X,late=!this.host&&X?.G===L.g&&X.T>2000;const players=L.s.map((q,i)=>({name:q[0]||'Bot',hero:R&&HID[q[1]]==='hush'?'rook':HID[q[1]||0],mod:q[2],skin:q[3],hull:HUL[q[4]||0],c:q[5]||0,team:i<4?1:2,peer:q[6]||null}));
     this.app.start({kind:R?'rally':'blitz',tag:'online',map:L.mp,make:()=>({players,me,seed:L.sd,time:R?150:180,skill:R?L.k:[0,L.k,L.k],net:this,late})})}
   attach(m){this.m=m;this.hs=this.mi=null;this.lastX=null;this.nS=this.nI=0;this.xT=now()+2.5;this.al=1;this.c={ab:0,abA:-999,ul:0,ulA:-999,ca:0,caK:1,pi:0,piK:0};if(this.host)this.hs=new HostSide(m.S);else this.mi=new Mirror(m.S,m.me);this.seats()}
   ended(){this.m=null;this.hs=this.mi=null;if(this.r&&this.host)this.r.set({X:null})}
@@ -95,7 +96,7 @@ export class Online{
   toRoom(){if(!this.r)return this.app.home('online',this);this.key='';this.app.home('room',this)}
   quit(){this.leave();this.app.home('hub')}
   // keep names, heroes and who-is-a-bot in step with the seats
-  seats(){const m=this.m,L=this.L;if(!m||!L||!L.ph)return;(m.kind==='rally'?m.S.F:m.S.P).forEach((p,i)=>{const q=L.s[i];if(!q)return;p.name=q[0];if((p.peer||0)!==q[6]){p.peer=q[6]||null;p.bot=!p.peer;this.hs?.forget(i);if(i!==m.me)p.in={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1}}const h=!q[6]&&reserved(HID[q[1]])?'rook':HID[q[1]];p.skin=q[3];if(p.hero!==h){p.hero=h;if(m.kind==='blitz'){p.mod=q[2];p.max=KIT[h].hp;if(this.hs){p.hp=0;p.st='dead';p.rt=.3;p.ult=0;p.guard=p.tub=p.over=p.storm=0;p.jp=0}else p.hp=Math.min(p.hp,p.max)}}})}
+  seats(){const m=this.m,L=this.L;if(!m||!L||!L.ph)return;(m.kind==='rally'?m.S.F:m.S.P).forEach((p,i)=>{const q=L.s[i];if(!q)return;p.name=q[0];if((p.peer||0)!==q[6]){p.peer=q[6]||null;p.bot=!p.peer;this.hs?.forget(i);if(i!==m.me)p.in={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1}}const h=!q[6]&&reserved(HID[q[1]])||m.kind==='rally'&&HID[q[1]]==='hush'?'rook':HID[q[1]];if(h==='hush'&&p.hero!==h&&!unpack('hush')){prepare().then(()=>this.seats());return}p.skin=q[3];if(p.hero!==h){p.hero=h;if(m.kind==='blitz'){p.mod=q[2];p.max=KIT[h].hp;if(this.hs){p.hp=0;p.st='dead';p.rt=.3;p.ult=0;p.guard=p.tub=p.over=p.storm=0;p.jp=0}else p.hp=Math.min(p.hp,p.max);m.adopt(i)}}})}
   takeOver(){const m=this.m;this.mi?.release();this.mi=null;this.hs=new HostSide(m.S);this.hs.seen=m.S.en;m.acc=0;m.last=m.S.en;m.L[m.me].in=m.I;Object.assign(m.I,{ab:0,ul:0,call:0,pick:-1});for(const p of m.L){p._x=p.x;p._z=p.z;p._y=p.y;p._h=p.h}this.xT=now()}
   follow(){const m=this.m;this.hs=null;this.mi=new Mirror(m.S,m.me);this.mi.late=1;this.lastX=null;this.xT=now()}
   /* ---------- one picture of a shared match ---------- */
@@ -106,6 +107,7 @@ export class Online{
       this.app.hud.net(r.on()?'':'Your connection dropped');return}
     const mi=this.mi;if(!mi)return;const X=this.P.find(p=>p.id===this.hid)?.p.X;this.al=1;
     if(X&&X!==this.lastX&&X.G===this.playing){this.lastX=X;this.xT=t;if(mi.late){mi.late=0;mi.seen=X.e?.at(-1)?.[0]||0}mi.push(X,t)}
+    const mc=m.L[m.me]?.cos,cq=this.c;if(mc){cq.star=1;cq.hold=(mc.holding?1:0)|(mc.muteUl>S.t?2:0);const L=mc.queue.splice(0);if(L.length){cq.qn=(cq.qn||0)+L.length;cq.qs=[...(cq.qs||[]),...L].slice(-6);this.nI=0}}
     const I=m.I,c=this.c,press=I.ab||I.ul||I.pick>=0||I.call,ang=()=>I.ax||I.az?Math.round(Math.atan2(I.ax,I.az)*100):-999;
     if(I.ul){c.ul++;c.ulA=ang()}if(I.call){c.ca++;c.caK=I.call}if(I.pick>=0){c.pi++;c.piK=I.pick}mi.act=null;for(const e of mi.frame(dt,t,I)){m.V.event(e,sfx);m.note(e)}if(I.ab){c.ab++;c.abA=mi.act!=null?Math.round(mi.act*100):ang()}
     I.ab=I.ul=I.call=0;I.pick=-1;if(press||t>=this.nI){this.nI=t+.05;r.set({i:mi.pack(I,c,t)})}

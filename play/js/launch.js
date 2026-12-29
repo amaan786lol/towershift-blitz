@@ -49,9 +49,9 @@ export async function openStudio(app,id='zenith'){
  if(!canHush()||app.match||app.studio||app.preparing)return;
  app.preparing=true;
  try{
-  await prepare();if(!canHush()||app.match||app.scr!=='testArena')return;
+  await prepare();if(!canHush()||app.match||!['testArena','heroes'].includes(app.scr))return;const from=app.scr;
   music('off');
-  app.studio=new Studio({hero:id,onBack:()=>{app.studio=null;app.go('testArena')},onPlay:(hero,clash)=>{app.studio=null;app.start(trial(hero,clash))}})
+  app.studio=new Studio({hero:id,onBack:()=>{app.studio=null;app.go(from)},onPlay:(hero,clash)=>{app.studio=null;app.start(trial(hero,clash))}})
  }catch(e){console.error(e);document.querySelector('#cosmos')?.remove();app.toast('Could not open the 3D viewer. Try a current WebGL 2 browser.')}
  finally{app.preparing=false}
 }

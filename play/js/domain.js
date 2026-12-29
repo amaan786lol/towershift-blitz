@@ -12,6 +12,7 @@ function stand(p,x,z,h){
  Object.assign(p,{x,z,h});snap(p)
 }
 function defend(g,e,d){
+ if(e.peer&&!e.bot&&e.peer!=='rival'){e.in.ab=e.in.ul=0;return} // a real player fights for themselves
  // No special abilities survive the seal, but rivals can still strafe and fight back.
  const I=e.in,p=d.caster,dx=p.x-e.x,dz=p.z-e.z,L=Math.hypot(dx,dz)||1;
  const range=Math.min(9,g.skills[e.hero]?.range||9),k=L>range*.85?.84:L<range*.44?-.63:0;
@@ -42,13 +43,14 @@ export function snapshotField(g){
   S:g.S.map(s=>({...s,hit:s.hit?.slice()||null})),W:g.W.map(w=>({...w})),T:g.T.map(t=>({own:t.own,hp:t.hp,v:t.v})),gem:g.gem.slice()});
  while(g.memory[1]&&g.memory[1].t<=g.t-5)g.memory.shift()
 }
+export const hall=home=>({id:'cathedral',name:'Cathedral of Silence',isles:[{x:0,z:0,r:LAW.radius}],bounds:[-13,-13,13,13],
+ bridges:[],gems:[],plates:[],pads:[],plats:[],deco:[],solids:[],block:[],towers:[],home});
 function enter(g,d){
  const p=d.caster,q=p.cos;
  d.inside=true;
  d.world=record(g,['m','st','gem','chest','S','W','memory','nextSnap','traces']);
  // Navigation, capture timers, projectiles and deployables outside are suspended.
- g.m={id:'cathedral',name:'Cathedral of Silence',isles:[{x:0,z:0,r:LAW.radius}],bounds:[-13,-13,13,13],
-  bridges:[],gems:[],plates:[],pads:[],plats:[],deco:[],solids:[],block:[],towers:[],home:d.world.m.home};
+ g.m=hall(d.world.m.home);
  Object.assign(g,{st:{br:[],pl:[]},gem:[],chest:0,S:[],W:[],memory:[],traces:[],nextSnap:0});
  d.saved=g.P.map(a=>({pos:record(a,coord),st:a.st}));
  d.rift=q.anchor;d.well=q.well;q.anchor=q.well=null;

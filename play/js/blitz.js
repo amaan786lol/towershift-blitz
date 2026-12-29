@@ -23,7 +23,7 @@ KIT.lava={hp:3500,spd:8.4,cd:.10,range:12,atk:'Magma Trident',atkInfo:'Three mol
 // Special roles stay out of the shop, CPU draft and multiplayer ID table.
 Object.defineProperties(KIT,{
  zenith:{value:{hp:4200,spd:9,cd:.26,range:13,atk:'Binary Barrage',ab:'Event Horizon',abInfo:'Tap again to release stored shots.',abCd:6,ult:'The Last Star',ultInfo:'Unlimited dashes and three weapons for 15s.'}},
- hush:{value:{hp:5000,spd:8.7,cd:.36,range:14,atk:'Vesper',ab:'Rift Step',abInfo:'Cut through a rival. Return within 4s to erase them.',abCd:6,ult:'Absolute Zero',ultInfo:'Freeze time for 8s and stack cuts.'}}
+ hush:{value:{hp:6500,spd:9.2,cd:.36,range:14,atk:'Vesper',ab:'Rift Step',abInfo:'Cut through a rival. Return within 4s to erase them.',abCd:6,ult:'Absolute Zero',ultInfo:'Freeze time for 8s and stack cuts.',atkInfo:'Three heavy cuts. Hold for a piercing stream.',stats:[5,4,5],mods:[]}}
 });
 export const CALLS=['HOLD!','HELP!','GO!','BACK!'];
 const RING=5.2,HRING=5.9;

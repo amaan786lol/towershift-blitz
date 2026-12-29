@@ -1,11 +1,11 @@
 {
-  "version": "2.9.3",
+  "version": "2.10.0",
   "name": "Frostfall • Season 01",
-  "cache": "towershift-2.9.3-hush",
+  "cache": "towershift-2.10.0-hush",
   "platform": "web",
   "highlights": [
-    "New private access for verified developers and testers, with verified badges.",
-    "Your phone's password manager can now fill in your login.",
+    "Online rooms now show the hero each player really picked.",
+    "A clear message on devices that can't show 3D graphics.",
     "Your saves, coins and heroes carry over."
   ]
 }

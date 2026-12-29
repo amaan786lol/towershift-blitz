@@ -1,4 +1,4 @@
-# Towershift Blitz 2.9.3 · Installation guide
+# Towershift Blitz 2.10.0 · Installation guide
 
 Open **Menu** on phones for Heroes, Install and settings. In the lobby, expand **Modes** to switch games. Ember, Moss, Echo and Flint are ready to play immediately.
 
@@ -6,21 +6,21 @@ Open **Menu** on phones for Heroes, Install and settings. In the lobby, expand *
 
 [Meet the robots](https://amaan786lol.github.io/towershift-blitz/index.html#heroes) · [Web update](https://amaan786lol.github.io/towershift-blitz/index.html#update)
 
-Already running 2.1 on Android or Windows? Open the launcher online and select **Update to 2.9.3**.
+Already running 2.1 on Android or Windows? Open the launcher online and select **Update to 2.10.0**.
 
 ## Samsung and Android
 
 1. [Download the Android 2.1.1 APK](https://github.com/amaan786lol/towershift-blitz/raw/refs/heads/main/Towershift-Blitz-Android-2.1.1.apk) on a phone with a current Android System WebView.
 2. Open the file in Downloads and follow the installation prompts. If installation is blocked, [play in your browser](https://amaan786lol.github.io/towershift-blitz/play/).
-3. Open **Blitz Frostfall** online and tap **Update to 2.9.3** before playing. For future content updates, open the app online and choose **Update** when offered.
+3. Open **Blitz Frostfall** online and tap **Update to 2.10.0** before playing. For future content updates, open the app online and choose **Update** when offered.
 
 Keep your original app. The new one installs alongside it and cannot import its local save automatically.
 
 ## Windows 10 and 11
 
-**Already using Windows 2.0?** Open the same launcher online and choose **Update to 2.9.3**. Keep the folder and browser profile you already use.
+**Already using Windows 2.0?** Open the same launcher online and choose **Update to 2.10.0**. Keep the folder and browser profile you already use.
 
-1. For a new install, [download the Windows 2.9.3 ZIP](https://github.com/amaan786lol/towershift-blitz/raw/refs/heads/main/windows/Towershift-Blitz-Windows-2.9.3.zip).
+1. For a new install, [download the Windows 2.10.0 ZIP](https://github.com/amaan786lol/towershift-blitz/raw/refs/heads/main/windows/Towershift-Blitz-Windows-2.10.0.zip).
 2. Right-click the ZIP and choose **Extract All**. Pick a permanent folder.
 3. Open **launcher.html** in Microsoft Edge and select **Play**. Solo matches work offline.
 

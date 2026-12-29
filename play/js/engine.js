@@ -1,6 +1,7 @@
 // Shared rendering core: model file reader, the Model Studio "clay" shader, and a sculpting kit.
 import * as THREE from '../lib/three.module.min.js';
 export {THREE};
+import {SPACE_ON,CU,SPACE,WORLD_PARS,WORLD,FLOAT} from './space.js';
 
 /* ---------- shader: same light recipe as the Model Studio, plus shadows, team paint, rim and bones ---------- */
 const VERT=`
@@ -12,6 +13,9 @@ uniform mat4 uB[7];
 attribute vec3 itint;
 #endif
 uniform float uSway,uTime,uBob;
+#ifdef SPACE
+uniform vec4 uAli,uRip[3];uniform float uCT;
+#endif
 varying vec3 vN,vE; varying vec4 vC; varying vec3 vP;
 #include <common>
 #include <shadowmap_pars_vertex>
@@ -25,6 +29,9 @@ void main(){
   p=instanceMatrix*p; n=mat3(instanceMatrix)*n;
   if(uSway>0.){float h=max(p.y-instanceMatrix[3].y,0.);p.xz+=vec2(sin(uTime*1.3+instanceMatrix[3].x*.7),cos(uTime*1.1+instanceMatrix[3].z*.6))*h*h*uSway;}
   if(uBob>0.)p.y+=abs(sin(uTime*(3.+fract(instanceMatrix[3].x*7.3)*3.)+instanceMatrix[3].z*2.7))*uBob;
+  #ifdef SPACE
+  ${FLOAT}
+  #endif
   #endif
   vec4 worldPosition=modelMatrix*p;
   vN=normalize(mat3(modelMatrix)*n);
@@ -49,6 +56,10 @@ varying vec3 vN,vE; varying vec4 vC; varying vec3 vP;
 #include <lights_pars_begin>
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
+#ifdef SPACE
+${SPACE}
+${WORLD_PARS}
+#endif
 float lum(vec3 c){return dot(c,vec3(.3,.55,.15));}
 void main(){
   #ifdef DITHER
@@ -84,6 +95,9 @@ void main(){
   c*=mix(vec3(.86,.87,.97),vec3(1.),clamp(vP.x*1.05+n.y*.12,0.,1.));
   c=max(mix(vec3(lum(c)),c,1.13),0.);
   #endif
+  #if defined(SPACE)&&!defined(BONES)
+  ${WORLD}
+  #endif
   c+=uRim*pow(1.-ndv,2.4)*.85;
   c=mix(c,vec3(1.),uFlash);
   gl_FragColor=vec4(c,1.);
@@ -92,15 +106,15 @@ void main(){
 export const SUN=new THREE.Vector3(-.5,.8,.42).normalize();
 const mats=new Set();
 export function clay(o={}){
-  const defines={}; if(o.bones)defines.BONES=1; if(o.dither||o.bones)defines.DITHER=1; if(o.instTint)defines.INST_TINT=1; if(o.hq)defines.HQ=1;
+  const defines={}; if(o.bones)defines.BONES=1; if(o.dither||o.bones)defines.DITHER=1; if(o.instTint)defines.INST_TINT=1; if(o.hq)defines.HQ=1; if(SPACE_ON)defines.SPACE=1;
   const m=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,defines,lights:true,fog:true,side:o.side??THREE.FrontSide,
     uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),...THREE.UniformsUtils.clone(THREE.UniformsLib.fog),
       uPaint:{value:new THREE.Vector3(1,1,1)},uPaint2:{value:new THREE.Vector3(1,1,1)},uLum:{value:new THREE.Vector4(1,1,0,0)},uPaintOn:{value:0},uPaintOn2:{value:0},
       uGlow:{value:new THREE.Vector3(1,1,1)},uGlowOn:{value:0},uGlowK:{value:1},uRim:{value:new THREE.Vector3()},uTint:{value:new THREE.Vector3(1,1,1)},uSun:{value:SUN},
-      uFlash:{value:0},uAlpha:{value:1},uSway:{value:o.sway||0},uBob:{value:o.bob||0},uTime:{value:0},uB:{value:o.bones?Array.from({length:7},()=>new THREE.Matrix4()):[]}}});
+      ...(SPACE_ON?CU:{}),uFlash:{value:0},uAlpha:{value:1},uSway:{value:o.sway||0},uBob:{value:o.bob||0},uTime:{value:0},uB:{value:o.bones?Array.from({length:7},()=>new THREE.Matrix4()):[]}}});
   mats.add(m); m.addEventListener('dispose',()=>mats.delete(m)); return m;
 }
-export const tickMaterials=t=>{for(const m of mats)m.uniforms.uTime.value=t};
+export const tickMaterials=t=>{CU.uCT.value=t;for(const m of mats)m.uniforms.uTime.value=t};
 // shadow pass for boned meshes
 export function boneDepth(mat){
   const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});

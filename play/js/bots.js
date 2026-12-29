@@ -5,6 +5,7 @@ import {KIT,ringOf} from './blitz.js';
 const ROLE={rook:{def:16,run:-4,brave:.16},zip:{def:-10,run:16,brave:.34},patch:{def:10,run:0,brave:.26},nova:{def:0,run:-2,brave:.3,buddy:13},duck:{def:-2,run:6,brave:.24},ali:{def:0,run:4,brave:.26,buddy:7}};
 Object.assign(ROLE,{flint:{def:5,run:2,brave:.3},echo:{def:5,run:2,brave:.3},moss:{def:5,run:2,brave:.3},ember:{def:5,run:2,brave:.3},rift:{def:4,run:3,brave:.27,buddy:9},frost:{def:9,run:0,brave:.25}});
 const POKE={flint:7,echo:6,moss:8,ember:5,rook:2.5,zip:7.2,patch:6.4,nova:8.4,duck:6.2,ali:4.6,rift:7.4,frost:6.5};
+ROLE.hush={def:2,run:4,brave:.12};POKE.hush=6;
 import {units} from './foundry.js';
 for(const u of Object.values(units)){
  ROLE[u.id]=ROLE[['rook','zip','nova','flint','echo'][u.i%5]];
@@ -46,7 +47,7 @@ export class Brains{
     if(!tgt&&b.stuck>.4)for(const w of S.W)if(w.team!==p.team&&hyp(w.x-p.x,w.z-p.z)<rng)tgt=w;
     if(!tgt)for(const w of S.W)if(w.team!==p.team&&w.k==='turret'&&hyp(w.x-p.x,w.z-p.z)<rng)tgt=w;
     const H=S.T[S.home[3-p.team]];if(!tgt&&S.t>45&&hyp(H.x-p.x,H.z-p.z)<rng*.9&&G.i===H.i)tgt=H;
-    if(tgt){if(b.eT<=0){b.eT=.35;b.err=(R()-.5)*(1-sk)*.62}const d=hyp(tgt.x-p.x,tgt.z-p.z),sp={zip:31,flint:32,echo:20,moss:21,ember:23,patch:18,nova:17,duck:15,ali:19,rift:25,frost:22}[p.hero]||60,l=d/sp*clamp(sk*1.15,.2,1),a=Math.atan2(tgt.x+(tgt.vx||0)*l-p.x,tgt.z+(tgt.vz||0)*l-p.z)+b.err;I.ax=Math.sin(a);I.az=Math.cos(a);I.fire=R()<.55+sk*.45?1:0}
+    if(tgt){if(b.eT<=0){b.eT=.35;b.err=(R()-.5)*(1-sk)*.62}const d=hyp(tgt.x-p.x,tgt.z-p.z),sp={hush:30,zip:31,flint:32,echo:20,moss:21,ember:23,patch:18,nova:17,duck:15,ali:19,rift:25,frost:22}[p.hero]||60,l=d/sp*clamp(sk*1.15,.2,1),a=Math.atan2(tgt.x+(tgt.vx||0)*l-p.x,tgt.z+(tgt.vz||0)*l-p.z)+b.err;I.ax=Math.sin(a);I.az=Math.cos(a);I.fire=R()<.55+sk*.45?1:0}
     if(b.cT<=0){b.cT=.22+(1-sk)*.5;this.skills(p,b,foe,fd,at,sk)}
   }
   safe(p,h,d){const S=this.S,x=p.x+Math.sin(h)*d,z=p.z+Math.cos(h)*d;return ground(S.m,S.st,x,z,.2).d<-.6}

@@ -115,7 +115,7 @@ export function switchProfile(id,skins){
  load();if(badge){testerAccess(skins);if(!P.name)P.name='Tester '+badge}
  save(true)
 }
-function clean(o){const f=fresh(),r={...f,...o,set:{...f.set,...o.set},stats:{...f.stats,...o.stats},tour:{...f.tour,...o.tour}};r.aliPass=aliData(o.aliPass);r.foundry=F.foundrySave(o.foundry);r.season=seasonData(o.season);r.campaign=campaignState(r.campaign);r.own=Array.isArray(r.own)?r.own.filter(h=>KIT[h]):[...f.own];for(const h of f.own)if(!r.own.includes(h))r.own.push(h);for(const h in KIT)r.heroes[h]={xp:0,lv:1,mod:0,skin:0,skins:[0],...r.heroes[h]};r.quests=(r.quests||[]).filter(q=>POOL.some(p=>p[0]===q.k)).slice(0,3);while(r.quests.length<3)r.quests.push(newQuest(r.quests.map(q=>q.k)));if(!r.own.includes(r.hero))r.hero='rook';return r}
+function clean(o){const f=fresh(),r={...f,...o,set:{...f.set,...o.set},stats:{...f.stats,...o.stats},tour:{...f.tour,...o.tour}};r.aliPass=aliData(o.aliPass);r.foundry=F.foundrySave(o.foundry);r.season=seasonData(o.season);r.campaign=campaignState(r.campaign);r.own=Array.isArray(r.own)?r.own.filter(h=>KIT[h]):[...f.own];for(const h of f.own)if(!r.own.includes(h))r.own.push(h);for(const h in KIT)r.heroes[h]={xp:0,lv:1,mod:0,skin:0,skins:[0],...r.heroes[h]};r.quests=(r.quests||[]).filter(q=>POOL.some(p=>p[0]===q.k)).slice(0,3);while(r.quests.length<3)r.quests.push(newQuest(r.quests.map(q=>q.k)));r.heroes.hush={xp:0,lv:1,mod:0,skin:0,skins:[0],...r.heroes.hush};if(!r.own.includes(r.hero)&&r.hero!=='hush')r.hero='rook';return r}
 // Local rewards are per save. Keep the code table separate from tester privileges.
 const codes=new Map([['CALDERA',2500],['SOLARALI',1500],['FROSTBITE',1000]]);
 // The owner's code is checked against a one-way hash, so it cannot be read from these files.
@@ -187,7 +187,7 @@ export function reset(){P=clean({});save()}
 export function progress(k,n=1){let hit=0;for(const q of P.quests)if(q.k===k&&q.p<q.n){q.p=Math.min(q.n,q.p+n);if(q.p>=q.n)hit++}return hit}
 // adds XP and coins; returns what was unlocked
 export function reward(xp,coins,heroId){const out=[];P.coins+=coins;P.xp+=xp;while(P.xp>=lvNeed(P.lv)){P.xp-=lvNeed(P.lv);P.lv++;P.coins+=60;out.push({k:'level',lv:P.lv});for(const u in UNLOCK)if(UNLOCK[u]===P.lv){out.push({k:'unlock',u});}}
-  const h=heroId&&P.heroes[heroId];if(h){h.xp+=Math.round(xp*.8);while(h.xp>=heroNeed(h.lv)){h.xp-=heroNeed(h.lv);h.lv++;out.push({k:'hero',h:heroId,lv:h.lv});if(h.lv===2)h.mod=1;if(h.lv===8&&!h.skins.includes(4)){h.skins.push(4);out.push({k:'skin',h:heroId,i:4})}}}return out}
+  const h=heroId&&heroId!=='hush'&&P.heroes[heroId];if(h){h.xp+=Math.round(xp*.8);while(h.xp>=heroNeed(h.lv)){h.xp-=heroNeed(h.lv);h.lv++;out.push({k:'hero',h:heroId,lv:h.lv});if(h.lv===2)h.mod=1;if(h.lv===8&&!h.skins.includes(4)){h.skins.push(4);out.push({k:'skin',h:heroId,i:4})}}}return out}
 export const mapsOpen=()=>['sky','river',...['temple','duo','peaks','final'].filter(m=>P.lv>=UNLOCK[m])];
 // rivals sharpen up as you climb
 export const rivalSkill=()=>{const g=P.stats.play;if(g<1)return .08;if(g<3)return .22;return Math.min(.97,.3+P.tr/1100+Math.min(.12,P.streak*.03))};

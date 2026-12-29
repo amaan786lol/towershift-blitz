@@ -122,7 +122,7 @@ export function ground(m,st,px,pz,inset=.25){
   if(bd>-inset){const e=.05,f=(x,z)=>bk===0?sdIsle(isles[bi],x,z):bk===1?sdStrip(bridges[bi],x,z):hyp(x-st.pl[bi].x,z-st.pl[bi].z)-m.plats[bi].r;let gx=f(px+e,pz)-f(px-e,pz),gz=f(px,pz+e)-f(px,pz-e);const l=hyp(gx,gz)||1,q=bd+inset;G.x=px-gx/l*q;G.z=pz-gz/l*q}
   return G;
 }
-export function groundY(m,x,z){let y=0;for(const b of m.bridges)if(b.arch){const dx=x-b.cx,dz=z-b.cz,u=(dx*b.ux+dz*b.uz)/b.hl,v=Math.abs(-dx*b.uz+dz*b.ux);if(Math.abs(u)<1&&v<b.hw+.3)y=Math.max(y,(1-u*u)*b.arch)}return y}
+export function groundY(m,x,z){let y=0;for(const s of m.isles)if(s.up&&sdIsle(s,x,z)<.1)y=s.up;for(const b of m.bridges)if(b.arch){const dx=x-b.cx,dz=z-b.cz,u=(dx*b.ux+dz*b.uz)/b.hl,v=Math.abs(-dx*b.uz+dz*b.ux);if(Math.abs(u)<1&&v<b.hw+.3)y=Math.max(y,(1-u*u)*b.arch)}return y}
 
 /* ---------- walking grid for bots ---------- */
 export class Nav{

@@ -9,6 +9,7 @@ import {act} from './dynamics.js';
 import {CHANTS} from './chant.js';
 import {litany,gestureOf} from './litany.js';
 export function animate(r,f,key,u,time,mode=0,opts={}){
+ if(key==='seize'||key==='slam'||key==='carry'){act(r,f,key,u,time,opts);r.u.tint.value.setHex(amber);r.u.charge.value=key==='slam'?.5*W(u,0,.8):.35;return}
  if(key==='chant'||key==='idle'){
   const n=opts.variant||0,c=CHANTS[n];
   act(r,f,key,key==='chant'?clamp(time/c.len):u,time,opts);
@@ -61,8 +62,6 @@ function base(r,f,key,u,time,mode=0,opts={}){
   }break;
  case 'move':case 'dash':{
   if(h){
-   R.position.y+=.1*sin(u*tau);wings(.42*p);
-   for(let i=0;i<11;i++){let j=(u*2+i/11)%1;f.ring(0,.08,3-j*6,.14+j*.34,purple,sin(j*pi)*.6,pi/2,0,0,'cut');f.link([-2,.09,3-j*6],[2,.09,3-j*6],.009,amber,sin(j*pi)*.47)}
    break
   }
   let n=key==='dash'?3:1,j=(u*n)%1;
@@ -97,9 +96,7 @@ function base(r,f,key,u,time,mode=0,opts={}){
    S.rotation.z+=s*(.63-m)*1.68*k;wings(k*.5);r.eye(1-.47*k,1+k);
    const radius=(held?(solo?4.65:2.2):solo?2.49:1.9),theta=s*(m*3.2-1.54),z=.99;
    const fade=(held?a:W(q,.09,.94,.16))*(solo?1:.6);
-   for(let j=0;j<(held?2:1);j++)f.ring(0,1.62,z+j*.03,radius-j*.094,j===0?amber:i===3?purple:pink,fade*(.28-j*.09),1.16,s*.24,theta-1.26,j===0?'cut':'rim');
-   const edge=[sin(theta)*radius,1.6+cos(theta)*.65,cos(theta)*1.34+.72];
-   f.link([-1,1.88,.61],edge,.052,purple,fade);f.light(...edge,2,pink,fade);if(i===2)f.fissure(.14,1.66,1.62,3.82,i===3?purple:amber,fade,s*1.04)
+   if(fade>0)f.light(sin(theta)*radius,1.6+cos(theta)*.65,cos(theta)*1.34+.72,1.1,amber,fade*.6)
   }break
  }
  case 'well':case 'collapse':case 'veil':{
@@ -169,8 +166,7 @@ function base(r,f,key,u,time,mode=0,opts={}){
   A.rotation.z+=a*1.26;S.rotation.z-=a*.51;B.rotation.y+=a*.23;wings(a*.55);charge(a*.66);
   let tone=back?blue:inv?amber:purple;
   if(back){
-   f.ring(0,1.8,-.55,2.08,blue,a,0);for(let j=0;j<12;j++){let d=j*pi/6;f.link([1.8*sin(d),1.8+1.8*cos(d),-.49],[2*sin(d),1.8+2*cos(d),-.49],.023,white,a)}
-   f.link([0,1.8,-.45],[-1.85*sin(2*tau*u),1.8+1.85*cos(2*tau*u),-.45],.044,blue,a);
+   for(let j=0;j<3;j++){const v=(1.6-u*1.4+j/3)%1;f.ring(0,.2+j*.9,0,1+3.2*v,j%2?blue:amber,a*(1-v),-pi/2,0,-u*5,'hoop')}
    R.position.x-=shift(a*sin(u*6));if(solo)f.ghost('hush',0,-1.58*sin(u*6+.66),0,-.5,1,.1,blue,.11*a,t);
   }else if(key==='erase'||key==='borrow'){
    let s=W(u,.01,.99,.13),y=1.43;

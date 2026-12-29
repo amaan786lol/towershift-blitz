@@ -251,8 +251,8 @@ export function brace(b){
 export function stride(b,g,run,bob){
  for(const [k,s] of [['L',1],['R',-1]]){
   const w=sin(g)*s,c=cos(g)*s,h=b['thigh.'+k],n=b['shin.'+k];if(!h)return;
-  h.position.y-=bob*.8;h.rotation.x=-run*(.17+.8*w)-.05*(s>0?1:0);h.rotation.z=s*.035;
-  n.rotation.x=run*(.2+1.25*max(0,c)**1.25+.16*max(0,-c))+.06
+  h.position.y-=bob*.8;h.rotation.x=-run*(.2+.4*w)-.05*(s>0?1:0);h.rotation.z=s*.035;
+  n.rotation.x=run*(.34+.55*max(0,c)**1.25+.08*max(0,-c))+.06
  }
- b.hips.rotation.y=run*.2*sin(g);b.hips.rotation.z=run*.06*cos(g)
+ b.hips.rotation.y=run*.07*sin(g);b.hips.rotation.z=run*.02*cos(g)
 }
