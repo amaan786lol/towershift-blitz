@@ -1,7 +1,7 @@
 {
-  "version": "2.11.1",
+  "version": "2.11.2",
   "name": "Frostfall • Season 01",
-  "cache": "towershift-2.11.1-echo",
+  "cache": "towershift-2.11.2-echo",
   "platform": "web",
   "highlights": [
     "Fixes for online rooms.",

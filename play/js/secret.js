@@ -34,6 +34,13 @@ export function watchLogo(done){
  // Open only once the finger has lifted. Otherwise the end of the seventh tap lands on the new box and closes it.
  const lift=()=>{if(armed){armed=false;setTimeout(()=>open(done),120)}};
  document.addEventListener('pointerup',lift,true);document.addEventListener('pointercancel',lift,true);
+ // on a computer: type the word on the title screen
+ let typed='';const WORD='hush';
+ document.addEventListener('keydown',e=>{
+  if(document.querySelector('.door')||e.ctrlKey||e.metaKey||e.altKey||e.repeat||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||!document.querySelector('.ttl h1,.ha-nav .ts-logo')){typed='';return}
+  if(e.key.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-WORD.length);
+  if(typed===WORD){typed='';e.preventDefault();open(done)}
+ },true);
  document.addEventListener('pointerdown',e=>{
   // read the spot, not the target, so it works where the title lets touches through
   if(document.querySelector('.door'))return;
