@@ -37,7 +37,7 @@ function royalPass(){
 }
 function testArena(){
  if(badge)return showcase();
- return `<section class="scr circuit shop">${bar(badge?'TESTER PANEL':'ROYAL TRIALS',badge?'TESTER '+badge+' · 2.11.3':'TRY A CHAMPION','hub')}<div class="panel mid">
+ return `<section class="scr circuit shop">${bar(badge?'TESTER PANEL':'ROYAL TRIALS',badge?'TESTER '+badge+' · 2.11.4':'TRY A CHAMPION','hub')}<div class="panel mid">
  <div class="marketTop"><small>4V4 · 90 SECONDS</small><h2>Royal trials</h2><p>${badge?'Choose a champion for a practice match.':'Borrow any champion for one practice match.'} No unlocks, XP, coins or rank changes.</p></div>
  ${canHush()?`<div class="vhush">${hushButton()}<button class="btn" data-a="studio">Animation studio</button>${role()==='dev'?'<button class="btn" data-a="echodev">The Echo fight</button>':''}</div>`:''}
  <div class="trials">${[['lava',0,'Lava King','Three molten bolts per shot. Every third volley pierces.'],['ali',5,'Solar Emperor','Test Ali’s final skin and heal your squad.'],['frost',0,'Frost King','Compare ice shards and Glacier Armor.']].map(([id,i,name,info])=>`<button data-a="tryking" data-v="${id}">${pic(id,i)}<span><b>${name}</b><small>${info}</small></span><strong>Play</strong></button>`).join('')}</div>
@@ -122,7 +122,7 @@ export const MODES=[globalThis.privateBuild?['arenaTest','bolt','Tester Panel','
 export const S={
   season:seasonScreen,market,pack,royalPass,testArena,
   title:v=>globalThis.privateBuild?`<section class="scr"><div class="ttl"><div><h1>TOWER<br><em>SHIFT</em></h1>
-  <div class="codebox entry"><small>PRIVATE TEST ARENA &nbsp; / &nbsp; 2.11.3</small>
+  <div class="codebox entry"><small>PRIVATE TEST ARENA &nbsp; / &nbsp; 2.11.4</small>
   <label for="giftCode">Enter your tester code</label>
   <div><input id="giftCode" autocomplete="off" type="password" spellcheck="false" maxlength="30" placeholder="TS-XXXX-XXXX-XXXX" enterkeyhint="go"><button data-a="gift">Enter</button></div>
   <small id="giftResult" role="status">Use the code from your game host.</small></div></div></div></section>`:`<section class="scr"><div class="ttl">${ico('bolt')}<div><h1>TOWER<br><em>SHIFT</em></h1><p>Four against four. Take the towers. Guard your home.</p><button class="go" data-a="start">${v?'JOIN ROOM '+esc(v):'PLAY'}</button>${v?'':`<br><button class="btn b" style="margin-top:12px" data-a="mode" data-v="campaign">Realm Campaign</button>`}${loggedIn()||v?'':`<br><button class="btn" style="margin-top:16px" data-a="account">Log in</button>`}${pin()?`<br><button class="btn" style="margin-top:16px" data-a="pin">Add to desktop</button>`:''}</div></div></section>`,
