@@ -1,9 +1,10 @@
+import {renderer} from './soft.js';
 // The camera, renderer, shadows and the 2D label layer drawn above the 3D view.
 import {THREE,SUN,hex,tickMaterials} from './engine.js';
 const v=new THREE.Vector3();
 export class Stage{
   constructor(canvas,overlay){this.canvas=canvas;this.ov=overlay;this.cx=overlay.getContext('2d');
-    this.r=new THREE.WebGLRenderer({canvas,antialias:devicePixelRatio<2.5,powerPreference:'high-performance'});this.r.outputColorSpace=THREE.LinearSRGBColorSpace;this.r.shadowMap.enabled=true;this.r.shadowMap.type=THREE.PCFSoftShadowMap;
+    this.r=renderer({canvas,antialias:devicePixelRatio<2.5,powerPreference:'high-performance'});this.r.outputColorSpace=THREE.LinearSRGBColorSpace;this.r.shadowMap.enabled=true;this.r.shadowMap.type=THREE.PCFSoftShadowMap;
     this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(40,1,.5,520);this.L=new THREE.DirectionalLight(0xffffff,1);this.L.castShadow=true;this.L.shadow.normalBias=.05;this.L.shadow.bias=-.0007;this.scene.add(this.L,this.L.target);
     this.focus=new THREE.Vector3();this.look=new THREE.Vector3();this.shk=0;this.yaw=0;this.pitch=.94;this.dist=24;this.fov=40;this.up=0;this.t=0;this.q=2;this.scale=1;this.slow=0;this.fps=60;this.roll=0;this.motion=true;this.setQ(2);this.resize()}
   setQ(q){this.q=q;const s=[0,1024,1536,2048][q]||1536,S=this.L.shadow;this.L.castShadow=q>0;if(S.mapSize.x!==s&&s){S.mapSize.set(s,s);S.map?.dispose();S.map=null}this.scale=q===0?.7:q===1?.85:1;this.resize(1)}

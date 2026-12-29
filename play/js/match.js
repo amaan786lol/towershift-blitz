@@ -1,3 +1,7 @@
+import {CHANTS} from './chant.js';
+import {role} from './verified.js';
+import {HushBar} from './console.js';
+import {install,clip} from './combat.js';import {Bar} from './arena.js';
 import * as F from './foundry.js';
 // One running match: rules and bots (or the network), picture, sound, announcements and the final score.
 import {Blitz,STEP,KIT,MUTES} from './blitz.js';
@@ -6,7 +10,7 @@ import {Rally,Drivers} from './rally.js';
 import {BlitzView,RallyView,SKINS} from './view.js';
 import {MAPS,ARENAS,hyp} from './maps.js';
 import {HEROES,TOWERS,PARTS} from './models.js';
-import {sfx,music} from './audio.js';
+import {sfx,music,speak,hushed} from './audio.js';
 import {ord} from './hud.js';
 import * as SV from './save.js';
 import {played} from './tour.js';
@@ -25,10 +29,11 @@ export class Match{
   // cfg: {kind,map,players,me,mut,skill,time,seed,tag,label,mode,net}
   constructor(app,cfg){this.app=app;this.cfg=cfg;this.kind=cfg.kind;const R=cfg.kind==='rally';this.net=cfg.net||null;
     const o={map:cfg.map,players:cfg.players,time:cfg.time,seed:cfg.seed,mut:cfg.mut||{},skill:cfg.skill,realm:cfg.realm,chest:cfg.tag!=='realm'||cfg.realm==='crest'};this.S=R?new Rally(o):new Blitz(o);this.brain=R?new Drivers(this.S):new Brains(this.S);this.me=cfg.me??0;
-    this.V=R?new RallyView(app.stage,this.S,this.me):new BlitzView(app.stage,this.S,this.me);this.L=R?this.S.F:this.S.P;this.team=R?0:this.L[this.me].team;this.I={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1};this.L[this.me].in=this.I;
+    if(cfg.starMatch)install(this.S,KIT,cfg.clash);
+    this.V=R?new RallyView(app.stage,this.S,this.me):new BlitzView(app.stage,this.S,this.me);this.L=R?this.S.F:this.S.P;if(this.L[this.me])this.L[this.me].seal=role();this.team=R?0:this.L[this.me].team;this.I={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1};this.L[this.me].in=this.I;
     this.acc=0;this.last=0;this.ks=0;this.kt=-9;this.over=0;this.t=0;this.hT=0;this.hi=0;this.stat={move:0,ab:0,ul:0,call:0,ram:0,cry:0,gem:0,parts:0};this.lx=this.L[this.me].x;this.lz=this.L[this.me].z;this.paused=false;this.chest=0;this.had=R?[]:this.S.T.map(t=>t.own);this.place=9;
     app.hud.begin({kind:cfg.kind,mode:cfg.mode||(R?'FORT RALLY':'TOWER BLITZ'),label:(cfg.label||mapInfo(cfg.kind,cfg.map).name).toUpperCase(),hero:R?null:this.L[this.me].hero,noab:cfg.mut?.noab});app.hud.koBy='';this.realmHud=document.querySelector('#realm-status');if(this.realmHud){this.realmHud.hidden=cfg.tag!=='realm';this.realmHud.innerHTML=''}
-    app.input.reset();app.input.on=true;const m=cfg.mut||{},mk=Object.keys(m)[0];if(cfg.tag==='realm')app.hud.banner(mission(cfg.realm).title.toUpperCase(),mission(cfg.realm).objective,'b',3,2);else if(!cfg.late)app.hud.banner(R?'COLLECT CRYSTALS':'CAPTURE THE TOWERS',mk?MUTES[mk].info:R?'Grow your fort. Most crystals wins.':'Hold the most towers when time runs out',R?'v':'',2.3,1);music('off');this.net?.attach(this)}
+    app.input.reset();app.input.on=true;if(cfg.starMatch)this.cosBar=this.L[this.me].cos.h?new HushBar(this):new Bar(this);const m=cfg.mut||{},mk=Object.keys(m)[0];if(cfg.tag==='realm')app.hud.banner(mission(cfg.realm).title.toUpperCase(),mission(cfg.realm).objective,'b',3,2);else if(!cfg.late)app.hud.banner(R?'COLLECT CRYSTALS':'CAPTURE THE TOWERS',mk?MUTES[mk].info:R?'Grow your fort. Most crystals wins.':'Hold the most towers when time runs out',R?'v':'',2.3,1);music('off');this.net?.attach(this)}
   /* ---------- input ---------- */
   read(){const r=this.app.input.read(),st=this.app.stage,I=this.I,S=this.S,d=st.dir(r.mx,r.my);I.mx=d[0];I.mz=d[1];const w=(x,y)=>{const q=st.dir(x,y/Math.sin(Math.max(.3,st.pitch))),l=hyp(q[0],q[1])||1;return[q[0]/l,q[1]/l]};
     if(r.call){I.call=r.call;this.stat.call++}
@@ -39,14 +44,18 @@ export class Match{
     if(r.sk){[I.ax,I.az]=w(...r.sk)}else if(r.aim){[I.ax,I.az]=w(...r.aim);this.V.aim=[I.ax,I.az,'at']}else if(r.cursor){const v=this.V.H[this.me],p=st.proj(v.x,1,v.z);[I.ax,I.az]=w(this.app.input.mouse.x-p.x,this.app.input.mouse.y-p.y)}else if(!held)I.ax=I.az=0;
     if(r.hold){const q=w(r.hold[0],r.hold[1]);this.V.aim=[q[0],q[1],r.hold[2]]}}
   /* ---------- one picture ---------- */
-  frame(dt){const S=this.S,A=this.app;this.t+=dt;if(!this.paused||this.net){this.read();const sl=this.over&&this.over<.9&&!this.net?.35:1;if(this.over)this.over+=dt;
+  frame(dt){if(this.editing)return;const S=this.S,A=this.app;this.t+=dt;if(!this.paused||this.net){this.read();const sl=this.over&&this.over<.9&&!this.net?.35:1;if(this.over)this.over+=dt;
       if(this.net){this.net.frame(this,dt)}else{this.acc+=dt*sl;let n=0;while(this.acc>=STEP&&n<5){this.V.pre(S);this.brain.step(STEP);S.step(STEP);this.acc-=STEP;n++;this.events()}if(n===5)this.acc=0}
       this.V.update(dt*sl,S,this.net?this.net.al:this.acc/STEP,sfx);this.watch(dt)}
-    if(this.done)A.stage.begin();else this.V.labels(this.paused?0:dt,S);A.stage.render(dt);A.hud.update(dt,S,this.me,A.stage,this.team);
+    this.cosBar?.update(dt);if(this.done)A.stage.begin();else this.V.labels(this.paused?0:dt,S);A.stage.render(dt);A.hud.update(dt,S,this.me,A.stage,this.team);
     if(this.over>3.1&&!this.done){this.done=1;A.finished(this)}}
   events(){const S=this.S;for(const e of S.E)if(e[0]>this.last){this.V.event(e,sfx);this.note(e)}this.last=S.en}
   /* ---------- announcements ---------- */
   note(e){const [,k,a,b,c]=e,S=this.S,H=this.app.hud,me=this.L[this.me],T=this.team;
+    if(k==='chant'){if(a===this.me){const l=CHANTS[b].lines.length;sfx('chant',{i:e[4],last:e[4]>=l-1});speak(b,e[4]);this.app.stage.shake(.12)}return}
+    if(k==='chantdone'){if(a===this.me){sfx('chantdone');this.app.stage.shake(.42)}return}
+    if(k==='chantbreak'){if(a===this.me){sfx('chantbreak');hushed()}return}
+    if(k==='dsound'){sfx(a);if(a==='seal'||a==='shatter')this.app.stage.shake(a==='shatter'?.62:.43);return}
     if(k==='go'){H.banner('GO!','','m huge',.75,2);sfx('go');music(this.kind==='rally'?'rally':'match')}
     else if(k==='end'){this.end(a,b)}
     else if(this.kind==='rally')this.noteR(k,a,b,c);
@@ -90,7 +99,7 @@ export class Match{
     const pc=Math.min(100,Math.max(0,value/target*100));const v=q.kind==='guardian'?Math.ceil(value)+' HP':Math.min(q.target,Math.floor(value))+'/'+q.target+(q.kind==='heat'?' sec':'');
     e.innerHTML='<div class="realm-status-top"><b>'+label+'</b><span>'+v+'</span></div><div class="realm-meter"><i style="width:'+pc+'%"></i></div><small>'+ (chill>58?'❄ Chilled · seek a friendly furnace':'Warmth '+(100-chill)+'%')+'</small>';
   }
-  hints(){if(this.cfg.tag==='trial')return;const S=this.S,H=this.app.hud,t=this.app.input.touch,s=this.stat,me=this.L[this.me],seen=SV.P.seen;if(this.over||S.phase==='over'){H.hint('');return}
+  hints(){if(this.cfg.starMatch||this.cfg.tag==='trial')return;const S=this.S,H=this.app.hud,t=this.app.input.touch,s=this.stat,me=this.L[this.me],seen=SV.P.seen;if(this.over||S.phase==='over'){H.hint('');return}
     const T=this.kind==='rally'?[['drive','DRIVE',t?'Drag on the left. Point where you want to go.':'WASD or arrow keys. Point where you want to go.',s.move>14],['cry','GRAB CRYSTALS','Purple crystals score points and build your fort.',s.cry>=6],['part','PICK A PART',t?'Tap one of the three cards.':'Press 1, 2 or 3, or click a card.',s.parts>0],['boost','BOOST AND RAM',t?'Hold BOOST and hit a rival nose first. They drop crystals.':'Hold Space and hit a rival nose first. They drop crystals.',s.ram>0]]
       :[['move','MOVE',t?'Drag anywhere on the left side.':'WASD or arrow keys.',s.move>6],['ring','TAKE A TOWER','Stand inside a gold ring until it fills up.',me.cap>0],['atk','ATTACK',t?'Hold the big button. It aims for you.':'Hold the left mouse button. Aim with the mouse.',me.hits>2],...(S.mut.noab?[]:[['ab',KIT[me.hero].ab.toUpperCase(),(t?'Tap the small button. ':'Press Space. ')+KIT[me.hero].abInfo,s.ab>0]]),['call','CALL YOUR TEAM',t?'Tap GO! and your bots will follow the order.':'Press 3 for GO! Your bots will follow the order.',s.call>0]];
     if(!this.net&&this.kind==='blitz'&&me.ult>=100&&!seen.ult&&!S.mut.noab){H.hint('ult','ULTIMATE READY',(t?'Tap the gold button. ':'Press Q. ')+KIT[me.hero].ultInfo,1);if(s.ul){seen.ult=1;SV.save()}return}
@@ -100,7 +109,7 @@ export class Match{
   /* ---------- the end ---------- */
   end(a,b){if(this.over)return;const S=this.S,H=this.app.hud;this.over=.01;music('off');H.hint('');H.e.offer.innerHTML='';
     if(this.kind==='rally'){const f=this.L[this.me],p=S.order.indexOf(f)+1;this.pl=p;H.banner(p===1?'WINNER':ord(p)+' PLACE',`${f.cr|0} crystals`,p===1?'huge':p<=3?'b huge':'w huge',3,2);sfx(p<=3?'win':'lose');if(p<=3){const v=this.V.F[this.me];this.V.fx.confetti(v.x,v.z,['#ffd35a','#ffffff','#c99bff','#6fd0ff'],90,3)}return}
-    const w=a===this.team,x=S.held(this.team),y=S.held(3-this.team),why={heat:'Both furnaces restored',guardian:'Frost King defeated',guardianTime:'The storm overwhelmed the expedition',time:`${x} – ${y} towers`,home:w?'Rival home tower captured':'Your home tower was captured',sudden:w?'You took the lead first':'They took the lead first',kos:'Decided on knockouts',draw:'Dead level'}[b]||'';this.won=w;this.draw=a===0;this.why=why;
+    const w=a===this.team,x=S.held(this.team),y=S.held(3-this.team),why={heat:'Both furnaces restored',guardian:'Frost King defeated',guardianTime:'The storm overwhelmed the expedition',time:`${x} – ${y} towers`,home:w?'Rival home tower captured':'Your home tower was captured',sudden:w?'You took the lead first':'They took the lead first',kos:'Decided on knockouts',draw:'Dead level'}[b]||'';if(w&&S.P[this.me].cos){S.P[this.me].cos.events=[];clip(S.P[this.me],'win',2.94)}this.won=w;this.draw=a===0;this.why=why;
     H.banner(a===0?'DRAW':w?'VICTORY':'DEFEAT',why,a===0?'w huge':w?'huge':'r huge',3,2);sfx(w?'win':'lose');const t=S.T[S.home[a||1]];if(w)for(const q of S.T)if(q.own===a)this.V.fx.confetti(q.x,q.z,['#6fd0ff','#ffffff','#ffd35a'],50,5)}
   // works out rewards and saves them; returns what the results screen shows
   settle(){const S=this.S,P=SV.P,me=this.L[this.me],R=this.kind==='rally',tag=this.cfg.tag,st=P.stats,out={kind:this.kind,un:[],q:[]};let sc,xp,coins,good;
@@ -132,5 +141,5 @@ export class Match{
     const last=k=>gained.findLast?.(q=>q.k===k),many=k=>gained.filter(q=>q.k===k).length>3;
     for(const u of gained){if((u.k==='level'||u.k==='hero')&&many(u.k)&&u!==last(u.k))continue;if(u.k==='level')out.un.push({ic:'star',t:'Level '+u.lv,c:60});else if(u.k==='unlock'){const n=MAPS[u.u]?'New map: '+MAPS[u.u].name:u.u==='siege'?'New fort: Siege Tank':'New hero: Captain Quack';out.un.push({ic:MAPS[u.u]?'map':u.u==='siege'?'fort':'team',t:n})}else if(u.k==='hero')out.un.push({ic:'team',t:`${HEROES[u.h].name} is level ${u.lv}`+(u.lv===2||u.lv===4?`. New mod: ${KIT[u.h].mods[u.lv===2?0:1][0]}`:'')});else if(u.k==='skin')out.un.push({ic:'crown',t:`Golden ${HEROES[u.h].name} unlocked`})}
     out.good=good;out.lv=P.lv;out.up=P.lv>lv0;SV.save();return out}
-  dispose(){if(this.realmHud)this.realmHud.hidden=true;this.app.hud.hide();this.app.input.on=false;this.app.input.reset();this.net?.ended?.();this.V.dispose();this.app.stage.begin();this.app.stage.labels(false)}
+  dispose(){this.cosBar?.dispose();if(this.realmHud)this.realmHud.hidden=true;this.app.hud.hide();this.app.input.on=false;this.app.input.reset();this.net?.ended?.();this.V.dispose();this.app.stage.begin();this.app.stage.labels(false)}
 }

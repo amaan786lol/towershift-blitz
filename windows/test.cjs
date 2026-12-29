@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),cp=require('node:child_process');
 const ctx={URL,window:{},TextDecoder,crypto:globalThis.crypto,atob,btoa,Uint8Array,AbortSignal,fetch:async()=>{throw Error('Unexpected download')}};
 vm.createContext(ctx);
-vm.runInContext(cp.execFileSync('unzip',['-p','windows/Towershift-Blitz-Windows-2.5.2.zip','game.js'],{maxBuffer:8e6}).toString(),ctx);
+vm.runInContext(cp.execFileSync('unzip',['-p','windows/Towershift-Blitz-Windows-2.9.3.zip','game.js'],{maxBuffer:8e6}).toString(),ctx);
 vm.runInContext(fs.readFileSync('windows/launcher.js','utf8').replace(/init\(\);\s*$/,''),ctx);
 (async()=>{
  const b=ctx.window.TSBundle,files=b.files;

@@ -1,6 +1,8 @@
 // Player accounts: log in, online saves and the profile screen. Used by the website and by the game.
 // These values are public by design. The database rules are what protect each player's save.
 import * as SV from './save.js';
+import {role,roleName,seal} from './verified.js';
+import {askManager,offerSave} from './keys.js';
 const FB={key:'AIzaSyBwJvWS4qX4NJEw7HC5Rkm8qUPaN7rILoU',project:'tower-shifts'};
 const ID='https://identitytoolkit.googleapis.com/v1/accounts:',TOK='https://securetoken.googleapis.com/v1/token',
   DOC=`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/players/`;
@@ -105,6 +107,7 @@ const CSS=`.tsa{--b:#2450e6;--b2:#3a64f2;--card:#fff;--chip:#e9eefa;--ink:#0b142
 .tsa .quiet{padding:12px 16px;border-radius:14px;background:var(--chip);font-size:15px}
 .tsa .link{margin-top:14px;padding:6px 0;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .tsa .msg{min-height:1.45em;margin-top:12px;font-weight:700;font-size:15px;color:var(--good)}.tsa .msg.bad{color:var(--bad)}
+.tsa h3 .seal{width:29px;height:29px;margin-left:8px;vertical-align:-6px}.tsa p.vline{font-weight:760;margin-top:4px;color:#7a3ff0}.tsa p.vline.dev{color:#a85f00}[data-theme=dark] .tsa p.vline{color:#c9acff}[data-theme=dark] .tsa p.vline.dev{color:#ffcf6b}
 .tsa .me{display:flex;align-items:center;gap:18px}.tsa .me>div:last-child{min-width:0;overflow-wrap:anywhere}
 .tsa .av{flex:none;display:grid;place-items:center;overflow:hidden;width:92px;height:92px;border-radius:50%;background:var(--c)}
 .tsa .av img{width:84%;height:84%;object-fit:contain}.tsa .av img.own{width:100%;height:100%;object-fit:cover}
@@ -149,12 +152,12 @@ export function mount(el,{pics={},changed=()=>{},extra=''}={}){
     for(const b of el.querySelectorAll('[data-t]'))b.onclick=()=>{tab=b.dataset.t;out();$('[name=email]').focus()};
     $('form').onsubmit=e=>{e.preventDefault();const m=$('[name=email]').value.trim(),p=$('[name=password]').value;
       if(!/^\S+@\S+\.\S+$/.test(m))return say('Check the email address.',true);if(up&&p.length<8)return say('Use at least 8 characters.',true);if(!p)return say('Type your password.',true);
-      busy($('.main'),async()=>{await(up?signup(m,p):login(m,p));note=up?'Account made. Your progress is saved online.':'';draw();changed()})};
+      busy($('.main'),async()=>{await(up?signup(m,p):login(m,p));offerSave(m,p);note=up?'Account made. Your progress is saved online.':'';draw();changed()})};
     const f=$('.link');if(f)f.onclick=()=>{const m=$('[name=email]').value.trim();if(!m)return say('Type your email above first.',true);busy(f,async()=>{await forgot(m);say('If that email has an account, a reset link is on its way. Check spam too.')})};
   }
   function mine(){
     const s=session(),P=SV.P,d={hero:s.hero||'rook',color:s.color||COLORS[0],pic:s.pic||''};
-    el.innerHTML=`<div class="tsa"><div class="me"><div class="av"></div><div><h3>${esc(P.name||'Player')}</h3><p>${esc(s.email)}</p></div></div>
+    el.innerHTML=`<div class="tsa"><div class="me"><div class="av"></div><div><h3>${esc(P.name||'Player')}${seal()}</h3><p>${esc(s.email)}</p>${role()?`<p class="vline ${role()}">Verified ${roleName().toLowerCase()} · The Hush unlocked</p>`:''}</div></div>
       <div class="st"><div><b>${P.lv}</b>Level</div><div><b>${P.coins.toLocaleString('en')}</b>Coins</div><div><b>${P.tr.toLocaleString('en')}</b>Trophies</div></div>
       <label class="f">Player name<input type="text" name="nm" maxlength="12" autocomplete="off" spellcheck="false" value="${esc(P.name)}"></label>
       <div class="f">Picture</div><div class="choose" id="tsa-h"></div>
@@ -185,4 +188,5 @@ export function open(pics,done){
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('.shut'))shut()});
   mount(o,{pics,extra:'<button type="button" class="shut">Close</button>',changed:()=>{touched=true}});
   o.querySelector('input,button')?.focus();
+  if(!session())askManager().then(c=>{const m=o.querySelector('[name=email]'),p=o.querySelector('form [name=password]');if(c&&c.id.includes('@')&&o.isConnected&&!session()&&m&&p&&!m.value&&!p.value){m.value=c.id;p.value=c.password;o.querySelector('.main')?.focus()}});
 }

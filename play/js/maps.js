@@ -13,7 +13,7 @@ export function sdIsle(s,x,z){
   return Math.min(Math.max(qx,qz),0)+hyp(Math.max(qx,0),Math.max(qz,0))-s.c;
 }
 export function sdStrip(b,x,z){const dx=x-b.cx,dz=z-b.cz,u=Math.abs(dx*b.ux+dz*b.uz)-b.hl,v=Math.abs(-dx*b.uz+dz*b.ux)-b.hw;return Math.min(Math.max(u,v),0)+hyp(Math.max(u,0),Math.max(v,0))}
-function strip(ax,az,bx,bz,w,o={}){const l=hyp(bx-ax,bz-az)||1;return{ax,az,bx,bz,cx:(ax+bx)/2,cz:(az+bz)/2,ux:(bx-ax)/l,uz:(bz-az)/l,hl:l/2,hw:w/2,w,...o}}
+export function strip(ax,az,bx,bz,w,o={}){const l=hyp(bx-ax,bz-az)||1;return{ax,az,bx,bz,cx:(ax+bx)/2,cz:(az+bz)/2,ux:(bx-ax)/l,uz:(bz-az)/l,hl:l/2,hw:w/2,w,...o}}
 
 /* ---------- map builder ---------- */
 function make(d){

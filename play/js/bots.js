@@ -12,7 +12,7 @@ for(const u of Object.values(units)){
 }
 export class Brains{
   constructor(S){this.S=S;this.b=new Map()}
-  step(dt){for(const p of this.S.P)if(p.bot)this.think(p,dt)}
+  step(dt){if(this.S.domain)return;for(const p of this.S.P)if(p.bot)this.think(p,dt)}
   mind(p){let b=this.b.get(p.id);if(!b){const R=this.S.R;b={goal:null,path:null,pi:0,tT:R()*.5,pT:0,sT:0,side:R()<.5?-1:1,stuck:0,lx:p.x,lz:p.z,cT:.4,off:R()*TAU,react:0,seen:-1,mood:R(),err:0,eT:0};this.b.set(p.id,b)}return b}
   think(p,dt){
     const S=this.S,I=p.in,b=this.mind(p),sk=S.skill[p.team],R=S.R;I.fire=0;I.ax=I.az=0;I.mx=I.mz=0;

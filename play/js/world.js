@@ -72,13 +72,58 @@ export function domeMat(c='#6fd0ff'){return new THREE.ShaderMaterial({transparen
   fragmentShader:'uniform vec3 uC;uniform float uT,uA;varying vec3 n,v,o;void main(){float f=pow(1.-abs(dot(n,v)),2.);vec3 q=normalize(o);float b=smoothstep(.93,1.,abs(sin(q.y*14.-uT*2.)))*.35+smoothstep(.95,1.,abs(sin(atan(q.x,q.z)*9.)))*.18;gl_FragColor=vec4(mix(uC,vec3(1.),f*.55),(f*.85+b*.6+.07)*uA);}'})}
 
 /* ---------- Tower Blitz world ---------- */
-export function buildBlitz(id,q=2,flip=false,keep=null){
-  const m0=MAPS[id],m=keep?{...m0,deco:m0.deco.filter(keep)}:m0,T={...THEMES[m.theme],flip},R=rng(m.seed*13+5),g=new THREE.Group(),W={g,T,bg:skyTex(T.sky),fog:T.fog,ticks:[],bridges:[],plats:[],gems:[],pads:[]};const mat=W.mat=clay();
-  const k=new Kit();m.isles.forEach(s=>island(k,s,T,R));
-  m.bridges.forEach((b,i)=>{if(b.sw)return;bridge(k,b,T,R)});
+export function buildBlitz(id,q=2,flip=false,keep=null,before=null){
+  const m0=typeof id==='string'?MAPS[id]:id,m=keep?{...m0,deco:m0.deco.filter(keep)}:m0,T={...THEMES[m.theme],flip},R=rng(m.seed*13+5),g=new THREE.Group(),W={g,T,bg:skyTex(T.sky),fog:T.fog,ticks:[],bridges:[],plats:[],gems:[],pads:[]};const mat=W.mat=clay();
+  const k=new Kit();
+  // Keep unchanged geometry batched. Only edited pieces need their own transforms.
+  const shiftIn=(piece,kind,o)=>{
+    if(piece===k)return;
+    const mesh=new THREE.Mesh(piece.build(),mat),origin=o.departed;
+    mesh.castShadow=q>1;mesh.receiveShadow=true;mesh.frustumCulled=false;g.add(mesh);
+    const duration=kind==='pillar'?.34:kind==='bridge'?.51:.56;
+    const animate=u=>{
+      const eased=u*u*(3-2*u),v=1-eased;
+      if(kind==='bridge'){
+        // Unfold from the first point chosen in the editor.
+        const a=Math.atan2(o.ux,o.uz);
+        if(!mesh.userData.aligned){
+          mesh.geometry.translate(-o.ax,0,-o.az).rotateY(-a);
+          mesh.rotation.y=a;mesh.userData.aligned=true
+        }
+        mesh.scale.z=.001+.999*eased;
+        mesh.position.set(o.ax,-1.25*v+.18*Math.sin(Math.PI*u),o.az)
+      }else if(origin){
+        mesh.position.set((origin.x-o.x)*v,1.45*Math.sin(eased*Math.PI),(origin.z-o.z)*v)
+      }else{
+        const rise=1-u;
+        mesh.position.y=-(kind==='pillar'?4:6)*rise**3+.25*Math.sin(u*Math.PI*2)*rise;
+        if(kind==='pillar')mesh.scale.y=1+.08*Math.sin(u*Math.PI*2)*rise;
+      }
+      if(u===1){mesh.position.y=0;mesh.scale.set(1,1,1)}
+    };
+    let t=0;animate(0);
+    W.ticks.push(dt=>{if(t>=duration)return;t+=dt;animate(Math.min(1,t/duration))})
+  };
+  m.isles.forEach(s=>{
+    const changed=before&&!before.isles.some(a=>a.x===s.x&&a.z===s.z&&a.r===s.r&&a.w===s.w&&a.d===s.d);
+    const part=changed?new Kit():k;
+    island(part,s,s.custom?{...T,rim:'#86e9df',lip:'#4477ab'}:T,R);
+    shiftIn(part,'island',s)
+  });
+  m.bridges.forEach(b=>{
+    if(b.sw)return;
+    const changed=before&&!before.bridges.some(a=>a.ax===b.ax&&a.az===b.az&&a.bx===b.bx&&a.bz===b.bz);
+    const part=changed?new Kit():k;
+    bridge(part,b,T,R);shiftIn(part,'bridge',b)
+  });
   // tiled plaza under each tower
   for(const t of m.towers){const r=t.home?4.1:3.4,n=t.home?16:12,c=T.plaza;for(let i=0;i<n;i++){const a0=i/n*TAU,a1=(i+1)/n*TAU,p=(a,q2,y=.03)=>[t.x+Math.sin(a)*q2,y,t.z+Math.cos(a)*q2];k.poly([[t.x,.03,t.z],p(a0,r*.72),p(a1,r*.72)],{c:shade(c,.86),gl:.2});k.poly([p(a0+.02,r*.75,.035),p(a0+.02,r,.035),p(a1-.02,r,.035),p(a1-.02,r*.75,.035)],{c:shade(c,.97+(i%2)*.06),gl:.25})}}
-  for(const o of m.solids)k.at(o.x,0,o.z,{ry:o.x},p=>{if(o.k==='pillar'){p.cyl(1.05,.4,8,{c:shade(T.plaza,.86)},.08);p.at(0,.4,0,z=>z.cyl(.72,2.9,8,{c:T.plaza,gl:.25,ao:(x,y)=>.8+y*.07},.05));p.at(0,3.3,0,z=>z.cyl(1,.42,8,{c:shade(T.plaza,.92)},.08));p.at(0,2.3,0,z=>z.cyl(.76,.22,8,{c:'#6fe3ff',g:.8},.02))}else{p.at(0,.7,0,z=>z.box(o.r*1.7,1.4,o.r*1.35,.14,{c:shade(T.plaza,.9),gl:.2,seg:1}));p.at(.15,1.75,0,{ry:.3},z=>z.box(o.r*1.25,.75,o.r*1.05,.12,{c:T.plaza,gl:.2,seg:1}));p.at(0,.75,o.r*.7,z=>bolt(z,.42,.06,{c:'#6fe3ff',g:.8}))}});
+  for(const o of m.solids){
+    const changed=before&&!before.solids.some(a=>a.x===o.x&&a.z===o.z&&a.k===o.k);
+    const part=changed?new Kit():k;
+    part.at(o.x,0,o.z,{ry:o.x},p=>{if(o.k==='pillar'){p.cyl(1.05,.4,8,{c:shade(T.plaza,.86)},.08);p.at(0,.4,0,z=>z.cyl(.72,2.9,8,{c:T.plaza,gl:.25,ao:(x,y)=>.8+y*.07},.05));p.at(0,3.3,0,z=>z.cyl(1,.42,8,{c:shade(T.plaza,.92)},.08));p.at(0,2.3,0,z=>z.cyl(.76,.22,8,{c:'#6fe3ff',g:.8},.02))}else{p.at(0,.7,0,z=>z.box(o.r*1.7,1.4,o.r*1.35,.14,{c:shade(T.plaza,.9),gl:.2,seg:1}));p.at(.15,1.75,0,{ry:.3},z=>z.box(o.r*1.25,.75,o.r*1.05,.12,{c:T.plaza,gl:.2,seg:1}));p.at(0,.75,o.r*.7,z=>bolt(z,.42,.06,{c:'#6fe3ff',g:.8}))}});
+    shiftIn(part,'pillar',o)
+  }
   // plates
   for(const p of m.plates){k.at(p.x,0,p.z,z=>{z.cyl(1.45,.09,8,{c:J.navy,gl:.5},.03);z.at(0,.09,0,y=>y.cyl(1.12,.07,8,{c:'#4d7dff',g:.7},.02));flatBolt(z,0,.18,0,.7,0,{c:'#ffffff',g:.9})})}
   for(const p of m.pads){k.at(p.x,0,p.z,{ry:Math.atan2(p.tx-p.x,p.tz-p.z)},z=>{z.cyl(1.5,.12,12,{c:J.navy,gl:.5},.04);z.at(0,.12,0,y=>y.cyl(1.2,.06,12,{c:'#19c9ef',g:.8},.02));for(let i=0;i<3;i++)z.at(0,.2,-.55+i*.55,{ry:Math.PI},y=>y.mat(chev(1,.36,.22),0,{c:'#ffffff',g:1}))})}

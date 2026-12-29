@@ -166,6 +166,7 @@ function workshop(id){
  return {geo:k.build(),lum:.59,lum2:1};
 }
 HEROES.lava={...HEROES.frost,name:'Lava King',role:'Caldera',c:'#cc3211',bg:'#ffb52e',h:3.34};
+Object.defineProperties(HEROES,{zenith:{value:{name:'Ali Zenith',h:3.8,role:'Celestial'}},hush:{value:{name:'The Hush',h:3.75,role:'Anomaly'}}});
 export const HERO_IDS=['lava','rook','zip','patch','nova','rift','frost','ember','moss','echo','flint','ali','duck'];
 // Art generated from the game's own clay material and articulated Kit geometry.
 // Rift Beacon: a backpack gate, split emitter and stabilising gauntlet.

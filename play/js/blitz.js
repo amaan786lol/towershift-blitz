@@ -20,6 +20,11 @@ Object.assign(KIT,{
 });
 for(const u of Object.values(F.units))KIT[u.id]=u.kit;
 KIT.lava={hp:3500,spd:8.4,cd:.10,range:12,atk:'Magma Trident',atkInfo:'Three molten bolts deal 210 each. Every third volley pierces.',ab:'Molten Guard',abCd:.8,abInfo:'Gain 1,100 shield and scorch nearby enemies for 330 damage.',ult:'Caldera',ultInfo:'Erupt for up to 1,400 damage, stun rivals and restore 900 HP.',stats:[5,5,5],mods:[['Wildfire','Every bolt pierces.'],['Obsidian','Increase shield to 1,600.']]};
+// Special roles stay out of the shop, CPU draft and multiplayer ID table.
+Object.defineProperties(KIT,{
+ zenith:{value:{hp:4200,spd:9,cd:.26,range:13,atk:'Binary Barrage',ab:'Event Horizon',abInfo:'Tap again to release stored shots.',abCd:6,ult:'The Last Star',ultInfo:'Unlimited dashes and three weapons for 15s.'}},
+ hush:{value:{hp:5000,spd:8.7,cd:.36,range:14,atk:'Vesper',ab:'Rift Step',abInfo:'Cut through a rival. Return within 4s to erase them.',abCd:6,ult:'Absolute Zero',ultInfo:'Freeze time for 8s and stack cuts.'}}
+});
 export const CALLS=['HOLD!','HELP!','GO!','BACK!'];
 const RING=5.2,HRING=5.9;
 export const ringOf=t=>t.home?HRING:RING;
@@ -128,7 +133,7 @@ export class Blitz{
   /* ---------- fighting ---------- */
   target(p,range,wall=true){let b=null,bd=range;for(const e of this.P){if(e.team===p.team||e.st!=='alive'||e.inv>0||e.y>3)continue;const d=hyp(e.x-p.x,e.z-p.z);if(d<bd){bd=d;b=e}}
     if(!b&&wall)for(const w of this.W)if(w.team!==p.team&&w.hp>0&&w.k!=='well'){const d=hyp(w.x-p.x,w.z-p.z);if(d<bd*.8){bd=d;b=w}}
-    if(!b){const h=this.T[this.home[3-p.team]],d=hyp(h.x-p.x,h.z-p.z);if(d<Math.max(range,4.6)&&this.t>45)b=h}return b}
+    if(!b&&!this.domain){const h=this.T[this.home[3-p.team]],d=hyp(h.x-p.x,h.z-p.z);if(d<Math.max(range,4.6)&&this.t>45)b=h}return b}
   aim(p){const I=p.in;if(I.ax||I.az)return Math.atan2(I.ax,I.az);const k=KIT[p.hero],e=this.target(p,k.range+1.6);if(e){const d=hyp(e.x-p.x,e.z-p.z),sp={lava:32,zip:31,flint:32,echo:20,moss:21,ember:23,patch:18,nova:17,duck:15,rift:25,frost:p.boss?22:26}[p.hero]||(F.units[p.hero]?25:0),l=sp?Math.min(.7,d/sp)*.75:0;return Math.atan2(e.x+(e.vx||0)*l-p.x,e.z+(e.vz||0)*l-p.z)}return p.h}
   shoot(p,k,h,sp,r,dmg,life,o){this.S.push({id:this.uid++,k,x:p.x+Math.sin(h)*(o?.off??.8),z:p.z+Math.cos(h)*(o?.off??.8),vx:Math.sin(h)*sp,vz:Math.cos(h)*sp,r,dmg,team:p.team,by:p.id,life,h,hit:null,...o})}
   attack(p){const h=this.aim(p),K=KIT[p.hero];p.cd=K.cd;p.aimT=.32;p.aimH=h;p.alt^=1;p.shots++;p.inv=0;this.ev('atk',p.id,p.alt);
@@ -219,7 +224,7 @@ export class Blitz{
   dent(w,dmg,by){if(w.hp<=0||w.k==='well')return;w.hp-=dmg;this.ev('dent',w.id,Math.round(w.x*10)/10,Math.round(w.z*10)/10);if(w.hp<=0)this.ev('break',w.k,Math.round(w.x*10)/10,Math.round(w.z*10)/10)}
   stand(t){t.ls=this.t+5;t.hp=Math.max(t.hp,480);this.ev('stand',t.i);for(const e of this.P)if(e.team!==t.home&&e.st==='alive'){const dx=e.x-t.x,dz=e.z-t.z,d=hyp(dx,dz)||1;if(d<9.5){e.stun=Math.max(e.stun,.45);if(!e.jp){e.kx+=dx/d*21;e.kz+=dz/d*21}}}}
   // attacks also chip the rival home tower
-  chip(p,x,z,dmg){const h=this.T[this.home[3-p.team]];if((this.guardian||this.realm==='heat')&&p.team===1)return false;if(this.t<45||this.phase!=='play'&&this.phase!=='sudden')return false;if(hyp(h.x-x,h.z-z)<3.1){if(h.ls>this.t)return true;h.hp-=dmg*.07;if(h.hp<500&&!h.ls)this.stand(h);h.hot=this.t;h.by=p.id;this.alarm(h);if(h.hp<=0)this.lost(h,p.team);return true}return false}
+  chip(p,x,z,dmg){if(this.domain)return false;const h=this.T[this.home[3-p.team]];if((this.guardian||this.realm==='heat')&&p.team===1)return false;if(this.t<45||this.phase!=='play'&&this.phase!=='sudden')return false;if(hyp(h.x-x,h.z-z)<3.1){if(h.ls>this.t)return true;h.hp-=dmg*.07;if(h.hp<500&&!h.ls)this.stand(h);h.hot=this.t;h.by=p.id;this.alarm(h);if(h.hp<=0)this.lost(h,p.team);return true}return false}
   shots(dt){const L=this.S;for(const s of L){s.life-=dt;const by=this.P[s.by];
       if(s.k==='rain'){if(s.life<=0){for(const e of this.P)if(e.team!==s.team&&e.st==='alive'&&e.y<2&&hyp(e.x-s.x,e.z-s.z)<s.r+.4)this.hurt(e,s.dmg,by,0,0,'rain');this.ev('splat',Math.round(s.x*10)/10,Math.round(s.z*10)/10)}continue}
       if(s.back!==undefined){s.t0+=dt;if(s.t0>s.back){if(!s.ret){s.ret=1;s.hit=null}const dx=by.x-s.x,dz=by.z-s.z,d=hyp(dx,dz)||1;if(d<1.1||by.st!=='alive'){s.life=0;continue}s.vx=dx/d*21;s.vz=dz/d*21}}
