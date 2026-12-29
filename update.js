@@ -4,7 +4,7 @@
         bar=document.getElementById('update-progress'),fill=bar?.querySelector('i');
   if(!button||!status||!bar)return;
   const base=new URL('./',location.href),game=new URL('play/',base),manifest=new URL('release.json',base);
-  let busy=false,ready=false,version='2.11.3';
+  let busy=false,ready=false,version='2.11.4';
   const set=(s,p)=>{status.textContent=s;bar.hidden=false;fill.style.width=p+'%';bar.setAttribute('aria-valuenow',String(p))};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   function workerVersion(w,ms=900){return new Promise(resolve=>{

@@ -1,6 +1,6 @@
 // THE LIVE EVENT: when it starts, who gets it, and the one Echo that everybody shares.
 // The address and key below are the public ones. The secret key never goes in the game.
-export const EVENT={id:'last-normal-day-9pm',name:'The Last Normal Day',start:Date.parse('2026-12-29T21:00:00+02:00'),end:Date.parse('2026-12-29T21:45:00+02:00') /* 0 and 0 switch it off */,url:'https://ercgzxfygtmcbfdgsqey.supabase.co',key:'sb_publishable_unvNpl59U1WWj9_isA-x8w_NdEDtTS_'};
+export const EVENT={id:'last-normal-day-9pm',name:'The Last Normal Day',start:0,end:0 /* 0 and 0 switch it off */,url:'https://ercgzxfygtmcbfdgsqey.supabase.co',key:'sb_publishable_unvNpl59U1WWj9_isA-x8w_NdEDtTS_'};
 import {sha} from './lock.js';
 import * as SV from './save.js';import {SKINS} from './view.js';
 let off=0;export const now=()=>Date.now()+off;
