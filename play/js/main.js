@@ -1,3 +1,4 @@
+import {openStudio,playHush} from './launch.js';
 import * as F from './foundry.js';
 // Starts the game and moves between the menus and matches.
 import {loadModels} from './engine.js';
@@ -18,20 +19,28 @@ import {mission,available} from './realms.js';
 import {HID} from './netcode.js';
 import {Online,invited} from './net.js';
 import * as SV from './save.js';
+import {canHush,role} from './verified.js';
+import {remember,watchLogo} from './secret.js';
 import * as AU from './audio.js';
 const $=s=>document.querySelector(s),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const NAMES=['Rocket','Pixel','Turbo','Comet','Waffles','Nugget','Pickle','Biscuit','Marble','Rumble','Noodle','Mango'];
 class App{
   constructor(){this.ui=$('#ui');this.scr='';this.arg=undefined;this.over=[];this.match=null;this.lobby=null}
-  async boot(hot){const say=(p,m)=>{$('#bootbar').style.width=p+'%';if(m)$('#bootmsg').textContent=m};SV.load();const P=SV.P;if(!P.name)P.name=NAMES[Math.random()*NAMES.length|0]+(10+Math.random()*89|0);if(!P.seen.dev){P.seen.dev=1;P.set.q=matchMedia('(pointer:coarse)').matches?1:2}SV.save(true);
+  async boot(hot){const say=(p,m)=>{$('#bootbar').style.width=p+'%';if(m)$('#bootmsg').textContent=m};if(!SV.badge)SV.load();const P=SV.P;if(!P.name)P.name=NAMES[Math.random()*NAMES.length|0]+(10+Math.random()*89|0);if(!P.seen.dev){P.seen.dev=1;P.set.q=matchMedia('(pointer:coarse)').matches?1:2}SV.save(true);
     try{this.stage=new Stage($('#gl'),$('#ov'))}catch(e){console.error(e);say(100,'This game needs 3D graphics (WebGL). Please turn it on, or try another browser.');return}
     this.input=new Input($('#hud'));this.hud=new Hud(this.input);this.input.onPause=()=>this.pause();document.body.classList.toggle('touch',this.input.touch);
     try{await Promise.all([loadModels('models.json',f=>say(10+f*80)),Promise.race([document.fonts?.load('900 20px Archivo'),new Promise(r=>setTimeout(r,1800))]).catch(()=>{})])}catch(e){console.error(e);say(100,'The models did not load. Check your connection and refresh the page.');return}
-    say(100);this.apply();this.wire();const link=SV.linkCloud();link.then(b=>{if(b){this.apply();if(!this.match&&this.lobby&&SC[this.scr])this.redraw()}});await Promise.race([link,new Promise(r=>setTimeout(r,1500))]);
-    for(const h of HERO_IDS.filter(h=>!F.units[h]||SV.P.own.includes(h)))for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));PIC.ali5=portrait(this.stage,'ali',skinOf('ali',5));for(const hero of Object.keys(SV.seasonSkins))PIC[hero+5]=portrait(this.stage,hero,skinOf(hero,5));
+    say(100);this.apply();this.wire();remember();watchLogo(r=>{if(!this.match&&SC[this.scr])this.redraw();if(r)AU.sfx('level')});const link=SV.linkCloud();link.then(b=>{if(b){this.apply();if(!this.match&&this.lobby&&SC[this.scr])this.redraw()}});await Promise.race([link,new Promise(r=>setTimeout(r,1500))]);
+    // Render the three visible portraits first. Defer the full roster until needed.
+    if(window.privateBuild){
+     for(const [h,i] of [['lava',0],['ali',5],['frost',0]])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i))
+    }else this.fillPortraits();
     this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(window.privateBuild?'testArena':hot&&!hot.room?'hub':'title',this.invite);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
+  fillPortraits(){if(this.portraitsDone)return;this.portraitsDone=true;
+    for(const h of HERO_IDS.filter(h=>!F.units[h]||SV.P.own.includes(h)))for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));PIC.ali5=portrait(this.stage,'ali',skinOf('ali',5));for(const hero of Object.keys(SV.seasonSkins))PIC[hero+5]=portrait(this.stage,hero,skinOf(hero,5));
+  }
   apply(){const s=SV.P.set;this.stage.setQ(s.q);this.stage.motion=!!s.shake&&!matchMedia('(prefers-reduced-motion:reduce)').matches;AU.volume(s.sfx,s.mus);document.body.classList.toggle('lefty',!!s.left)}
-  loop(t){requestAnimationFrame(q=>this.loop(q));const dt=cl((t-this.t)/1000,0,.06);this.t=t;if(!dt)return;this.stage.resize();if(this.match)this.match.frame(dt);else if(this.lobby){this.lobby.update(dt);this.stage.render(dt)}this.tickers?.forEach(f=>f(dt))}
+  loop(t){requestAnimationFrame(q=>this.loop(q));const dt=cl((t-this.t)/1000,0,.06);this.t=t;if(!dt||this.studio)return;this.stage.resize();if(this.match)this.match.frame(dt);else if(this.lobby&&this.scr!=='testArena'){this.lobby.update(dt);this.stage.render(dt)}this.tickers?.forEach(f=>f(dt))}
   /* ---------- screens ---------- */
   invite_(){const h=this.ui.querySelector('[data-share]');if(!h)return;let e=this.sh;if(!e){e=this.sh=document.createElement('claude-share');e.hidden=true;const b=document.createElement('button');b.className='btn y';b.innerHTML=ico('share')+'Invite';e.append(b)}h.replaceWith(e)}
   html(h,still){const a=document.activeElement,k=a?.dataset?.a?[a.dataset.a,a.dataset.v]:null,pn=this.ui.querySelector('.panel'),sc=pn?.scrollTop||0;const fold=still&&a?.closest?.('details[data-fold]')?.dataset.fold;
@@ -39,6 +48,7 @@ class App{
     if(fold){const opened=this.ui.querySelector('details[data-fold="'+fold+'"]');if(opened)opened.open=true}
     this.invite_();if(still){this.ui.firstElementChild?.style.setProperty('animation','none');const p=this.ui.querySelector('.panel');if(p)p.scrollTop=sc;if(k)for(const b of this.ui.querySelectorAll('[data-a]'))if(b.dataset.a===k[0]&&b.dataset.v===k[1]){b.focus({preventScroll:true});break}}}
   go(s,v){if(window.privateBuild&&!SV.badge)s="title";
+    if(s!=='testArena'&&s!=='title')this.fillPortraits();
     if(s==='pack')for(const h of HERO_IDS)PIC[h+0]??=portrait(this.stage,h,skinOf(h,0));
     if(s==='market'||s==='heroes'){
       const [id,i]=(v||'').split('/');
@@ -59,19 +69,21 @@ class App{
   meR(){return{...this.meB(),hull:P_hull(),c:SV.P.fc}}
   pick(L,k){if(L.length<2)return L[0];const w=this['l'+k];let m;do m=L[Math.random()*L.length|0];while(m===w);return this['l'+k]=m}
   async start(cfg){this.last=cfg;this.top=null;this.scr='match';AU.sfx('ok');const b=$('#boot'),inf=mapInfo(cfg.kind,cfg.map);b.innerHTML=`<div class="stripes"></div><div class="mapn"><div class="tag"><svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M14.6 1 4.2 13.7h6L8 23 20 9.4h-6.4L17.4 1z"/></svg><b>${esc(cfg.mode||(cfg.kind==='rally'?'FORT RALLY':'TOWER BLITZ'))}</b></div><h1>${inf.name.toUpperCase()}</h1><p>${inf.blurb||''}</p></div>`;b.classList.remove('off');this.ui.innerHTML='';AU.music('off');
-    await new Promise(r=>setTimeout(r,380));this.leave();const go=cfg.make?{...cfg,...cfg.make()}:cfg;this.match=new Match(this,go);this.stage.labels(true);this.match.V.update(.016,this.match.S,1);this.stage.render(.016);this.t=performance.now();await new Promise(r=>setTimeout(r,520));this.t=performance.now();b.classList.add('off')}
-  leave(){this.match?.dispose();this.match=null;this.lobby?.dispose();this.lobby=null}
+    await new Promise(r=>setTimeout(r,380));this.leave();const go=cfg.make?{...cfg,...cfg.make()}:cfg;this.match=new Match(this,go);if(this.stage.r.software&&go.kind==='blitz')this.stage.r.match=this.match;this.stage.labels(true);this.match.V.update(.016,this.match.S,1);this.stage.render(.016);this.t=performance.now();await new Promise(r=>setTimeout(r,520));this.t=performance.now();b.classList.add('off')}
+  leave(){if(this.stage.r.software)this.stage.r.match=null;this.match?.dispose();this.match=null;this.lobby?.dispose();this.lobby=null}
   home(s='hub',v){this.leave();this.lobby=new Lobby(this.stage);this.go(s,v)}
   quick(k=SV.P.mode){const P=SV.P;if(k==='rally')return this.start({kind:'rally',tag:'quick',map:P.arena||this.pick(Object.keys(ARENAS),'a'),time:150,make:()=>({players:rallyField(this.meR()),skill:cl(SV.rivalSkill()+.05,.15,.97)})});
     const first=P.stats.play===0;return this.start({kind:'blitz',tag:'quick',map:first?'sky':P.map||this.pick(SV.mapsOpen(),'m'),time:180,make:()=>({players:blitzTeams(this.meB(),first),skill:[0,first?.62:.55,SV.rivalSkill()]})})}
   realm(id){const q=mission(id);if(!q||!available(SV.P.campaign,id))return this.toast('Complete the previous quest first.');this.start({kind:'blitz',tag:'realm',realm:id,map:q.map,mode:'FROSTFALL · '+q.title.toUpperCase(),time:q.time,make:()=>{const players=blitzTeams(this.meB());if(id==='guardian'){players[7]={team:2,hero:'frost',name:'Frost King',mod:1,skin:0}}return {players,skill:[0,.67,q.skill]}}})}
   tour(){const r=round(),[k,m,mu]=r.m;this.start({kind:k,tag:'tour',map:m,mode:r.title,mut:mu?{[mu]:1}:{},time:k==='rally'?150:180,make:()=>k==='rally'?{players:rallyField(this.meR()),skill:r.sk}:{players:blitzTeams(this.meB()),skill:[0,.55,r.sk]}})}
   chal(id){const c=CHALS.find(q=>q[0]===id);this.start({kind:'blitz',tag:'chal',ch:id,map:c[1],mode:MUTES[id].name.toUpperCase(),mut:{[id]:id==='mirror'?SV.P.hero:1},time:150,make:()=>({players:blitzTeams(this.meB()),skill:[0,.55,cl(SV.rivalSkill(),.3,.9)]})})}
-  pause(){const m=this.match;if(!m||m.over||this.top)return;if(!m.net)m.paused=true;this.input.on=!!m.net;this.dialog('pause',m.net?1:0);return true}
+  pause(){const m=this.match;if(m?.editing)m.cosBar.close();if(!m||m.over||this.top)return;if(!m.net)m.paused=true;this.input.on=!!m.net;this.dialog('pause',m.net?1:0);return true}
   // a phone's Back button: one step back, or false when there is nothing left to step back from
   back(){if(this.top){const p=this.top==='pause';this.act[p?'resume':'close'].call(this);return true}if(this.match)return this.match.over?false:!!this.pause();if(this.scr==='results'){this.act.home.call(this);return true}const b=this.ui.querySelector('.bar button[aria-label=Back]');b?.click();return!!b}
-  finished(m){if(m.cfg.tag==='ranked'&&F.units[m.L[m.me].hero]&&F.openSeason)SV.P.foundry[m.L[m.me].hero].streak=this.savedRun||0;
-    this.res=m.settle();m.net?.over();this.res.online=!!m.net;this.input.on=false;this.hud.hide();this.scr='results';this.top=null;this.html(SC.results(this.res));AU.music('menu');if(this.res.up)AU.sfx('level')}
+  finished(m){if(m.cfg.starMatch&&m.cfg.tag==='trial'){
+      const id=m.L[m.me].hero;this.home('testArena');openStudio(this,id).then(()=>{if(m.won)this.studio?.choose(id,id==='hush'?21:14)});return
+    }if(m.cfg.tag==='ranked'&&F.units[m.L[m.me].hero]&&F.openSeason)SV.P.foundry[m.L[m.me].hero].streak=this.savedRun||0;
+    this.res=m.settle();this.res.hush=!!m.cfg.starMatch&&m.cfg.tag==='quick';m.net?.over();this.res.online=!!m.net;this.input.on=false;this.hud.hide();this.scr='results';this.top=null;this.html(SC.results(this.res));AU.music('menu');if(this.res.up)AU.sfx('level')}
   /* ---------- taps ---------- */
   wire(){const wake=()=>AU.start();for(const e of['pointerdown','pointerup','click','keydown'])addEventListener(e,wake,{capture:true});// iPhones allow sound only once the finger lifts
     
@@ -82,6 +94,8 @@ class App{
     // tap the hero to say hi, drag to spin
     let d=null;const gl=$('#gl');gl.addEventListener('pointerdown',e=>{if(!this.match&&this.lobby){d={x:e.clientX,m:0};try{gl.setPointerCapture(e.pointerId)}catch{}}});gl.addEventListener('pointermove',e=>{if(d&&this.lobby){const x=e.clientX-d.x;d.x=e.clientX;d.m+=Math.abs(x);this.lobby.drag(x)}});gl.addEventListener('pointerup',()=>{if(d&&d.m<8&&this.lobby){this.lobby.tap();AU.sfx('pop')}d=null})}
   act={
+    studio(){openStudio(this,'hush')},
+    hushplay(){return playHush(this)},
     start(){if(this.invite)return this.act.mode.call(this,'online');AU.sfx('ok');this.go('hub')},
     hub(){if(this.fromRank&&this.scr==='heroes'){const dest=this.fromRank;this.fromRank=false;return this.go('season',dest)}this.fromRank=false;AU.sfx('back');this.go('hub')},
     season(tab){AU.sfx('ui');this.go('season',tab)},
@@ -155,7 +169,7 @@ class App{
     aliClaim(v){const item=SV.claimAli(+v);if(item){this.redraw();this.toast('Claimed '+item)}},
     solar(){if(SV.P.own.includes('ali')&&SV.P.heroes.ali.skins.includes(5)){SV.P.heroes.ali.skin=5;SV.P.hero='ali';SV.save();this.go('hub')}},
     mode(v){if(v==='arenaTest')return this.act.testmenu.call(this);if(v==='shop')return this.go('market','all');if(v==='rank'||v==='pass')return this.go('season',v);AU.sfx('ui');const P=SV.P;if(v==='tour'||v==='chal'||v==='campaign'||v==='online'){if(v==='online'){if(!HID.includes(P.hero)){this.toast('Select a classic hero for online rooms. New heroes are solo for now.');return this.go('heroes',P.hero)}return this.online?.open();}return this.go(v)}P.mode=v;SV.save();this.go('hub')},
-    play(){this.quick()},realmgo(v){this.realm(v)},again(){const c=this.last;if(c.tag==='ranked')return this.act.rankplay.call(this);if(c.tag==='realm')return this.res?.realm?.pass?this.home('campaign'):this.realm(c.realm);if(c.tag==='tour')return this.home('tour');if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':this.last?.tag==='trial'?'testArena':this.last?.tag==='ranked'?'season':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':this.last?.tag==='realm'?'campaign':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
+    play(){this.quick()},realmgo(v){this.realm(v)},again(){const c=this.last;if(c.tag==='ranked')return this.act.rankplay.call(this);if(c.tag==='realm')return this.res?.realm?.pass?this.home('campaign'):this.realm(c.realm);if(c.tag==='tour')return this.home('tour');if(c.starMatch&&c.tag==='quick'&&canHush())return this.start(c);if(c.tag==='quick')return this.quick(c.kind);this.start(c)},home(){AU.sfx('back');const s=this.res?.secret;if(this.res?.online)this.online.leave();this.res=null;this.home(s?'reveal':(this.last?.tag==='trial'||this.last?.starMatch)?'testArena':this.last?.tag==='ranked'?'season':this.last?.tag==='tour'?'tour':this.last?.tag==='chal'?'chal':this.last?.tag==='realm'?'campaign':'hub')},swap(){AU.sfx('ui');this.home('heroes')},
     heroes(v){if(this.scr==='season')this.fromRank=this.arg||'rank';AU.sfx('ui');const P=SV.P,id=v||P.hero;if(v&&P.own.includes(v)){P.hero=v;SV.save()}this.go('heroes',id)},
     fort(){AU.sfx('ui');this.go('fort')},hull(v){AU.sfx('build');SV.P.hull=v;SV.save();this.redraw()},fc(v){AU.sfx('ui');SV.P.fc=+v;SV.save();this.redraw()},
     mod(v){AU.sfx('ui');SV.hero(this.arg||SV.P.hero).mod=+v;SV.save();this.redraw()},
@@ -173,7 +187,7 @@ class App{
     quitapp(){globalThis.TOWERSHIFT_APP.quit()},
     full(){AU.sfx('ui');if(globalThis.TOWERSHIFT_APP?.full)return globalThis.TOWERSHIFT_APP.full();const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen({navigationUI:'hide'})).catch(()=>this.toast('Full screen is blocked here.'))},
     resume(){AU.sfx('ok');const m=this.match;this.top=null;this.ui.querySelector('.dlg')?.remove();if(m){m.paused=false;this.input.reset();this.input.on=true;this.t=performance.now()}},
-    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home(t==='trial'?'testArena':t==='ranked'?'season':t==='tour'?'tour':t==='chal'?'chal':t==='realm'?'campaign':'hub')}
+    quit(){AU.sfx('back');const t=this.match?.cfg.tag;if(this.match?.net)return this.online.quit();this.home((t==='trial'||this.match?.cfg.starMatch)?'testArena':t==='ranked'?'season':t==='tour'?'tour':t==='chal'?'chal':t==='realm'?'campaign':'hub')}
   }
 }
 const P_hull=()=>SV.P.hull;

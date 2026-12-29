@@ -1,11 +1,11 @@
 {
-  "version": "2.5.2",
+  "version": "2.9.3",
   "name": "Frostfall • Season 01",
-  "cache": "towershift-2.5.2-season",
+  "cache": "towershift-2.9.3-hush",
   "platform": "web",
   "highlights": [
-    "32 heroes rebuilt with new armour, gear and lighting. Havoc keeps his classic look.",
-    "20 new heroes, the Coin Shop, Ranked, a free Battle Pass and Royal Trials.",
+    "New private access for verified developers and testers, with verified badges.",
+    "Your phone's password manager can now fill in your login.",
     "Your saves, coins and heroes carry over."
   ]
 }

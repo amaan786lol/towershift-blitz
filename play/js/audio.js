@@ -1,6 +1,6 @@
 // All sound is made on the spot with the Web Audio API: effects plus a small band that follows the match.
 let C=null,mg,sg,mus,noise,vol={sfx:.8,mus:.5};const last={};
-export function start(){if(C){if(C.state!=='running')C.resume().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();mg=C.createDynamicsCompressor();mg.threshold.value=-16;mg.ratio.value=5;mg.connect(C.destination);sg=C.createGain();sg.gain.value=vol.sfx;sg.connect(mg);mus=C.createGain();mus.gain.value=vol.mus*.5;mus.connect(mg);const b=C.createBuffer(1,C.sampleRate,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;tick()}
+export function start(){if(C){if(C.state!=='running')C.resume().catch(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;C=new A();mg=C.createDynamicsCompressor();mg.threshold.value=-16;mg.ratio.value=5;mg.connect(C.destination);sg=C.createGain();sg.gain.value=vol.sfx;sg.connect(mg);mus=C.createGain();mus.gain.value=vol.mus*.5;mus.connect(mg);const b=C.createBuffer(1,C.sampleRate,C.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;tick();rehearse()}
 export function volume(s,m){vol={sfx:s,mus:m};if(C){sg.gain.value=s;mus.gain.setTargetAtTime(m*.5,C.currentTime,.1)}}
 export const pause=on=>{if(C)(on?C.suspend():C.resume()).catch(()=>{})};
 function tone(f,d,o={}){if(!C)return;const t=C.currentTime+(o.at||0),n=C.createOscillator(),g=C.createGain();n.type=o.type||'triangle';n.frequency.setValueAtTime(f,t);if(o.to)n.frequency.exponentialRampToValueAtTime(Math.max(20,o.to),t+d);const v=(o.v??.3);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.a??.004));g.gain.exponentialRampToValueAtTime(.0008,t+d);let e=g;if(o.lp){const l=C.createBiquadFilter();l.type='lowpass';l.frequency.value=o.lp;g.connect(l);e=l}if(o.pan){const p=C.createStereoPanner?.();if(p){p.pan.value=Math.max(-1,Math.min(1,o.pan));e.connect(p);e=p}}n.connect(g);e.connect(o.out||sg);n.start(t);n.stop(t+d+.02)}
@@ -8,6 +8,19 @@ function hiss(d,o={}){if(!C)return;const t=C.currentTime+(o.at||0),n=C.createBuf
 const seq=(ns,step,o)=>ns.forEach((n,i)=>n&&tone(n,o.d||.18,{...o,at:(o.at||0)+i*step}));
 const N=n=>440*Math.pow(2,(n-69)/12);
 const S={
+  // Impacts and air pressure only. Music drops out as the barrier closes.
+  invoke:()=>{hiss(1.3,{f:210,to:4500,q:1.1,v:.21});tone(46,1.33,{to:128,v:.24,type:'sine'});hiss(.61,{at:.46,f:3600,to:320,v:.13})},
+  seal:()=>{tone(128,.95,{to:32,v:.52,type:'sine'});hiss(.75,{f:1200,to:76,v:.43,q:.45});tone(330,.16,{to:39,v:.16})},
+  verdict:()=>{hiss(.147,{f:7100,to:1350,q:1.7,v:.19});tone(750,.093,{to:82,v:.122,type:'triangle'});tone(117,.26,{to:36,v:.22,type:'sine',at:.03})},
+  gather:()=>{hiss(.86,{f:125,to:3310,v:.24,q:1.13});tone(37,.79,{to:162,v:.26,type:'sine'})},
+  // A held breath under each line, a fifth higher every time.
+  chant:({i=0,last})=>{const r=38+[0,3,7,12][i%4];for(const [n,v] of [[0,.1],[7,.055],[12.08,.035],[15,.02]])tone(N(r+n),2.1,{type:n?'triangle':'sine',v,a:.22,lp:900});hiss(1.5,{f:260,to:last?2600:900,q:1.6,v:.075});tone(52,.7,{type:'sine',to:36,v:.26})},
+  chantdone:()=>{tone(74,1.1,{type:'sine',to:27,v:.55});hiss(.7,{f:3200,to:160,v:.26,q:.5});for(const n of [50,57,62,69])tone(N(n),1.3,{type:'triangle',v:.07,a:.01,lp:2600})},
+  chantbreak:()=>{hiss(.3,{f:2400,to:300,v:.2});tone(210,.3,{to:70,v:.16})},
+  // boot on glass, then the glass answering
+  step:({side=0,big})=>{tone(big?86:98,big?.5:.19,{type:'sine',to:34,v:big?.5:.17});const n=[74,81,79,86][side%4];tone(N(n),big?.9:.42,{type:'sine',v:big?.06:.026,a:.012,at:.02});tone(N(n+7),.5,{type:'sine',v:.012,a:.02,at:.07})},
+  shatter:()=>{hiss(.98,{f:3630,to:188,v:.4,q:.45});tone(160,1.25,{to:28,type:'sine',v:.49});for(let i=0;i<9;i++)hiss(.12,{at:.025+i*.044,f:6500-i*459,to:1800,q:5,v:.082})},
+  unseal:()=>hiss(.53,{f:4000,to:155,v:.23,q:.52}),
   atk:({h,me,x})=>{const v=me?.2:.07,pan=(x||0)/22;if(h==='rook'){hiss(.12,{f:500,to:180,v:v*1.6});tone(150,.12,{to:60,v:v*1.5,pan})}else if(h==='zip')tone(900,.09,{type:'square',to:320,v:v*.45,lp:4200,pan});else if(h==='patch'){hiss(.14,{f:1600,to:700,v:v*.7});tone(420,.1,{to:260,v:v*.5,pan})}else if(h==='nova')tone(620,.2,{type:'sine',to:930,v:v*.9,pan});else if(h==='duck')seq([520,680,840],.035,{d:.07,type:'sine',v:v*.8,pan});else{tone(110,.2,{type:'sine',to:70,v:v*1.8,pan});tone(330,.12,{type:'square',v:v*.25,lp:1400,pan})}},
   hit:({big})=>{tone(big?210:320,.08,{type:'square',to:big?90:170,v:big?.2:.12,lp:2600});hiss(.05,{f:big?1400:2600,v:big?.2:.1})},hurt:()=>{tone(180,.16,{type:'sawtooth',to:80,v:.2,lp:1100});hiss(.08,{f:700,v:.16})},
   ko:({me})=>{const v=me?1:.45;tone(520,.32,{type:'square',to:70,v:.16*v,lp:2400});hiss(.35,{f:1800,to:200,v:.28*v});if(me)seq([N(76),N(83)],.07,{d:.16,v:.16,at:.06})},
@@ -32,3 +45,19 @@ function tick(){setInterval(()=>{if(!C||C.state!=='running'||mode==='off'||vol.m
       if(i%8===0||s.drum&&(i===6||i===11||i===14))tone(N(r-12),sp*(i%8===0?3.2:1.4),{...o,type:'triangle',v:.5});if(i%2===0)tone(N(r+12+s.arp[(i/2+bar*(s.drum?1:0))%8]),sp*1.7,{...o,type:'square',v:mode==='menu'?.05:.07,lp:mode==='final'?3200:2000});
       if(s.drum){if(i%8===0||s.drum>1&&i%4===0)tone(130,.12,{...o,type:'sine',to:44,v:.55});if(i%8===4)hiss(.12,{...o,f:1900,v:.22});if(i%2===0||s.drum>1)hiss(.03,{...o,f:7500,type:'highpass',v:i%4===2?.1:.05})}else if(i%16===0)[0,3,7].forEach(q=>tone(N(r+12+(q===3&&(r===41||r===48||r===43)?4:q)),sp*13,{...o,type:'sine',v:.07,a:.3}));
       if(bar===3&&i>=12&&s.drum)hiss(.05,{...o,f:1600+i*90,v:.14});next+=sp;step++}},40)}
+
+// His voice: recordings that live inside the game, so they need no network and sound the same on every phone.
+const takes={},talking=new Set();
+async function rehearse(){
+ if(takes.ready||!C)return;takes.ready=1;
+ const {VOICE}=await import('./voice.js');
+ for(const k in VOICE)try{const raw=atob(VOICE[k]),b=new Uint8Array(raw.length);for(let i=0;i<b.length;i++)b[i]=raw.charCodeAt(i);takes[k]=await C.decodeAudioData(b.buffer)}catch{}
+}
+export function speak(chant,line){
+ rehearse();const buf=takes[chant+'.'+line];if(!C||!buf||vol.sfx<.02)return;
+ const n=C.createBufferSource(),g=C.createGain(),t=C.currentTime;n.buffer=buf;g.gain.value=1.15;n.connect(g);g.connect(sg);n.start();
+ // the band drops back while he speaks
+ mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(vol.mus*.14,t,.08);mus.gain.setTargetAtTime(vol.mus*.5,t+buf.duration*.8,.5);
+ const it=[n,g];talking.add(it);n.onended=()=>talking.delete(it)
+}
+export function hushed(){for(const [n,g] of talking){const t=C.currentTime;g.gain.setTargetAtTime(0,t,.05);try{n.stop(t+.3)}catch{}}talking.clear()}
