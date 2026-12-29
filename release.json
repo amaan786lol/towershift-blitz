@@ -1,11 +1,11 @@
 {
-  "version": "2.11.0",
+  "version": "2.11.1",
   "name": "Frostfall • Season 01",
-  "cache": "towershift-2.11.0-echo",
+  "cache": "towershift-2.11.1-echo",
   "platform": "web",
   "highlights": [
-    "Something happens tonight at 8 PM.",
     "Fixes for online rooms.",
+    "A clear message on devices that can't show 3D graphics.",
     "Your saves, coins and heroes carry over."
   ]
 }

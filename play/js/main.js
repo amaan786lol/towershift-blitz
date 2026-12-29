@@ -37,7 +37,7 @@ class App{
     if(window.privateBuild){
      for(const [h,i] of [['lava',0],['ali',5],['frost',0]])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i))
     }else this.fillPortraits();
-    this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(window.privateBuild?'testArena':hot&&!hot.room?'hub':'title',this.invite);if(location.hash==='#echo')this.echoFight();watchEvent(this);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
+    this.lobby=new Lobby(this.stage);this.online=new Online(this);this.invite=invited()||hot?.room||'';this.go(window.privateBuild?'testArena':hot&&!hot.room?'hub':'title',this.invite);if(location.hash==='#echo'&&role()==='dev')this.echoFight();watchEvent(this);globalThis.claude?.hot?.snapshot?.(()=>({room:this.online.code||''}));addEventListener('resize',()=>{this.stage.resize()});this.t=performance.now();requestAnimationFrame(t=>this.loop(t));setTimeout(()=>$('#boot').classList.add('off'),Math.max(120,(globalThis.TOWERSHIFT_APP?.hold||0)-performance.now()));window.done=1}
   fillPortraits(){if(this.portraitsDone)return;this.portraitsDone=true;
     for(const h of HERO_IDS.filter(h=>!F.units[h]||SV.P.own.includes(h)))for(const i of[0,SV.P.heroes[h].skin])PIC[h+i]??=portrait(this.stage,h,skinOf(h,i));PIC.ali5=portrait(this.stage,'ali',skinOf('ali',5));for(const hero of Object.keys(SV.seasonSkins))PIC[hero+5]=portrait(this.stage,hero,skinOf(hero,5));
   }
@@ -105,6 +105,7 @@ class App{
     let d=null;const gl=$('#gl');gl.addEventListener('pointerdown',e=>{if(!this.match&&this.lobby){d={x:e.clientX,m:0};try{gl.setPointerCapture(e.pointerId)}catch{}}});gl.addEventListener('pointermove',e=>{if(d&&this.lobby){const x=e.clientX-d.x;d.x=e.clientX;d.m+=Math.abs(x);this.lobby.drag(x)}});gl.addEventListener('pointerup',()=>{if(d&&d.m<8&&this.lobby){this.lobby.tap();AU.sfx('pop')}d=null})}
   act={
     studio(){openStudio(this,'hush')},
+    echodev(){if(role()==='dev')this.echoFight()},
     hushplay(){if(!canHush())return;const m=document.getElementById('h-map-choice')?.value;if(m)SV.P.map=m;SV.P.hero='hush';SV.P.mode='blitz';SV.save();this.quick('blitz')},
     start(){if(this.invite)return this.act.mode.call(this,'online');AU.sfx('ok');this.go('hub')},
     hub(){if(this.fromRank&&this.scr==='heroes'){const dest=this.fromRank;this.fromRank=false;return this.go('season',dest)}this.fromRank=false;AU.sfx('back');this.go('hub')},
