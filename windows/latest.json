@@ -1,7 +1,7 @@
 {
-  "version": "2.11.1",
+  "version": "2.11.2",
   "name": "Frostfall \u2022 Season 01",
-  "cache": "towershift-2.11.1-echo",
+  "cache": "towershift-2.11.2-echo",
   "platform": "windows",
   "highlights": [
     "Fixes for online rooms.",
@@ -9,8 +9,8 @@
     "Your saves, coins and heroes carry over."
   ],
   "format": 1,
-  "build": 21101,
-  "commit": "3372f5734b04c94bb633f26682c4be0749ed7d1f",
+  "build": 21102,
+  "commit": "fc0ec33ada4f80f1359075f4bf1aa97404a9f09b",
   "files": {
     "art/cover.jpg": "21ea520b978fa9cc9942f55d06c25608a8c8aed3e0055d000122d89fb72d7047",
     "art/poster.jpg": "cf0d54e00857a44e214c198ac80d11ed9a707f91940576af19e1bcdc4667fc85",
@@ -66,8 +66,8 @@
     "js/realms.js": "dfe6c9087bdaff61150397ed30dda815bfa5a8dda96f949931f54ed8ccc166c4",
     "js/rig.js": "3e9f7a7e313058e405371be6a35762fb5e7f7b964fae421022465ac4e7b14663",
     "js/save.js": "3d5858fa797da99b103b0878560131fcda18adc102ccf4d9d94c92bf6ce43d07",
-    "js/secret.js": "4c733a85de879c17ef98b04cd7cbed54b5f91e86db2ce99656f61ac62036b7b9",
-    "js/showcase.js": "05ea2e2299edf17296d4210732646820cee2a67816e52fd1b2234e37a7fe89c4",
+    "js/secret.js": "5ce83cd1bed926417e1a777122a563e0835327d5c68ef82d1011bb54f91f0cd0",
+    "js/showcase.js": "c18cfafb376b55837c79996095371ef7af5f1b30d95063c9b9b3c54ade96ad16",
     "js/soft.js": "e5cf7edad005cd9938547734d4810972a753bce53837e2b43580c729692a3b1b",
     "js/space.js": "6fdad7d2c42eb6edaa4678c6c2a41e886493c84055890d0db3c91c95b18bce4b",
     "js/stage.js": "811812b47a7da79448e9ecb9bc307080d50f6ee450dcf6b53af9fb0657a17fe5",
@@ -78,7 +78,7 @@
     "js/throne.js": "4b0eef7fc05ab41b476dfbd83b22496ecdab3fcedb0146849676242bd8ad75e6",
     "js/tour.js": "863e03ee3e598d9e3a973acfd255fcb900d3379f6c10e1c12d287fc1c774cad5",
     "js/trousers.js": "5b9758fe58391671b956ecff2a346838be9b365528d9db731fe98478606c2461",
-    "js/ui.js": "4672e5597ce833edc89ee74012af97c6e7ddb038c4c1e173609a268ef613fff1",
+    "js/ui.js": "81ab45a20e788b9b4836e0aa2e0e6966996184bb7a22e71cb0075de976b56c3a",
     "js/verified.js": "4e7a6cb2479cff49a71485bee7bf83814f7101919134be92ea95719d2e5e6086",
     "js/view.js": "3da91cf1cd17aa3d6856a20386522115d2100b5a2184b48f78c602071794a045",
     "js/wake.js": "18549981ff7a68686b714378294cfe394b15dc36fd91f6328a563f9d0f8c08cf",
