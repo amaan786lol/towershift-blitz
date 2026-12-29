@@ -1,6 +1,6 @@
 // THE LIVE EVENT: when it starts, who gets it, and the one Echo that everybody shares.
 // The address and key below are the public ones. The secret key never goes in the game.
-export const EVENT={id:'last-normal-day',name:'The Last Normal Day',start:0,end:0 /* no date yet: 0 means nothing shows and nothing starts. Use Date.parse('2027-01-05T20:00:00+02:00') */,url:'https://ercgzxfygtmcbfdgsqey.supabase.co',key:'sb_publishable_unvNpl59U1WWj9_isA-x8w_NdEDtTS_'};
+export const EVENT={id:'last-normal-day-9pm',name:'The Last Normal Day',start:Date.parse('2026-12-29T21:00:00+02:00'),end:Date.parse('2026-12-29T21:45:00+02:00') /* 0 and 0 switch it off */,url:'https://ercgzxfygtmcbfdgsqey.supabase.co',key:'sb_publishable_unvNpl59U1WWj9_isA-x8w_NdEDtTS_'};
 import {sha} from './lock.js';
 import * as SV from './save.js';import {SKINS} from './view.js';
 let off=0;export const now=()=>Date.now()+off;
@@ -22,7 +22,7 @@ function gift(app){
  P.season.xp=Math.min(2000,P.season.xp+1000);P.coins+=1000;SV.save(true);
  const d=document.createElement('div');d.className='door';d.id='ali-pack';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label','Ali Pack');
  d.innerHTML='<section><h2>THE ALI PACK</h2><p>For being Ali.</p><ul><li>Ali and all his skins</li><li>The Hush</li><li>+1,000 Battle Pass XP</li><li>+1,000 coins</li></ul><button class="h-primary">Thanks!</button></section>';
- d.onclick=e=>{if(e.target.closest('button')){d.remove();app.redraw?.();if(state()==='before')app.toast('See you at 8.')}};document.body.append(d);app.redraw?.()
+ d.onclick=e=>{if(e.target.closest('button')){d.remove();app.redraw?.();if(state()==='before')app.toast('See you at 9.')}};document.body.append(d);app.redraw?.()
 }
 const two=n=>String(n).padStart(2,'0');
 export function left(ms){const s=Math.max(0,Math.ceil(ms/1000)),h=s/3600|0;return (h?h+':':'')+two((s/60|0)%60)+':'+two(s%60)}
