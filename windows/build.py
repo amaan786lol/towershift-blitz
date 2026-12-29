@@ -14,7 +14,7 @@ files={p.relative_to(play).as_posix():p.read_bytes() for p in paths}
 meta['files']={k:hashlib.sha256(v).hexdigest() for k,v in files.items()}
 (base/'latest.json').write_text(json.dumps(meta,indent=2)+'\n')
 bundle='window.TSBundle='+json.dumps({'meta':meta,'files':{k:base64.b64encode(v).decode() for k,v in files.items()}},separators=(',',':'))+';'
-with ZipFile(root/'windows/Towershift-Blitz-Windows-2.11.0.zip','w',ZIP_DEFLATED,compresslevel=9) as z:
+with ZipFile(root/'windows/Towershift-Blitz-Windows-2.11.1.zip','w',ZIP_DEFLATED,compresslevel=9) as z:
  for p in ['launcher.js','launcher.html','Start Towershift.cmd','README.txt']:
   z.write(base/p,p)
  z.writestr('game.js',bundle)

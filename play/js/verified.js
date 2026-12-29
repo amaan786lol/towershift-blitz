@@ -1,10 +1,11 @@
 // Who is verified, and what that opens. The badge comes from a private code (secret.js).
 import {badge} from './save.js';
+import {isGuest} from './event.js';
 const kinds={dev:'Developer',tester:'Tester'};
 let mine='';
 export const setRole=r=>{mine=kinds[r]?r:''};
 export const role=()=>mine||(badge?'tester':'');
-export const canHush=()=>!!role();
+export const canHush=()=>!!role()||isGuest();
 // The Hush is a what-if hero: verified developers and testers only
 export const owns=(P,h)=>h==='hush'?canHush():P.own.includes(h);
 export const roleName=(r=role())=>kinds[r]||'';
