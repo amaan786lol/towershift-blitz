@@ -50,6 +50,8 @@ export const lists={
  ['end','The End of Everything',4.6,'Absolute Erasure · the world comes apart around a single raised hand.'],
  ['true','True Nothingness',3.4,'The halo separates and the wings open at maximum Authority.'],
  ['override','Override',2.35,'X · Change the rules of combat. Choose a power to preview its motion.'],
+ ['seize','Grip',2.2,'E · Take hold of an island, a bridge or a rock and move it while the fight goes on.'],
+ ['slam','Grip slam',1.8,'E again · Drop it on them. Anyone underneath is thrown.'],
  ['world','World powers',2.36,'Powers › World · Command the entire field, from the sky to the side towers.'],
  ['reshape','Reshape arena',2.05,'M · Pause the battle to change ground, cover, towers and fighters anywhere.'],
  ['chant','Empowerment chants',4,'Hold a skill to speak its chant. Finish the last line and the move lands far harder. Pick one to hear it.'],

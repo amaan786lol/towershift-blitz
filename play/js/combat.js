@@ -2,6 +2,7 @@
 import {prices,edicts,modes,rules,weapons,meta} from './catalog.js';
 import {CHANTS,chantOf,lineAt} from './chant.js';
 import {attachDomain,snapshotField} from './domain.js';
+import {begin,aimed,drag,onPiece,renew,KINDS} from './grip.js';
 import {ground} from './maps.js';
 const dist=(p,q)=>Math.hypot(q.x-p.x,q.z-p.z),alive=p=>p.st==='alive',tau=Math.PI*2;
 const clamp=(a,l,h)=>Math.max(l,Math.min(h,a));
@@ -59,6 +60,7 @@ function cast(p,key,len,hit,exe,extra={}){
 }
 function hushTick(g,p,dt){
  const q=p.cos;
+ gripTick(g,p,dt);
  q.lock=Math.max(0,(q.lock||0)-dt);
  if(q.beats?.length){
   const pending=q.beats;q.beats=[];
@@ -77,15 +79,15 @@ function scythe(g,p,h,k,hold){
   p.cd=.145;
   if(!q.channel){q.channel=true;clip(p,'stream',.68)}
   q.beam=.19;q.angle=h;
-  shoot(g,p,h,226,39,'wave',.62);
+  shoot(g,p,h,330,39,'wave',.62);
   if(q.clone>0)shoot(g,p,h+.095,142,33,'bolt');
   return
  }
- const len=[.37,.41,.53][k];p.cd=len-.04;q.channel=false;
+ const len=[.5,.5,.72][k];p.cd=len-.04;q.channel=false;
  clip(p,'combo',len,{hit:k});
- after(p,len*(k===2?.49:.37),()=>{
+ after(p,len*.47,()=>{
   const reach=[13,15,17][k],sx=Math.sin(h),sz=Math.cos(h);
-  shoot(g,p,h,[410,350,660][k],reach,'wave',k===2?1.38:1.05);
+  {const w=k===2?1.6:1.25;shoot(g,p,h,[860,700,1450][k],reach+7,'wave',w);for(const a of [-.22,.22])shoot(g,p,h+a,[430,350,725][k],reach+3,'wave',w*.8)}
   if(q.clone>0)shoot(g,p,h-.12,310,reach,'bolt');
   for(const e of foes(g,p,k===1?11:5.3)){
    if(Math.cos(az(p,e)-h)<(k===1?.69:.03))continue;
@@ -136,6 +138,48 @@ function releaseWell(g,p){
   trace(g,'blast',p,p,.91);for(const e of foes(g,p))trace(g,'cleave',e);
   for(let i=0;i<Math.min(18,n);i++)shoot(g,p,tau*i/Math.min(18,n),210,21,'bolt')
  },{emp})
+}
+// ---- the grip: he takes hold of a piece of the arena and moves it, with everyone on it ----
+const GRIP={time:7,cd:5};
+function grab(g,p){
+ const q=p.cos;
+ if(q.grip)return drop(g,p);
+ if(q.gripCD>0){tell(p,'Grip · '+q.gripCD.toFixed(1)+'s',.7);return}
+ if(g.stop&&g.stop.owner!==p.id||g.domain||g.paradox)return;
+ const h=g.in_aim(p),hit=aimed(g,p,h),G=hit&&begin(g,...hit);
+ if(!G){tell(p,'Nothing here to move');return}
+ const d=Math.max(7,Math.min(30,dist(p,{x:G.x0,z:G.z0})));
+ q.grip=G;Object.assign(G,{left:GRIP.time,reach:d,hit:{},age:0});G.h=az(p,{x:G.x0,z:G.z0});
+ clip(p,'seize',.55);q.lock=.2;g.ev('grab',p.id,KINDS.indexOf(G.t));tell(p,'Walk or aim to move it · tap to slam',2.4)
+}
+export function drop(g,p,quiet=false){
+ const q=p.cos,G=q.grip;if(!G)return;q.grip=null;q.gripCD=q.free>0?1:GRIP.cd;
+ (g.moves??=[]).push([KINDS.indexOf(G.t),G.i,Math.round(G.dx*10),Math.round(G.dz*10)]);place10(g,G);renew(g);g.memory=[];g.nextSnap=0;
+ const x=G.x0+G.dx,z=G.z0+G.dz;g.ev('drop',p.id,x,z,G.r);if(quiet)return;
+ clip(p,'slam',.7);
+ for(const e of foes(g,p)){
+  const on=onPiece(G,e.x,e.z),d=Math.hypot(e.x-x,e.z-z);
+  if(on){g.hurt(e,420,p,0,0,'slam');e.stun=Math.max(e.stun,.8)}
+  else if(d<G.r+4){const a=Math.atan2(e.x-x,e.z-z);g.hurt(e,760,p,Math.sin(a)*17,Math.cos(a)*17,'slam');e.stun=Math.max(e.stun,.45)}
+ }
+ trace(g,'quake',{x,z},{x:p.x,z:p.z},.95,{r:G.r+4})
+}
+// settle on the same rounded numbers the guests will use
+function place10(g,G){const dx=Math.round(G.dx*10)/10,dz=Math.round(G.dz*10)/10;drag(g,G,G.x0+dx,G.z0+dz,1,1e4)}
+function gripTick(g,p,dt){
+ const q=p.cos,G=q.grip;q.gripCD=Math.max(0,(q.gripCD||0)-dt);if(!G)return;
+ G.age+=dt;if((G.left-=dt)<=0||p.stun>0||p.lift>0||p.erased>0)return drop(g,p);
+ // it hangs in front of him: aim to swing it, walk to carry it
+ const I=p.in,aim=I.fire&&(I.ax||I.az)?Math.atan2(I.ax,I.az):Math.hypot(I.mx,I.mz)>.25?Math.atan2(I.mx,I.mz):G.h;
+ let turn=Math.atan2(Math.sin(aim-G.h),Math.cos(aim-G.h));G.h+=turn*(1-Math.exp(-3.4*dt));
+ const near=6+Math.min(9,G.r*.95);G.reach+=(near-G.reach)*(1-Math.exp(-1.5*dt));
+ const [dx,dz]=drag(g,G,p.x+Math.sin(G.h)*G.reach,p.z+Math.cos(G.h)*G.reach,dt);
+ G.v=Math.hypot(dx,dz)/dt;p.aimT=.2;p.aimH=G.h;
+ // anything it ploughs through gets hit
+ if(G.v>4)for(const e of foes(g,p)){
+  if(onPiece(G,e.x,e.z)||G.hit[e.id]>g.t)continue;const x=G.x0+G.dx,z=G.z0+G.dz,d=Math.hypot(e.x-x,e.z-z);
+  if(d<Math.min(G.r,5)+1.2){G.hit[e.id]=g.t+.7;const a=Math.atan2(e.x-x,e.z-z);g.hurt(e,360,p,Math.sin(a)*13,Math.cos(a)*13,'slam')}
+ }
 }
 // ---- chants ----
 // Holding a skill speaks its chant. Letting go early casts the plain version; a stun breaks it.
@@ -417,6 +461,7 @@ function cycle(g,p,dt){
   if(g.t>(q.botNext||7)&&dist(p,e)<10){q.botNext=g.t+3.1;q.queue.push(Math.floor(g.t/3)%4)}
   if(p.ult>=100&&g.t>21&&g.t>(q.last??0)+17&&dist(p,e)<9&&!(e.cos&&e.ult>=100))p.in.ul=1
  }
+ if(q.h&&q.queue.includes(6)){q.queue=q.queue.filter(n=>n!==6);g.invoke(p);if(g.domain?.inside===false)return}
  if(q.chant&&(p.stun>0||p.jp))chantTick(g,p,dt);
  if(p.stun>0||p.jp||g.mut.noab){
   if(q.h&&p.jp&&!g.mut.noab&&!p.stun&&(q.queue.length||p.in.ab)){
@@ -430,14 +475,16 @@ function cycle(g,p,dt){
   if(q.chant){q.queue=[];p.in.ab=0;chantTick(g,p,dt);if(q.chant||g.domain)return}
  }
  for(let n of q.queue.splice(0)){
+  if(q.h&&n===7){grab(g,p);continue}
   if(q.h&&n>=40&&n<46)held[n-40](g,p);
   else if(n<4)skill(g,p,n);
   else if(n===4&&!q.h){q.mode=(q.mode+1)%3;tell(p,modes[q.mode])}
   else if(g.domain)continue;
   else if(q.h&&n===15&&q.auth>=prices[5])chant(g,p,'ascend',()=>seal(g,p,5));
   else if(q.h&&n>=10&&n<16)seal(g,p,n-10);
-  else if(q.h&&n>=20&&n<26)override(g,p,n-20);
-  else if(q.h&&n>=30&&n<36)chant(g,p,'world',()=>worldPower(g,p,n-30))
+  else if(q.h&&n>=20&&n<26){if(g.shared&&q.ovCD>g.t)tell(p,'Override · '+Math.ceil(q.ovCD-g.t)+'s');else{q.ovCD=g.t+45;override(g,p,n-20)}}
+  else if(q.h&&n>=30&&n<36&&g.shared&&q.worldCD>g.t)tell(p,'World powers · '+Math.ceil(q.worldCD-g.t)+'s');
+  else if(q.h&&n>=30&&n<36)q.worldCD=g.t+20,chant(g,p,'world',()=>worldPower(g,p,n-30))
  }
  if(p.in.ab){skill(g,p,0);p.in.ab=0}
  if(g.domain)p.in.ul=0;
@@ -446,8 +493,9 @@ function cycle(g,p,dt){
 }
 export function install(g,kit,rival){
  g.skills=kit;g.clashReady=!!rival;g.memory=[];g.nextSnap=0;
- const list=g.P.filter(p=>isStar(p.hero));if(!list.length)return;
+ const list=g.P.filter(p=>isStar(p.hero));g.stars=list;
  attachDomain(g,clip);
+ g.adopt=p=>{const on=isStar(p.hero),i=list.indexOf(p);if(on&&(i<0||!p.cos)){if(i<0)list.push(p);setupHero(p)}else if(!on&&i>=0){if(p.cos.grip)drop(g,p,true);list.splice(i,1);p.cos=null}};
  for(const p of list){setupHero(p);if(rival){
    p.ult=100;
    // Put the opposing heroes in sight of one another on the central island.
@@ -472,8 +520,10 @@ export function install(g,kit,rival){
   }
   const q=p?.cos;
   if(e.cos?.star>0)kx=kz=0;
+  if(q?.h&&p.team!==e.team)dmg*=1.3; // he is earned, and he hits like it
   if(q){dmg*=1+.02*q.stacks;if(q.boss>0)dmg*=2.5;if(q.h)e.sh=0}
   const n=old.hurt(e,dmg,p,kx,kz,k);
+  if(n&&q?.h&&p.team!==e.team)old.mend(p,n*.08,p);
   if(n&&q&&!q.h&&p.team!==e.team){
    let prev=q.stacks;q.stacks=Math.min(50,q.stacks+1);q.lastHit=g.t;
    if(q.stacks===50&&prev<50){clip(p,'ascend',1.5);tell(p,'ZENITH UNBOUND')}
@@ -486,6 +536,8 @@ export function install(g,kit,rival){
  g.ko=(p,by)=>{
   if(p.cos&&!p.cos.h&&!p.cos.used){let q=p.cos;q.used=true;q.second=5;q.low=true;p.hp=1;p.inv=5;p.rgT=5;p.stun=0;clip(p,'second',2.2);tell(p,'ONE MORE · HIT TO HEAL',3);return}
   old.ko(p,by);
+  // every knockout feeds him: faster for four seconds, skills come back sooner, Zero charges
+  if(by?.cos?.h&&by.team!==p.team){const q=by.cos;by.haste=Math.max(by.haste,4);q.cd=q.cd.map(n=>Math.max(0,n-2.5));q.gripCD=Math.max(0,(q.gripCD||0)-2.5);by.domainCD=Math.max(0,(by.domainCD||0)-2.5);by.ult=Math.min(100,by.ult+12);q.auth=clamp(q.auth+6,0,100);old.mend(by,450,by)}
   if(by?.cos&&!by.cos.h){by.cos.dash=Math.min(3,by.cos.dash+1);by.cos.cd[1]=0}
  };
  g.actor=(p,dt)=>{
@@ -514,6 +566,7 @@ export function install(g,kit,rival){
   old.shots(dt);g.S.push(...stuck)
  };
  g.step=dt=>{
+  for(const p of list)if(p.cos.grip&&(g.domain||p.st!=='alive'||!g.live()))drop(g,p,true);
   if(g.traces?.length)g.traces=g.traces.filter(e=>(e.t+=dt)<e.life);
   for(let p of list){const q=p.cos;for(let e of q.events)e.t+=dt;q.events=q.events.filter(e=>e.t<e.len)}
   if(g.domain){g.domainStep(dt);return}

@@ -1,7 +1,7 @@
 import {CHANTS} from './chant.js';
 import {role} from './verified.js';
 import {HushBar} from './console.js';
-import {install,clip} from './combat.js';import {Bar} from './arena.js';
+import {install,clip,isStar} from './combat.js';import {Bar} from './arena.js';
 import * as F from './foundry.js';
 // One running match: rules and bots (or the network), picture, sound, announcements and the final score.
 import {Blitz,STEP,KIT,MUTES} from './blitz.js';
@@ -10,7 +10,7 @@ import {Rally,Drivers} from './rally.js';
 import {BlitzView,RallyView,SKINS} from './view.js';
 import {MAPS,ARENAS,hyp} from './maps.js';
 import {HEROES,TOWERS,PARTS} from './models.js';
-import {sfx,music,speak,hushed} from './audio.js';
+import {sfx,music} from './audio.js';
 import {ord} from './hud.js';
 import * as SV from './save.js';
 import {played} from './tour.js';
@@ -29,11 +29,14 @@ export class Match{
   // cfg: {kind,map,players,me,mut,skill,time,seed,tag,label,mode,net}
   constructor(app,cfg){this.app=app;this.cfg=cfg;this.kind=cfg.kind;const R=cfg.kind==='rally';this.net=cfg.net||null;
     const o={map:cfg.map,players:cfg.players,time:cfg.time,seed:cfg.seed,mut:cfg.mut||{},skill:cfg.skill,realm:cfg.realm,chest:cfg.tag!=='realm'||cfg.realm==='crest'};this.S=R?new Rally(o):new Blitz(o);this.brain=R?new Drivers(this.S):new Brains(this.S);this.me=cfg.me??0;
-    if(cfg.starMatch)install(this.S,KIT,cfg.clash);
+    const star=!R&&this.S.P.some(p=>isStar(p.hero));this.S.shared=!!cfg.net;if(!R&&(star||cfg.net))install(this.S,KIT,cfg.clash);
     this.V=R?new RallyView(app.stage,this.S,this.me):new BlitzView(app.stage,this.S,this.me);this.L=R?this.S.F:this.S.P;if(this.L[this.me])this.L[this.me].seal=role();this.team=R?0:this.L[this.me].team;this.I={mx:0,mz:0,fire:0,ax:0,az:0,ab:0,ul:0,call:0,bo:0,pick:-1};this.L[this.me].in=this.I;
     this.acc=0;this.last=0;this.ks=0;this.kt=-9;this.over=0;this.t=0;this.hT=0;this.hi=0;this.stat={move:0,ab:0,ul:0,call:0,ram:0,cry:0,gem:0,parts:0};this.lx=this.L[this.me].x;this.lz=this.L[this.me].z;this.paused=false;this.chest=0;this.had=R?[]:this.S.T.map(t=>t.own);this.place=9;
     app.hud.begin({kind:cfg.kind,mode:cfg.mode||(R?'FORT RALLY':'TOWER BLITZ'),label:(cfg.label||mapInfo(cfg.kind,cfg.map).name).toUpperCase(),hero:R?null:this.L[this.me].hero,noab:cfg.mut?.noab});app.hud.koBy='';this.realmHud=document.querySelector('#realm-status');if(this.realmHud){this.realmHud.hidden=cfg.tag!=='realm';this.realmHud.innerHTML=''}
-    app.input.reset();app.input.on=true;if(cfg.starMatch)this.cosBar=this.L[this.me].cos.h?new HushBar(this):new Bar(this);const m=cfg.mut||{},mk=Object.keys(m)[0];if(cfg.tag==='realm')app.hud.banner(mission(cfg.realm).title.toUpperCase(),mission(cfg.realm).objective,'b',3,2);else if(!cfg.late)app.hud.banner(R?'COLLECT CRYSTALS':'CAPTURE THE TOWERS',mk?MUTES[mk].info:R?'Grow your fort. Most crystals wins.':'Hold the most towers when time runs out',R?'v':'',2.3,1);music('off');this.net?.attach(this)}
+    app.input.reset();app.input.on=true;if(!R&&this.L[this.me].cos)this.bar();const m=cfg.mut||{},mk=Object.keys(m)[0];if(cfg.tag==='realm')app.hud.banner(mission(cfg.realm).title.toUpperCase(),mission(cfg.realm).objective,'b',3,2);else if(!cfg.late)app.hud.banner(R?'COLLECT CRYSTALS':'CAPTURE THE TOWERS',mk?MUTES[mk].info:R?'Grow your fort. Most crystals wins.':'Hold the most towers when time runs out',R?'v':'',2.3,1);music('off');this.net?.attach(this)}
+  // a seat changed hands: give or take the powers that go with the hero
+  adopt(i){const S=this.S,p=S.P[i];if(!S.adopt)return;S.adopt(p);if(p.cos?.h)this.V.awaken();if(i===this.me)this.bar()}
+  bar(){this.cosBar?.dispose();this.cosBar=this.L[this.me].cos?this.L[this.me].cos.h?new HushBar(this):new Bar(this):null}
   /* ---------- input ---------- */
   read(){const r=this.app.input.read(),st=this.app.stage,I=this.I,S=this.S,d=st.dir(r.mx,r.my);I.mx=d[0];I.mz=d[1];const w=(x,y)=>{const q=st.dir(x,y/Math.sin(Math.max(.3,st.pitch))),l=hyp(q[0],q[1])||1;return[q[0]/l,q[1]/l]};
     if(r.call){I.call=r.call;this.stat.call++}
@@ -44,7 +47,7 @@ export class Match{
     if(r.sk){[I.ax,I.az]=w(...r.sk)}else if(r.aim){[I.ax,I.az]=w(...r.aim);this.V.aim=[I.ax,I.az,'at']}else if(r.cursor){const v=this.V.H[this.me],p=st.proj(v.x,1,v.z);[I.ax,I.az]=w(this.app.input.mouse.x-p.x,this.app.input.mouse.y-p.y)}else if(!held)I.ax=I.az=0;
     if(r.hold){const q=w(r.hold[0],r.hold[1]);this.V.aim=[q[0],q[1],r.hold[2]]}}
   /* ---------- one picture ---------- */
-  frame(dt){if(this.editing)return;const S=this.S,A=this.app;this.t+=dt;if(!this.paused||this.net){this.read();const sl=this.over&&this.over<.9&&!this.net?.35:1;if(this.over)this.over+=dt;
+  frame(dt){if(this.editing&&!this.net)return;const S=this.S,A=this.app;this.t+=dt;if(!this.paused||this.net){this.read();const sl=this.over&&this.over<.9&&!this.net?.35:1;if(this.over)this.over+=dt;
       if(this.net){this.net.frame(this,dt)}else{this.acc+=dt*sl;let n=0;while(this.acc>=STEP&&n<5){this.V.pre(S);this.brain.step(STEP);S.step(STEP);this.acc-=STEP;n++;this.events()}if(n===5)this.acc=0}
       this.V.update(dt*sl,S,this.net?this.net.al:this.acc/STEP,sfx);this.watch(dt)}
     this.cosBar?.update(dt);if(this.done)A.stage.begin();else this.V.labels(this.paused?0:dt,S);A.stage.render(dt);A.hud.update(dt,S,this.me,A.stage,this.team);
@@ -52,9 +55,11 @@ export class Match{
   events(){const S=this.S;for(const e of S.E)if(e[0]>this.last){this.V.event(e,sfx);this.note(e)}this.last=S.en}
   /* ---------- announcements ---------- */
   note(e){const [,k,a,b,c]=e,S=this.S,H=this.app.hud,me=this.L[this.me],T=this.team;
-    if(k==='chant'){if(a===this.me){const l=CHANTS[b].lines.length;sfx('chant',{i:e[4],last:e[4]>=l-1});speak(b,e[4]);this.app.stage.shake(.12)}return}
+    if(k==='chant'){if(a===this.me){const l=CHANTS[b].lines.length;sfx('chant',{i:c,last:c>=l-1});this.app.stage.shake(.12)}return}
     if(k==='chantdone'){if(a===this.me){sfx('chantdone');this.app.stage.shake(.42)}return}
-    if(k==='chantbreak'){if(a===this.me){sfx('chantbreak');hushed()}return}
+    if(k==='chantbreak'){if(a===this.me){sfx('chantbreak')}return}
+    if(k==='grab'){if(a===this.me)this.app.stage.shake(.3);sfx('gather');return}
+    if(k==='drop'){this.brain?.b?.clear?.();const d=hyp(b-me.x,c-me.z);sfx('shatter');this.app.stage.shake(d<30?.75:.3);return}
     if(k==='dsound'){sfx(a);if(a==='seal'||a==='shatter')this.app.stage.shake(a==='shatter'?.62:.43);return}
     if(k==='go'){H.banner('GO!','','m huge',.75,2);sfx('go');music(this.kind==='rally'?'rally':'match')}
     else if(k==='end'){this.end(a,b)}
@@ -99,7 +104,7 @@ export class Match{
     const pc=Math.min(100,Math.max(0,value/target*100));const v=q.kind==='guardian'?Math.ceil(value)+' HP':Math.min(q.target,Math.floor(value))+'/'+q.target+(q.kind==='heat'?' sec':'');
     e.innerHTML='<div class="realm-status-top"><b>'+label+'</b><span>'+v+'</span></div><div class="realm-meter"><i style="width:'+pc+'%"></i></div><small>'+ (chill>58?'❄ Chilled · seek a friendly furnace':'Warmth '+(100-chill)+'%')+'</small>';
   }
-  hints(){if(this.cfg.starMatch||this.cfg.tag==='trial')return;const S=this.S,H=this.app.hud,t=this.app.input.touch,s=this.stat,me=this.L[this.me],seen=SV.P.seen;if(this.over||S.phase==='over'){H.hint('');return}
+  hints(){if(this.L[this.me].cos||this.cfg.tag==='trial')return;const S=this.S,H=this.app.hud,t=this.app.input.touch,s=this.stat,me=this.L[this.me],seen=SV.P.seen;if(this.over||S.phase==='over'){H.hint('');return}
     const T=this.kind==='rally'?[['drive','DRIVE',t?'Drag on the left. Point where you want to go.':'WASD or arrow keys. Point where you want to go.',s.move>14],['cry','GRAB CRYSTALS','Purple crystals score points and build your fort.',s.cry>=6],['part','PICK A PART',t?'Tap one of the three cards.':'Press 1, 2 or 3, or click a card.',s.parts>0],['boost','BOOST AND RAM',t?'Hold BOOST and hit a rival nose first. They drop crystals.':'Hold Space and hit a rival nose first. They drop crystals.',s.ram>0]]
       :[['move','MOVE',t?'Drag anywhere on the left side.':'WASD or arrow keys.',s.move>6],['ring','TAKE A TOWER','Stand inside a gold ring until it fills up.',me.cap>0],['atk','ATTACK',t?'Hold the big button. It aims for you.':'Hold the left mouse button. Aim with the mouse.',me.hits>2],...(S.mut.noab?[]:[['ab',KIT[me.hero].ab.toUpperCase(),(t?'Tap the small button. ':'Press Space. ')+KIT[me.hero].abInfo,s.ab>0]]),['call','CALL YOUR TEAM',t?'Tap GO! and your bots will follow the order.':'Press 3 for GO! Your bots will follow the order.',s.call>0]];
     if(!this.net&&this.kind==='blitz'&&me.ult>=100&&!seen.ult&&!S.mut.noab){H.hint('ult','ULTIMATE READY',(t?'Tap the gold button. ':'Press Q. ')+KIT[me.hero].ultInfo,1);if(s.ul){seen.ult=1;SV.save()}return}

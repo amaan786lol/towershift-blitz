@@ -13,7 +13,7 @@ import {Rig,pi,tau,ease,clamp,windowed as W} from './rig.js';
 import {FX,phase,blue,pink,purple,amber,white} from './effects.js';
 import {animate} from './motion.js';
 import {modes,hues,variants,lists,heroes,rules,edicts,prices,weapons,meta} from './catalog.js';
-import {start,sfx,music,speak,hushed} from './audio.js';
+import {start,sfx,music} from './audio.js';
 
 const glyphs={
  play:'M7 4L20 12 7 20Z',pause:'M7 4V20M17 4V20',next:'M5 5L15 12 5 19Z M19 5V19',back:'M19 5L9 12 19 19Z M5 5V19',
@@ -190,18 +190,18 @@ export class Studio{
   if(this.glow&&hush&&dt>0){this.slow=dt/this.speed>.05?(this.slow||0)+1:Math.max(0,(this.slow||0)-2);if(this.slow>110){this.glow.dispose();this.glow=null}}
   f.flush();if(this.glow&&hush&&!para)this.glow.render(this.scene,this.cam);else this.renderer.render(this.scene,this.cam);this.$('input').value=u*1000;this.$('output').textContent=t.toFixed(1)+' / '+len.toFixed(1)+'s'
  }
- // the words on screen, and his voice when sound is on
+ // the words on screen
  verse(key,t,prev){
   const el=this.$('.chant'),on=key==='chant';if(el.hidden===on)el.hidden=!on;if(!on)return;
   const c=CHANTS[this.variant],over=t>=c.len,i=over?c.lines.length:lineAt(c,t),line=c.lines[i]||c.seal||c.lines.at(-1),tag=this.variant+'-'+i;
   el.style.setProperty('--done',Math.min(1,t/c.len));el.classList.toggle('done',over&&!c.seal);
   if(this.lineTag!==tag||(prev===0&&t>0&&i===0)){
    const fresh=c.lines[i]||c.seal;this.lineTag=tag;el.querySelector('small').textContent=c.name;
-   if(fresh){el.querySelector('p').innerHTML=line.split(' ').map((w,j)=>`<span style="animation-delay:${j*.11}s">${w}</span>`).join(' ');if(this.sound&&this.playing){sfx('chant',{i,last:i>=c.lines.length-1});speak(this.variant,i)}}
+   if(fresh){el.querySelector('p').innerHTML=line.split(' ').map((w,j)=>`<span style="animation-delay:${j*.11}s">${w}</span>`).join(' ');if(this.sound&&this.playing){sfx('chant',{i,last:i>=c.lines.length-1})}}
    if(over&&this.sound&&this.playing)sfx('chantdone')
   }
  }
  dispose(){
-  hushed();this.steps.dispose();cancelAnimationFrame(this.raf);this.edge?.dispose();this.cosmos?.dispose();this.threads?.dispose();this.throne?.dispose();this.glow?.dispose();this.ctrl.abort();this.fx.dispose();Object.values(this.rigs).forEach(a=>a.dispose());this.scene.traverse(x=>{x.geometry?.dispose();x.material?.dispose()});this.renderer.dispose();this.renderer.forceContextLoss();this.el.remove()
+  this.steps.dispose();cancelAnimationFrame(this.raf);this.edge?.dispose();this.cosmos?.dispose();this.threads?.dispose();this.throne?.dispose();this.glow?.dispose();this.ctrl.abort();this.fx.dispose();Object.values(this.rigs).forEach(a=>a.dispose());this.scene.traverse(x=>{x.geometry?.dispose();x.material?.dispose()});this.renderer.dispose();this.renderer.forceContextLoss();this.el.remove()
  }
 }

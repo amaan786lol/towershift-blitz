@@ -47,7 +47,7 @@ export class StarView{
    this.from=[r.root,...Object.values(r.b)].map(o=>[o,o.quaternion.clone(),o.position.clone()])
   }
   if(q.h){ // legs cover the ground he actually covers; each contact is reported to the arena floor
-   const g0=this.gait||0;this.gait=g0+dt*Math.max(3.2,Math.min(15,state.speed*1.62))*Math.min(1,(this.go||0)*3);r.gait=this.gait;
+   const g0=this.gait||0;this.gait=g0+dt*Math.max(2.4,Math.min(6.4,state.speed*.72))*Math.min(1,(this.go||0)*3);r.gait=this.gait;
    this.foot=!state.air&&(this.go||0)>.28?footfall(g0,this.gait):null;
    if(this.wasAir&&!state.air&&!this.boom)(this.falls??=[]).push({big:true});this.wasAir=state.air;
    this.idle=!ev&&state.speed<.6&&!state.stun?(this.idle||0)+dt:0
@@ -55,10 +55,11 @@ export class StarView{
   r.reset(t,q.h?this.go||0:clamp(state.speed/8));f.clear();f.shake=0;
   if(this.boom){this.boom+=dt;r.u.erase.value=clamp(this.boom*1.7);f.burst(0,1.2,0,2.48,pink,this.boom)}
   else if(ev)animate(r,f,ev.key,ev.t/ev.len,ev.t,ev.mode,ev);
+  else if(q.grip)animate(r,f,'carry',t%3/3,t,0);
   else if(state.speed>1&&q.h)animate(r,f,'move',t%3/3,t,0);
   else if(this.idle>4.5){const c=(this.idle-4.5)%8.5,n=Math.floor((this.idle-4.5)/8.5)%3;if(c<3.4)animate(r,f,'idle',c/3.4,c,0,{variant:n})}
   if(q.h){
-   const span=ev?.key==='combo'?.052:.106;
+   const span=ev?.key==='combo'?.09:.16;
    this.blend=Math.min(1,this.blend+dt/span);
    if(this.blend<1&&!this.boom&&ev?.key!=='spawn'){
     const w=1-this.blend*this.blend*(3-2*this.blend);

@@ -1,4 +1,5 @@
 import {renderer} from './soft.js';
+import {SPACE_ON} from './space.js';
 // The camera, renderer, shadows and the 2D label layer drawn above the 3D view.
 import {THREE,SUN,hex,tickMaterials} from './engine.js';
 const v=new THREE.Vector3();
@@ -30,5 +31,6 @@ export class Stage{
   dir(sx,sy){const s=Math.sin(this.yaw),c=Math.cos(this.yaw);return[c*sx+s*sy,-s*sx+c*sy]}
 }
 export const FONT='"Archivo","Arial Black",system-ui,sans-serif';
-export function text(c,s,x,y,size,fill,stroke,al='center',w=800,lw){c.font=`${w} ${size}px ${FONT}`;c.textAlign=al;c.textBaseline='middle';if(stroke){c.lineJoin='round';c.lineWidth=lw||size*.24;c.strokeStyle=stroke;c.strokeText(s,x,y)}c.fillStyle=fill;c.fillText(s,x,y)}
+export const FAR='"Oxanium","Archivo",system-ui,sans-serif';
+export function text(c,s,x,y,size,fill,stroke,al='center',w=800,lw){c.font=`${w} ${size}px ${SPACE_ON?FAR:FONT}`;c.textAlign=al;c.textBaseline='middle';if(stroke){c.lineJoin='round';c.lineWidth=lw||size*.24;c.strokeStyle=stroke;c.strokeText(s,x,y)}c.fillStyle=fill;c.fillText(s,x,y)}
 export function cut(c,x,y,w,h,k){c.beginPath();c.moveTo(x+k,y);c.lineTo(x+w,y);c.lineTo(x+w,y+h-k);c.lineTo(x+w-k,y+h);c.lineTo(x,y+h);c.lineTo(x,y+k);c.closePath()}

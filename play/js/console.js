@@ -4,11 +4,11 @@ import {seal} from './verified.js';
 import {chantable} from './combat.js';
 import {Atlas} from './atlas.js';
 import {glyph} from './symbols.js';
-import {sfx,music,hushed} from './audio.js';
+import {sfx,music} from './audio.js';
 // skills that can be spoken: index in the hold queue, and the chant it starts
 const spoken={0:'erase',1:'rewind',3:'collapse',4:'ultimate',5:'domain'},HOLD=230;
 import {prices,edicts,rules} from './catalog.js';
-const skills=['Rift Step','Rewind','Borrow','Collapse'],keys=['Space','F','G','R'],icons=['erase','rewind','borrow','collapse'];
+const skills=['Rift Step','Rewind','Borrow','Collapse','Grip'],keys=['Space','F','G','R','E'],code=[0,1,2,3,7],icons=['erase','rewind','borrow','collapse','fold'];
 const desc=[
  ['Reflect the nearest hostile shot for double damage.','Silence the closest foe and drain 40 ultimate charge.','Fight beside a shadow double for 9 seconds.','Rewind the field by up to five seconds.','Lift all rivals and shots, then slam them down.','Full ultimate, shields and free skills for 8 seconds.'],
  ['Crush and slow every rival on the map.','Refresh skills and fill your ultimate for 12 seconds.','Summon an attacking double for 14 seconds.','Launch 100 piercing cuts in a spiral.','Mirror all fighters across the arena.','Grow, heal fully and boost damage for 16 seconds.'],
@@ -63,7 +63,7 @@ export class HushBar{
    const b=e.target.closest('button');if(!b||m.paused)return;
    b.setPointerCapture?.(e.pointerId);
    if(b.dataset.h==='domain'){this.press(5,b);return}
-   if(b.dataset.skill!=null)this.press(+b.dataset.skill,b);
+   if(b.dataset.skill==='4')this.skill(4);else if(b.dataset.skill!=null)this.press(+b.dataset.skill,b);
    else if(b.dataset.h==='strike')m.I.ab=1;
    else if(b.dataset.h==='power'){this.holdAt=performance.now();this.holdPointer=e.pointerId}
    // Open menus on click, after the tapping finger is up.
@@ -86,6 +86,7 @@ export class HushBar{
     if(!['tab','enter',' '].includes(k)){e.stopImmediatePropagation();e.preventDefault()}return
    }
    if(!m.app.input.on||e.repeat||e.target.matches?.('input,select,textarea'))return;
+   if(k==='e'){e.preventDefault();e.stopImmediatePropagation();this.skill(4);return}
    const n=[' ','f','g','r','q','v'].indexOf(k);
    if(n>=0&&!(m.S.paradox&&n<5)){e.preventDefault();e.stopImmediatePropagation();this.key=k;m.app.input.setTouch(false);this.press(n,n===5?this.cast:n===4?zero:this.slots[n+1].b);return}
    if(k==='j')tap();
@@ -122,7 +123,7 @@ export class HushBar{
    }
    el.style.setProperty('--done',Math.min(1,s.t/c.len));set(el.querySelector('em'),c.auto?'':'Keep holding to finish · let go to cast now');this.saying=s;this.fade=0
   }else if(this.saying){
-   if(!this.fade){const ok=q.chanted?.n===this.saying.n&&g.t-q.chanted.t<.2;el.classList.add(ok?'done':'broke');if(!ok)hushed();set(el.querySelector('em'),'');this.fade=performance.now()}
+   if(!this.fade){const ok=q.chanted?.n===this.saying.n&&g.t-q.chanted.t<.2;el.classList.add(ok?'done':'broke');set(el.querySelector('em'),'');this.fade=performance.now()}
    if(performance.now()-this.fade>620){this.saying=null;this.fade=0;el.hidden=true}
   }
  }
@@ -131,7 +132,7 @@ export class HushBar{
   const m=this.m;
   if(m.editing||m.paused||m.over||m.S.paradox)return;
   this.holdAt=null;this.holdPointer=null;
-  m.S.invoke(this.p)
+  this.p.cos.queue.push(6)
  }
  domainUI(g,p){
   const d=g.domain,active=d?.phase==='active',closing=d?.phase==='closing',opening=d?.phase==='opening';
@@ -173,7 +174,7 @@ export class HushBar{
  skill(k){
   if(this.m.S.domain&&this.m.S.domain.phase!=='active')return;
   if(!this.m.S.live()&&this.m.S.phase==='ready'){this.notice('Skills unlock at GO');return}
-  if(this.m.S.live()&&this.p.st==='alive'&&!this.m.editing&&!this.m.paused){this.p.cos.queue.push(k);sfx('ui')}
+  if(this.m.S.live()&&this.p.st==='alive'&&!this.m.editing&&!this.m.paused){this.p.cos.queue.push(code[k]??k);sfx('ui')}
  }
  open(k,tab=0){
   const {m,p}=this;
@@ -181,10 +182,11 @@ export class HushBar{
   if(m.paused||m.over||m.S.paradox||p.st!=='alive'||m.editing)return;
   this.holdAt=null;this.holdPointer=null;m.editing=true;m.app.input.on=false;reset(m);this.overlay.hidden=false;
   document.activeElement?.blur();sfx('ui');
+  if(k==='map'&&m.net){this.close();this.notice('Online, use Grip to move the map');return}
   if(k==='map'){this.atlas=new Atlas(m,this.overlay,()=>this.close());return}
   if(k==='guide'){
    this.overlay.innerHTML=`<section class="power-panel"><header class="shade-top"><div><small>FIELD GUIDE</small><h2>The Hush</h2></div><button aria-label="Close">${glyph('close')}</button></header><div class="h-scroll"><div class="h-tips">
-    ${[['wave','Chants · hold any glowing skill','Tap to cast at once. Hold and he speaks its chant, then casts a far stronger version. Let go early for the normal cast. A stun breaks the chant.'],['domain','Cathedral of Silence · V','Pull all living rivals into a sealed arena for 10 seconds. Their skills fall silent. You take 75% less damage. Hold to speak the full chant and open The Last Sovereign instead.'],['sever','Sever · V again','Each sure hit adds 500 damage to Sever and heals you. Wait for 8 marks to deal 4,600 damage per rival. The field resumes where you left it.'],['combo','Attack · J','Tap for a three-hit combo. Hold to channel Long Night. Drag the attack button to aim.'],['erase','Rift Step · Space','Cut through a rival. Return within 4 seconds to erase the marked foe.'],['rewind','Rewind · F','Reset the rest of the field by up to five seconds and gain a shield.'],['borrow','Borrow · G','Steal a rival’s ultimate from anywhere. Cast it within 12 seconds.'],['collapse','Collapse · R','Pull every enemy toward you. Release to throw them back.'],['ultimate','Absolute Zero · Q','Freeze time and stack cuts. Move enemies with Map. Press again to finish.'],['map','Map · M','Time stops. Drag islands, bridges, towers, trees and fighters around the real arena, then play it. Save a layout to use it again.'],['edict','Powers · C','Gain Authority near enemy casts. Override is free. World powers and Rewrite are spoken: Sovereign’s Decree and Eclipse Ascension.']].map(([ic,n,s])=>`<div>${glyph(ic)}<div><b>${n}</b><p>${s}</p></div></div>`).join('')}
+    ${[['wave','Chants · hold any glowing skill','Tap to cast at once. Hold and the words appear, then he casts a far stronger version. Let go early for the normal cast. A stun breaks the chant.'],['domain','Cathedral of Silence · V','Pull all living rivals into a sealed arena for 10 seconds. Their skills fall silent. You take 75% less damage. Hold to speak the full chant and open The Last Sovereign instead.'],['sever','Sever · V again','Each sure hit adds 500 damage to Sever and heals you. Wait for 8 marks to deal 4,600 damage per rival. The field resumes where you left it.'],['combo','Attack · J','Tap for a three-hit combo. Hold to channel Long Night. Drag the attack button to aim.'],['erase','Rift Step · Space','Cut through a rival. Return within 4 seconds to erase the marked foe.'],['rewind','Rewind · F','Reset the rest of the field by up to five seconds and gain a shield.'],['borrow','Borrow · G','Steal a rival’s ultimate from anywhere. Cast it within 12 seconds.'],['collapse','Collapse · R','Pull every enemy toward you. Release to throw them back.'],['ultimate','Absolute Zero · Q','Freeze time and stack cuts. Move enemies with Map. Press again to finish.'],['fold','Grip · E','Point at an island, a bridge or a rock and take hold of it. Walk or aim to swing it across the arena, with everyone on it. Tap again to slam it down.'],['map','Map · M','Solo only. Time stops. Drag islands, bridges, towers, trees and fighters around the real arena, then play it. Save a layout to use it again.'],['edict','Powers · C','Gain Authority near enemy casts. Override is free. World powers and Rewrite are spoken: Sovereign’s Decree and Eclipse Ascension.']].map(([ic,n,s])=>`<div>${glyph(ic)}<div><b>${n}</b><p>${s}</p></div></div>`).join('')}
     </div><p>Drag the ground or use WASD to move. Hold the most towers when time runs out.</p></div></section>`;
    this.overlay.onclick=e=>{if(e.target.closest('button'))this.close()};return
   }
@@ -192,7 +194,7 @@ export class HushBar{
  }
  tabs(tab){
   const q=this.p.cos,auth=Math.floor(q.auth);
-  this.overlay.innerHTML=`<section class="power-panel"><header class="shade-top"><div><small>TIME PAUSED &nbsp; / &nbsp; ${auth} AUTHORITY</small><h2>Hush powers</h2></div><button data-close aria-label="Close">${glyph('close')}</button></header>
+  this.overlay.innerHTML=`<section class="power-panel"><header class="shade-top"><div><small>${this.m.net?'THE FIGHT GOES ON':'TIME PAUSED'} &nbsp; / &nbsp; ${auth} AUTHORITY</small><h2>Hush powers</h2></div><button data-close aria-label="Close">${glyph('close')}</button></header>
    <nav>${['Authority','Override','World'].map((n,i)=>`<button data-tab="${i}" aria-pressed="${i===tab}">${n}</button>`).join('')}</nav>
    <div class="h-scroll"><div class="h-powers">${names[tab].map((n,i)=>`<button data-cast="${10+10*tab+i}" ${!tab&&prices[i]>auth?'disabled':''}>${glyph(iconIds[tab][i])}<span><b>${n}</b><p>${desc[tab][i]}</p></span>${tab?'':'<strong>'+prices[i]+'</strong>'}</button>`).join('')}</div>
    <p>${tab?tab===2?'He speaks Sovereign’s Decree, then the power lands. A stun breaks it.':'Free in tester matches. Select a power to cast and resume.':'Stay near enemy attacks to gain Authority. World and Override are free.'}</p></div></section>`;
@@ -231,17 +233,17 @@ export class HushBar{
   set(a.querySelector('span'),q.channel?'Long Night':t?'Vesper':'J · Vesper');
   set(u.querySelector('span'),stop?'Finish':(t?'':'Q · ')+(p.ult>=100?'Zero':Math.floor(p.ult)+'%'));
   u.classList.toggle('finisher',stop);u.setAttribute('aria-label',stop?'Finish Absolute Zero':'Absolute Zero');
-  for(let i=-1;i<4;i++){
+  for(let i=-1;i<5;i++){
    const {b,key,name,icon}=this.slots[i+1];
    if(i===-1){set(key,(t?'':'C · ')+Math.floor(q.auth));continue}
-   let n=skills[i],cd=q.cd[i],ic=icons[i],sec;
+   let n=skills[i],cd=i===4?q.gripCD||0:q.cd[i],ic=icons[i],sec;if(i===4&&q.grip){ic='down';n='Slam';sec=q.grip.left||.1}
    if(i===0&&q.anchor){ic='return';n='Return';sec=q.anchor.left}
    if(i===2&&q.stolen){ic='unleash';n='Cast';sec=q.stolen.left}
    if(i===3&&q.well){ic='release';n='Release';sec=q.well.life}
    if(b.dataset.ic!==ic){icon.innerHTML=glyph(ic);b.dataset.ic=ic}
    if(sec)cd=0;
    b.classList.toggle('waiting',cd>0);b.classList.toggle('again',!!sec);
-   b.style.setProperty('--wait',(cd/[6,12,14,18][i]*100).toFixed(1)+'%');
+   b.style.setProperty('--wait',(cd/[6,12,14,18,6][i]*100).toFixed(1)+'%');
    set(name,n);set(key,cd?cd.toFixed(1)+'s':sec?sec.toFixed(1)+'s':t?'Ready':keys[i])
   }
   this.duel.hidden=!g.paradox;
@@ -255,7 +257,7 @@ export class HushBar{
   m.app.stage.canvas.style.filter=stop?'grayscale(.8) contrast(1.09) hue-rotate(12deg)':g.invert>0?'hue-rotate(155deg)':''
  }
  dispose(){
-  hushed();this.ctrl.abort();this.atlas?.dispose();this.overlay.remove();this.el.remove();this.mini.removeAttribute('title');
+  this.ctrl.abort();this.atlas?.dispose();this.overlay.remove();this.el.remove();this.mini.removeAttribute('title');
   this.area.classList.remove('cos-play','h-play','ds-in','ds-cine');this.area.querySelector('#b-ul').classList.remove('finisher');
   this.m.app.stage.canvas.style.filter=''
  }

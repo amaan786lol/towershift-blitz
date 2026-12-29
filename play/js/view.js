@@ -1,5 +1,8 @@
 import {Court} from './court.js';
 import {FieldFX} from './wake.js';
+import {SPACE_ON,spaceOn,toSpace,Reality} from './space.js';
+import {Carry} from './carry.js';
+import {HushDoll} from './doll.js';
 import {StarView} from './arena.js';
 import {sealPic} from './verified.js';
 import * as F from './foundry.js';
@@ -32,7 +35,7 @@ const BLUE='#4d9bff',REDC='#ff4d58';
 // flat rings and discs are made fresh for every match, so free them afterwards
 const dropDiscs=g=>g.traverse(o=>{if(/^(Circle|Plane|Sphere|Ring)Geometry$/.test(o.geometry?.type))o.geometry.dispose()});
 // a head-and-shoulders picture of a hero as an image address
-export function portrait(stage,h,skin){const N=176,r=stage.r,t=new THREE.WebGLRenderTarget(N,N,{samples:4}),s=new THREE.Scene(),v=new HeroView(h,{skin}),c=new THREE.PerspectiveCamera(24,1,.1,30),H=HEROES[h].h||2,L=new THREE.DirectionalLight(0xffffff,1);L.position.set(2,5,4);s.add(v.g,L,L.target);v.g.rotation.y=.32;v.pose(.016,{speed:0,h:0});c.position.set(0,H*.74+.25,H*2.55);c.lookAt(0,H*.7,0);if(F.units[h]||h==='lava'||h==='ali'){c.position.set(0,H*.64,H*2.61);c.lookAt(0,H*.49,0)}
+export function portrait(stage,h,skin){const N=176,r=stage.r,t=new THREE.WebGLRenderTarget(N,N,{samples:4}),s=new THREE.Scene(),v=h==='hush'?new HushDoll(true):new HeroView(h,{skin}),c=new THREE.PerspectiveCamera(24,1,.1,30),H=HEROES[h].h||2,L=new THREE.DirectionalLight(0xffffff,1);L.position.set(2,5,4);s.add(v.g,L,L.target);v.g.rotation.y=.32;v.pose(.016,{speed:0,h:0});c.position.set(0,H*.74+.25,H*2.55);c.lookAt(0,H*.7,0);if(h==='hush'){c.position.set(.25,2.35,4.1);c.lookAt(0,2.2,0)}else if(F.units[h]||h==='lava'||h==='ali'){c.position.set(0,H*.64,H*2.61);c.lookAt(0,H*.49,0)}
   const px=new Uint8Array(N*N*4);r.setRenderTarget(t);r.setClearColor(0,0);r.clear();r.render(s,c);r.readRenderTargetPixels(t,0,0,N,N,px);r.setRenderTarget(null);const cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),d=x.createImageData(N,N);for(let y=0;y<N;y++)d.data.set(px.subarray((N-1-y)*N*4,(N-y)*N*4),y*N*4);x.putImageData(d,0,0);t.dispose();v.dispose();return cv.toDataURL('image/png')}
 
 function wallGeo(){const k=new Kit(),st={c:'#2b4fb8',k:1,gl:.5};for(const [x,h] of[[-1.65,1.75],[0,2.35],[1.65,1.75]]){k.at(x,h/2,0,q=>{q.box(1.62,h,.8,.1,{c:PAL.navy,gl:.45});q.at(0,.06,0,p=>p.box(1.2,h-.55,.92,.08,{...st}));q.at(0,h/2-.02,0,p=>p.box(1.7,.2,.94,.06,{c:'#7ff3ff',g:.85,seg:1}));for(const s of[-1,1])q.at(0,.1,s*.48,{ry:s>0?0:Math.PI},p=>p.at(0,0,0,{s:[.3,.3,1]},z=>z.slab(BOLT,.05,{c:'#ffc53a',g:.5},.02)))})}k.at(0,.14,0,q=>q.box(5.05,.28,1.05,.08,{c:PAL.joint,seg:1}));return k.build()}
@@ -42,11 +45,14 @@ function wellMat(){return new THREE.ShaderMaterial({transparent:true,depthWrite:
 let G={};const ge=(k,f)=>G[k]??=f();
 
 export class BlitzView{
-  constructor(stage,S,me){this.st=stage;this.S=S;this.me=me;this.team=me>=0?S.P[me].team:1;this.flip=this.team===2;stage.world(this.W=buildBlitz(S.map,stage.q,this.flip));this.fx=new FX(stage.scene,stage.q);this.g=new THREE.Group();stage.scene.add(this.g);this.t=0;this.nums=[];this.props=new Map();
-    this.H=S.P.map(p=>this.hero(p));if(S.P.some(p=>p.cos?.h))this.magic=new FieldFX(this);this.T=S.T.map(t=>{const v=new TowerView(t.type,t.home);v.g.position.set(t.x,0,t.z);v.set(this.rel(t.own),true);this.g.add(v.g);const m=ringMat(),d=new THREE.Mesh(disc(ringOf(t)),m);m.uniforms.uR.value=ringOf(t);d.position.set(t.x,.06,t.z);d.renderOrder=1;this.g.add(d);v.baseRing=d;v.ring=m;v.heat=0;return v});
+  constructor(stage,S,me){this.st=stage;this.S=S;this.me=me;this.team=me>=0?S.P[me].team:1;this.flip=this.team===2;this.cosmic=S.P.some(p=>p.cos?.h)&&!stage.r.software;spaceOn(this.cosmic);if(this.cosmic)this.real=new Reality();stage.world(this.W=this.make(S.ownMap?S.m:S.map));this.fx=new FX(stage.scene,stage.q);this.g=new THREE.Group();stage.scene.add(this.g);this.t=0;this.nums=[];this.props=new Map();
+    this.H=S.P.map(p=>this.hero(p));if(S.P.some(p=>p.cos?.h))this.magic=new FieldFX(this);this.carry=new Carry(this);this.T=S.T.map(t=>{const v=new TowerView(t.type,t.home);v.g.position.set(t.x,0,t.z);v.set(this.rel(t.own),true);this.g.add(v.g);const m=ringMat(),d=new THREE.Mesh(disc(ringOf(t)),m);m.uniforms.uR.value=ringOf(t);d.position.set(t.x,.06,t.z);d.renderOrder=1;this.g.add(d);v.baseRing=d;v.ring=m;v.heat=0;return v});
     this.cam={x:0,z:0,d:26,ox:0,oz:0};this.aim=null;this.spect=null;stage.pitch=.95;stage.fov=40;stage.up=.6;stage.roll=0;this.orient();stage.yaw=this.yaw}
+  make(map,before=null,far=true){const W=buildBlitz(map,this.st.q,this.flip,null,before);return this.cosmic?toSpace(W,setV,far):W}
+  // someone picked The Hush after the match began
+  awaken(){if(this.cosmic||this.st.r.software)return;this.cosmic=true;spaceOn(true);this.real=new Reality();this.magic??=new FieldFX(this);this.rebuild(this.S.m,{})}
   rebuild(map,o=null){
-    const next=buildBlitz(map,this.st.q,this.flip,null,o?this.st.motion?o.before:null:this.st.motion?this.S.m:null),old=this.W;
+    const next=this.make(map,o?this.st.motion?o.before:null:this.st.motion?this.S.m:null),old=this.W;
     this.st.world(next);this.W=next;dropWorld(old);
     map.towers.forEach((t,i)=>{
       const v=this.T[i],from=v.g.position.clone(),d=hyp(t.x-from.x,t.z-from.z);
@@ -109,7 +115,7 @@ export class BlitzView{
     const court=S.domain;
     if(court&&!this.court)this.court=new Court(this);
     this.court?.sync(court,dt);
-    if(!court)this.W.tick(dt,this.t,S);
+    if(!court){this.W.tick(dt,this.t,this.W.pick?this.W.pick(S):S);this.carry.tick(dt,S)}if(this.real)this.bend(dt,S);
     const me=S.P[this.me];
     for(let i=0;i<S.P.length;i++){const p=S.P[i];let v=this.H[i];const foe=p.team!==this.team;if(v.sig!==p.hero+p.skin+foe){v.dispose();this.boat?.[i]?.dispose();if(this.boat)this.boat[i]=null;v=this.H[i]=this.hero(p)}
       if(court&&p!==court.caster&&(!court.inside||!court.foes.includes(p))){
@@ -145,11 +151,18 @@ export class BlitzView{
     fx.shots(S.S,dt,(x,z)=>this.gy(x,z));
     if(this.aim&&me&&me.st==='alive'){const h=Math.atan2(this.aim[0],this.aim[1]),k=KIT[me.hero],L=k.range,v=this.H[this.me];if(this.aim[2]==='ab'||this.aim[2]==='ul')fx.mark(v.x+Math.sin(h)*4,v.z+Math.cos(h)*4,2,'#ffd35a',.8,2,0,1);fx.mark(v.x+Math.sin(h)*L*.5,v.z+Math.cos(h)*L*.5,L*.5,'#ffffff',0,3,h);const n=6;for(let i=1;i<=n;i++)fx.mark(v.x+Math.sin(h)*L*i/n,v.z+Math.cos(h)*L*i/n,.42,'#ffffff',.75,1,0,0)}
     if(court)this.court.camera(court,dt);else this.camera(dt,S,me);fx.end(dt)}
+  // space opens around him: wider while he speaks, everywhere while time is stopped
+  bend(dt,S){const i=S.P.findIndex(p=>p.cos?.h&&p.st==='alive'&&!p.erased),p=S.P[i],v=this.H[i],q=p?.cos;if(S.domain?.inside)return;let want=0;
+    if(p){const s=q.chant;want=S.stop?70:s?17+20*Math.min(1,s.t/3):q.grip||q.boss>0||q.free>0?24:15;const n=q.events?.at(-1)?.serial,k=q.events?.at(-1)?.key;
+      if(n!==this.waveOf){this.waveOf=n;const big={ultimate:2.6,end:2.6,world:2.2,override:2.4,release:2.2,slam:2,rewind:1.6,erase:.8,return:.9,unleash:1.8,collapse:1.2,spawn:1.6}[k];if(big)this.real.wave(p.x,p.z,big)}
+      this.lastX=v.x??p.x;this.lastZ=v.z??p.z;
+      if(Math.random()<dt*18){const a=Math.random()*TAU,r=4.6;this.fx.put(this.lastX+Math.sin(a)*r,.3+Math.random()*3,this.lastZ+Math.cos(a)*r,-Math.sin(a+.7)*r*1.5,.5,-Math.cos(a+.7)*r*1.5,Math.random()<.5?'#ffcf87':'#a98bff',.36,.04,.6,1,{add:.6})}}
+    this.real.tick(dt,want,this.lastX||0,this.lastZ||0);if(this.W.sky)this.W.sky.material.uniforms.uAmp.value=S.stop?1:q?.chant?.6:0}
   camera(dt,S,me){const st=this.st,c=this.cam;let fx=0,fz=0,d=st.portrait?34:26.5,p=st.portrait?1.02:.95;const m=S.m;
     if(S.phase==='ready'&&me?.cos?.h){fx=me.x;fz=me.z;const u=clamp((S.t+3.4)/3.4,0,1);d*=.92+u*.34;p=.42+.47*u;st.yaw=this.yaw;c.x=fx;c.z=fz}
     else if(S.phase==='ready'){const k=clamp((S.t+3.4)/2.9,0,1),e=k*k*(3-2*k),A=m.home[3-this.team],B=me||m.home[this.team];const C=[lerp(A.x,B.x,e),lerp(A.z,B.z,e)];fx=C[0];fz=C[1];d=lerp(d*1.5,d,e);p=lerp(.8,p,e);c.x=fx;c.z=fz}
     else if(S.phase==='over'){const t=S.T[S.home[3-(S.win||this.team)]];const f=S.why==='home'?t:S.T.find(q=>q.own===S.win&&!q.home)||S.T[S.home[S.win||1]];fx=f.x;fz=f.z;d*=.9;st.yaw+=dt*.25;p=.7;this.noYaw=1}
-    else if(me&&me.st==='alive'){const lx=clamp(me.vx*.28,-2.6,2.6)+Math.sin(me.aimH||0)*(me.aimT>0?1.3:0),lz=clamp(me.vz*.28,-2.6,2.6)+Math.cos(me.aimH||0)*(me.aimT>0?1.3:0);c.ox+=(lx-c.ox)*(1-Math.exp(-3*dt));c.oz+=(lz-c.oz)*(1-Math.exp(-3*dt));const v=this.H[this.me];fx=v.x+c.ox;fz=v.z+c.oz;if(me.jp)d*=1.12;if(v.big>1){this.near=(this.near||0)+((me.cos?.chant?1:0)-(this.near||0))*(1-Math.exp(-(me.cos?.chant?2.6:7)*dt));d*=(st.portrait?1.22:1.26)*(1-.2*this.near);p-=.09+(st.motion?.3:0)*this.near;fx-=Math.sin(st.yaw)*4.6*this.near;fz-=Math.cos(st.yaw)*4.6*this.near;const a=st.motion?v.fx.shake||0:0;d*=1-.055*a;if(a>.58)st.shake(.055*a)}}
+    else if(me&&me.st==='alive'){const lx=clamp(me.vx*.28,-2.6,2.6)+Math.sin(me.aimH||0)*(me.aimT>0?1.3:0),lz=clamp(me.vz*.28,-2.6,2.6)+Math.cos(me.aimH||0)*(me.aimT>0?1.3:0);c.ox+=(lx-c.ox)*(1-Math.exp(-3*dt));c.oz+=(lz-c.oz)*(1-Math.exp(-3*dt));const v=this.H[this.me];fx=v.x+c.ox;fz=v.z+c.oz;if(me.jp)d*=1.12;{const G=me.cos?.grip,u=this.hold=(this.hold||0)+((G?1:0)-(this.hold||0))*(1-Math.exp(-3*dt));if(G){this.gx=G.x0+G.dx;this.gz=G.z0+G.dz}if(u>.01&&this.gx!==undefined){d*=1+.3*u;fx+=clamp((this.gx-v.x)*.4,-8,8)*u;fz+=clamp((this.gz-v.z)*.4,-8,8)*u}}if(v.big>1){this.near=(this.near||0)+((me.cos?.chant?1:0)-(this.near||0))*(1-Math.exp(-(me.cos?.chant?2.6:7)*dt));d*=(st.portrait?1.22:1.26)*(1-.2*this.near);p-=.09+(st.motion?.3:0)*this.near;fx-=Math.sin(st.yaw)*4.6*this.near;fz-=Math.cos(st.yaw)*4.6*this.near;const a=st.motion?v.fx.shake||0:0;d*=1-.055*a;if(a>.58)st.shake(.055*a)}}
     else if(me){const h=m.home[this.team];const k=me.rt<1?1:0;fx=k?h.x:c.x;fz=k?h.z:c.z}else{const t=S.T[Math.floor(this.t/7)%S.T.length];fx=t.x;fz=t.z;d*=1.1}
     const f=1-Math.exp(-(me?.jp?14:S.phase==='over'?2:9)*dt);c.x+=(fx-c.x)*f;c.z+=(fz-c.z)*f;c.d+=(d-c.d)*(1-Math.exp(-4*dt));st.focus.set(c.x,.4,c.z);st.dist=c.d;st.pitch+=(p-st.pitch)*(1-Math.exp(-4*dt));if(S.phase!=='over')st.yaw=this.yaw;st.up=0;st.place(dt,st.portrait?20:19)}
   labels(dt,S,opt={}){const st=this.st,c=st.begin(),me=S.P[this.me];
@@ -168,7 +181,7 @@ export class BlitzView{
     this.numbers(c,dt)}
   numbers(c,dt){for(const n of this.nums){n.t+=dt;const s=this.st.proj(n.x,n.y+n.t*2.2,n.z);if(!s.on)continue;const k=n.t/.85,z=(n.big?25:17)*(n.t<.1?.6+n.t*5:1.1-Math.min(.1,(n.t-.1)*.4));c.globalAlpha=clamp(2.4-k*2.4,0,1);text(c,n.s,s.x,s.y,z,n.c,'#0b1426','center',900,n.big?6:4.5);c.globalAlpha=1}this.nums=this.nums.filter(n=>n.t<.85)}
   arrow(c,t,col,label,pulse){const st=this.st,s=st.proj(t.x,1,t.z);let dx=s.x-st.w/2,dy=s.y-st.h/2;if(s.z>1){dx=-dx;dy=-dy}const l=hyp(dx,dy)||1;dx/=l;dy/=l;const mx=st.w/2-46,my=st.h/2-(dy>0?(st.portrait?262:104):st.portrait?190:92),k=Math.min(mx/Math.max(.001,Math.abs(dx)),my/Math.max(.001,Math.abs(dy))),x=st.w/2+dx*k,y=st.h/2+dy*k,r=pulse?1+.16*Math.sin(this.t*10):1;c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));c.scale(r,r);c.beginPath();c.moveTo(20,0);c.lineTo(6,-13);c.lineTo(6,13);c.closePath();c.fillStyle=col;c.fill();c.rotate(-Math.atan2(dy,dx));c.beginPath();c.arc(0,0,13,0,7);c.fillStyle='#0b1426';c.fill();c.lineWidth=3;c.strokeStyle=col;c.stroke();c.restore();boltAt(c,x,y,8,col);if(label)text(c,label,x,y+26,13,'#fff','#0b1426')}
-  dispose(){this.court?.dispose();this.magic?.dispose();for(const v of this.H)v.dispose();for(const b of this.boat||[])b?.dispose();for(const v of this.T){v.ring.dispose();v.dispose()}for(const v of this.props.values())v.m.dispose();this.fx.dispose();dropDiscs(this.g);this.g.removeFromParent();this.st.world(null);dropWorld(this.W)}
+  dispose(){this.real?.dispose();spaceOn(false);this.carry?.dispose();this.court?.dispose();this.magic?.dispose();for(const v of this.H)v.dispose();for(const b of this.boat||[])b?.dispose();for(const v of this.T){v.ring.dispose();v.dispose()}for(const v of this.props.values())v.m.dispose();this.fx.dispose();dropDiscs(this.g);this.g.removeFromParent();this.st.world(null);dropWorld(this.W)}
 }
 
 /* ---------- Fort Rally ---------- */
