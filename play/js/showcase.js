@@ -28,6 +28,6 @@ export function showcase(lite=false,result=null){
  </div><div class="ha-legend">CATHEDRAL &nbsp; OF &nbsp; SILENCE</div></section>
  ${lite?(result?`<h3>${result.title} · +${result.xp} XP · +${result.coins} coins</h3>`:''):`<div class="ha-row"><h2>Royal trials</h2><span>90 sec · Practice</span><button data-a="heroes">All heroes ${glyph('next')}</button></div>
  <div class="ha-trials">${[['lava',0,'Lava King','Molten Guard','#ff844f'],['ali',5,'Solar Emperor','Sonic Encore','#ffc066'],['frost',0,'Frost King','Glacier Armor','#74dfff']].map(([id,i,n,s,c])=>`<button data-a="tryking" data-v="${id}" style="--hc:${c}"><div>${pic(id,i)}</div><span><b>${n}</b><small>${s}</small></span>${glyph('play')}</button>`).join('')}</div>`}
- <footer><span>Tester ${badge} <em>·</em> v2.11.2</span>${lite?'<span>Compatibility mode</span>':'<button data-a="browse">Shop</button><button data-a="refill">+10,000 coins</button>'}</footer>
+ <footer><span>Tester ${badge} <em>·</em> v2.11.3</span>${lite?'<span>Compatibility mode</span>':'<button data-a="browse">Shop</button><button data-a="refill">+10,000 coins</button>'}</footer>
  </div></section>`
 }
