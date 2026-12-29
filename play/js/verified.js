@@ -5,7 +5,7 @@ let mine='';
 export const setRole=r=>{mine=kinds[r]?r:''};
 export const role=()=>mine||(badge?'tester':'');
 export const canHush=()=>!!role();
-// he is a hero like the others, but only verified players own him
+// The Hush is a what-if hero: verified developers and testers only
 export const owns=(P,h)=>h==='hush'?canHush():P.own.includes(h);
 export const roleName=(r=role())=>kinds[r]||'';
 const petals=(n,R,d)=>{let s='';for(let i=0;i<=n*20;i++){const a=i/(n*20)*Math.PI*2-Math.PI/2,r=R+d*Math.cos(n*(a+Math.PI/2));s+=(i?'L':'M')+(32+Math.cos(a)*r).toFixed(2)+' '+(32+Math.sin(a)*r).toFixed(2)}return s+'Z'};

@@ -17,7 +17,7 @@ function open(done){
  const o=document.createElement('div');o.className='door';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Private code');
  const shut=()=>o.remove(),born=performance.now();
  const draw=()=>{const r=role(),mine=!!localStorage.getItem(KEY)&&r;
-  o.innerHTML=mine?`<section>${seal(r)}<h2>Verified ${roleName(r).toLowerCase()}</h2><p>The Hush is unlocked on this device. Find him in Royal Trials.</p><button class="h-primary" data-d="shut">Done</button><button data-d="off">Remove from this device</button></section>`
+  o.innerHTML=mine?`<section>${seal(r)}<h2>Verified ${roleName(r).toLowerCase()}</h2><p>The Hush is unlocked on this device. He is first in your Heroes tab.</p><button class="h-primary" data-d="shut">Done</button><button data-d="off">Remove from this device</button></section>`
   :`<form><h2>Private access</h2><input class="door-id" type="text" name="username" autocomplete="username" value="${LABEL}" tabindex="-1" aria-hidden="true" readonly><label>Your code<input type="password" name="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" maxlength="64" enterkeyhint="go"></label><p role="status"></p><button class="h-primary">Unlock</button><button type="button" data-d="shut">Close</button></form>`;
   const f=o.querySelector('form');o.querySelector('input[type=password],button').focus();
   if(f)f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('.h-primary'),s=f.querySelector('[role=status]'),i=f.querySelector('input[type=password]');if(b.disabled)return;b.disabled=true;s.textContent='Checking…';

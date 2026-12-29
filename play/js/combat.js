@@ -83,12 +83,17 @@ function scythe(g,p,h,k,hold){
   if(q.clone>0)shoot(g,p,h+.095,142,33,'bolt');
   return
  }
- const len=[.5,.5,.72][k];p.cd=len-.04;q.channel=false;
+ const len=(p.peer==='rival'?[.5,.5,.72]:[.38,.38,.56])[k];p.cd=len-.04;q.channel=false;
  clip(p,'combo',len,{hit:k});
  after(p,len*.47,()=>{
   const reach=[13,15,17][k],sx=Math.sin(h),sz=Math.cos(h);
   {const w=k===2?1.6:1.25;shoot(g,p,h,[860,700,1450][k],reach+7,'wave',w);for(const a of [-.22,.22])shoot(g,p,h+a,[430,350,725][k],reach+3,'wave',w*.8)}
   if(q.clone>0)shoot(g,p,h-.12,310,reach,'bolt');
+  // the blade itself: everyone close is cut on the spot. While time is stopped it reaches the whole arena
+  if(p.peer!=='rival'){
+   const mine=g.stop?.owner===p.id;
+   for(const e of foes(g,p,mine?1e3:k===2?9.5:8)){g.hurt(e,[430,390,700][k],p,0,0,'pulse');if(mine&&k===2)trace(g,'cleave',e)}
+  }
   for(const e of foes(g,p,k===1?11:5.3)){
    if(Math.cos(az(p,e)-h)<(k===1?.69:.03))continue;
    if(k===1){push(e,p,-17);trace(g,'hook',p,e,.36)}
@@ -384,7 +389,7 @@ function finish(g,p,emp=false){
   for(let e of [p,rival]){e.cos.star=0;e.cos.events=[];clip(e,'paradox',10)}
   return
  }
- if(q.h){g.stop={owner:p.id,left:emp?12:8,cuts:[],emp};clip(p,'ultimate',1.13,{emp});trace(g,'stop',p,p,1.27)}
+ if(q.h){g.stop={owner:p.id,left:emp?12:8,cuts:[],emp};clip(p,'ultimate',1.13,{emp});trace(g,'stop',p,p,1.27);if(p.peer!=='rival')for(const e of foes(g,p))g.hurt(e,900,p,0,0,'pulse')}
  else{q.star=15;q.dash=3;q.cd[1]=0;clip(p,'ultimate',3.7);tell(p,'THE LAST STAR',2.6)}
 }
 function worldPower(g,p,i){
@@ -520,10 +525,10 @@ export function install(g,kit,rival){
   }
   const q=p?.cos;
   if(e.cos?.star>0)kx=kz=0;
-  if(q?.h&&p.team!==e.team)dmg*=1.3; // he is earned, and he hits like it
+  if(q?.h&&p.team!==e.team)dmg*=p.peer==='rival'?1.3:1.7; // he is earned, and he hits like it
   if(q){dmg*=1+.02*q.stacks;if(q.boss>0)dmg*=2.5;if(q.h)e.sh=0}
   const n=old.hurt(e,dmg,p,kx,kz,k);
-  if(n&&q?.h&&p.team!==e.team)old.mend(p,n*.08,p);
+  if(n&&q?.h&&p.team!==e.team)old.mend(p,n*(p.peer==='rival'?.08:.12),p);
   if(n&&q&&!q.h&&p.team!==e.team){
    let prev=q.stacks;q.stacks=Math.min(50,q.stacks+1);q.lastHit=g.t;
    if(q.stacks===50&&prev<50){clip(p,'ascend',1.5);tell(p,'ZENITH UNBOUND')}
@@ -592,7 +597,9 @@ export function install(g,kit,rival){
   if(g.invert>0)g.invert-=dt;
   if(g.live())snapshotField(g);
   if(g.stop){
-   let a=g.stop;
+   let a=g.stop;const boss=g.P[a.owner];
+   // enough cuts on everyone (or nobody left to cut): time starts again
+   if(boss.peer!=='rival'&&a.left>.45){const L=foes(g,boss).filter(e=>!(e.inv>0));if(L.every(e=>a.cuts.reduce((n,c)=>n+(c[0]===e?c[1]:0),0)*1.5>e.hp))a.left=.45}
    if(a.left<=.74&&!a.final){a.final=1;clip(g.P[a.owner],'end',a.left+.26)}
    if((a.left-=dt)<=0||!alive(g.P[a.owner])){
     g.stop=null;trace(g,'blast',g.P[a.owner]);for(let p of g.P){if(p.cutCount)trace(g,'cleave',p);p.cutCount=0}for(let args of a.cuts){if(a.emp)args[1]*=1.5;g.hurt(...args)}field(g,g.P[a.owner],15,820,12)
